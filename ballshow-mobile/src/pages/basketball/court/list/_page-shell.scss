@@ -1,0 +1,351 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.court-explorer-header__group,
+.court-explorer-icon-button,
+.court-explorer-hero__badges,
+.court-explorer-hero__copy,
+.court-explorer-hero__stats,
+.court-explorer-search,
+.court-explorer-section__head,
+.court-explorer-rating-pill,
+.court-explorer-featured-card__topline,
+.court-explorer-featured-card__meta,
+.court-explorer-tag-row,
+.court-explorer-featured-card__footer,
+.court-explorer-action-row,
+.court-explorer-footer {
+  display: flex;
+}
+
+.court-explorer-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(50, 81, 197, 0.16), transparent 34%),
+    linear-gradient(180deg, #f7f8fb 0%, #eff2f6 100%);
+}
+
+.court-explorer-header__group {
+  align-items: center;
+  gap: 14rpx;
+}
+
+.court-explorer-page :deep(.app-page-header) {
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 20rpx 40rpx rgba(0, 47, 167, 0.08);
+}
+
+.court-explorer-icon-button {
+  @include ios.press-feedback();
+
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 16rpx 32rpx rgba(0, 47, 167, 0.08);
+  color: #65748b;
+}
+
+.court-explorer-icon-button__icon {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.court-explorer-page__content {
+  padding: calc(132rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 24rpx calc(env(safe-area-inset-bottom) + 60rpx);
+}
+
+/* #ifdef APP-PLUS */
+.court-explorer-page__content {
+  padding-top: calc(84rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+}
+/* #endif */
+
+.court-explorer-hero {
+  position: relative;
+  min-height: 560rpx;
+  overflow: hidden;
+  border-radius: 44rpx;
+  background: linear-gradient(160deg, #0d1530 0%, #16316f 56%, #3154cb 100%);
+  box-shadow: 0 24rpx 48rpx rgba(0, 47, 167, 0.14);
+}
+
+.court-explorer-hero__image,
+.court-explorer-hero__overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.court-explorer-hero__image {
+  width: 100%;
+  height: 100%;
+}
+
+.court-explorer-hero__overlay {
+  background: linear-gradient(180deg, rgba(12, 15, 16, 0.08), rgba(12, 15, 16, 0.82));
+}
+
+.court-explorer-hero__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 560rpx;
+  padding: 34rpx 30rpx 30rpx;
+}
+
+.court-explorer-hero__badges,
+.court-explorer-tag-row,
+.court-explorer-action-row {
+  flex-wrap: wrap;
+}
+
+.court-explorer-hero__badges {
+  gap: 12rpx;
+}
+
+.court-explorer-hero__badge {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #ffffff;
+}
+
+.court-explorer-hero__copy {
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 160rpx;
+}
+
+.court-explorer-hero__title,
+.court-explorer-section__title,
+.court-explorer-footer__title {
+  @include ios.heading(52rpx);
+}
+
+.court-explorer-hero__title {
+  color: #ffffff;
+}
+
+.court-explorer-hero__desc,
+.court-explorer-footer__desc,
+.court-explorer-footer__summary {
+  @include ios.body(24rpx, rgba(255, 255, 255, 0.8));
+}
+
+.court-explorer-hero__meta {
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.court-explorer-hero__stats {
+  @include ios.surface-card(rgba(255, 255, 255, 0.08), 24rpx, rgba(255, 255, 255, 0.08), none);
+
+  align-items: center;
+  gap: 12rpx;
+  width: fit-content;
+  margin-top: 26rpx;
+  padding: 16rpx 20rpx;
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.court-explorer-hero__stats-icon {
+  width: 24rpx;
+  height: 24rpx;
+  color: #9ed7ff;
+}
+
+.court-explorer-filter-anchor,
+.court-explorer-section {
+  margin-top: 28rpx;
+}
+
+.court-explorer-filter-anchor {
+  padding: 2rpx 0 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.court-explorer-chip-strip {
+  background: transparent;
+  white-space: nowrap;
+}
+
+.court-explorer-chip-strip--compact {
+  margin-top: 14rpx;
+}
+
+.court-explorer-chip-strip :deep(.uni-scroll-view),
+.court-explorer-chip-strip :deep(.uni-scroll-view-content) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.court-explorer-chip-strip__inner {
+  display: inline-flex;
+  gap: 12rpx;
+  padding-right: 24rpx;
+}
+
+.court-explorer-chip {
+  @include ios.press-feedback();
+
+  padding: 18rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.82);
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #566272;
+  box-shadow: 0 14rpx 26rpx rgba(0, 47, 167, 0.06);
+}
+
+.court-explorer-chip--soft {
+  background: rgba(230, 235, 243, 0.88);
+}
+
+.court-explorer-chip--ghost {
+  background: rgba(255, 255, 255, 0.4);
+  color: #2142b6;
+}
+
+.court-explorer-chip--active {
+  background: linear-gradient(135deg, #3251c5, #849aff);
+  color: #ffffff;
+  box-shadow: 0 18rpx 28rpx rgba(50, 81, 197, 0.22);
+}
+
+.court-explorer-search {
+  @include ios.surface-card(rgba(255, 255, 255, 0.84), 30rpx, rgba(255, 255, 255, 0.52), 0 20rpx 40rpx rgba(0, 47, 167, 0.06));
+
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 18rpx;
+  padding: 0 24rpx;
+}
+
+.court-explorer-search__icon {
+  width: 28rpx;
+  height: 28rpx;
+  color: #6d7a8b;
+}
+
+.court-explorer-search__input {
+  flex: 1;
+  height: 92rpx;
+  font-size: 24rpx;
+  color: #1f2937;
+}
+
+.court-explorer-section__head {
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.court-explorer-section__head--inline {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.court-explorer-section__eyebrow,
+.court-explorer-featured-card__badge {
+  display: block;
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: #4364d4;
+}
+
+.court-explorer-section__title {
+  color: #20262f;
+}
+
+.court-explorer-section__link,
+.court-explorer-footer__link {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #4364d4;
+}
+
+.court-explorer-rating-pill {
+  align-items: center;
+  gap: 8rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(50, 81, 197, 0.08);
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #2142b6;
+}
+
+.court-explorer-rating-pill__icon {
+  width: 22rpx;
+  height: 22rpx;
+}
+
+.court-explorer-action-row {
+  gap: 12rpx;
+}
+
+.court-explorer-action {
+  @include ios.press-feedback();
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 176rpx;
+  min-height: 82rpx;
+  padding: 0 28rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #3251c5 0%, #849aff 100%);
+  box-shadow: 0 20rpx 36rpx rgba(50, 81, 197, 0.2);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.court-explorer-action::after {
+  border: none;
+}
+
+.court-explorer-action--ghost {
+  background: rgba(230, 235, 243, 0.88);
+  box-shadow: none;
+  color: #1f2937;
+}
+
+.court-explorer-action--wide {
+  width: 100%;
+}
+
+.court-explorer-footer {
+  @include ios.surface-card(rgba(255, 255, 255, 0.78), 38rpx, rgba(255, 255, 255, 0.48), 0 20rpx 40rpx rgba(0, 47, 167, 0.06));
+
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 30rpx;
+  padding: 34rpx 28rpx;
+}
+
+.court-explorer-footer__title {
+  color: #20262f;
+}
+
+.court-explorer-footer__desc,
+.court-explorer-footer__summary {
+  color: #697789;
+}

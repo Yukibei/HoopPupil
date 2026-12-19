@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballFollowMapper">
+
+    <resultMap type="BballFollow" id="BballFollowResult">
+        <result property="followId"    column="follow_id"    />
+        <result property="followerId"  column="follower_id"  />
+        <result property="followeeId"  column="followee_id"  />
+        <result property="createTime"  column="create_time"  />
+        <result property="followeeNickName" column="nick_name" />
+        <result property="followeeAvatar"   column="avatar"    />
+    </resultMap>
+
+    <!-- 粉丝列表专用：nick_name/avatar 映射到 follower 字段 -->
+    <resultMap type="BballFollow" id="FollowerListResult">
+        <result property="followId"    column="follow_id"    />
+        <result property="followerId"  column="follower_id"  />
+        <result property="followeeId"  column="followee_id"  />
+        <result property="createTime"  column="create_time"  />
+        <result property="followerNickName" column="nick_name" />
+        <result property="followerAvatar"   column="avatar"    />
+    </resultMap>
+
+    <select id="selectFollow" resultMap="BballFollowResult">
+        select follow_id, follower_id, followee_id, create_time
+        from bball_follow
+        where follower_id = #{followerId} and followee_id = #{followeeId}
+    </select>
+
+    <select id="selectFollowingList" parameterType="Long" resultMap="BballFollowResult">
+        select f.follow_id, f.follower_id, f.followee_id, f.create_time,
+               u.nick_name, u.avatar
+        from bball_follow f
+                 left join sys_user u on f.followee_id = u.user_id
+        where f.follower_id = #{followerId}
+        order by f.create_time desc
+    </select>
+
+    <select id="selectFollowerList" parameterType="Long" resultMap="FollowerListResult">
+        select f.follow_id, f.follower_id, f.followee_id, f.create_time,
+               u.nick_name, u.avatar
+        from bball_follow f
+                 left join sys_user u on f.follower_id = u.user_id
+        where f.followee_id = #{followeeId}
+        order by f.create_time desc
+    </select>
+
+    <select id="selectFollowingCount" parameterType="Long" resultType="int">
+        select count(*) from bball_follow where follower_id = #{followerId}
+    </select>
+
+    <select id="selectFollowerCount" parameterType="Long" resultType="int">
+        select count(*) from bball_follow where followee_id = #{followeeId}
+    </select>
+
+    <insert id="insertBballFollow" parameterType="BballFollow" useGeneratedKeys="true" keyProperty="followId">
+        insert into bball_follow (follower_id, followee_id, create_time)
+        values (#{followerId}, #{followeeId}, #{createTime})
+    </insert>
+
+    <delete id="deleteBballFollow">
+        delete from bball_follow where follower_id = #{followerId} and followee_id = #{followeeId}
+    </delete>
+</mapper>

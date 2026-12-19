@@ -1,0 +1,87 @@
+<template>
+  <view class="probe-screen">
+    <view class="probe-card">
+      <text class="probe-title">NVUE 极简探针页</text>
+      <text class="probe-subtitle">如果你能看到这段文字，说明 nvue 页已经真正实例化并渲染出来了。</text>
+      <text class="probe-tip">当前阶段不挂载 live-pusher，只验证页面脚本与首屏渲染。</text>
+      <text class="probe-probe-id">probeTs: {{ probeTsText }}</text>
+    </view>
+  </view>
+</template>
+
+<script>
+const LOG_PREFIX = '[NVUE-PROBE]'
+console.log(`${LOG_PREFIX} script:loaded`)
+
+const showProbeToast = (title) => {
+  try {
+    uni.showToast({
+      title,
+      icon: 'none',
+      duration: 1200
+    })
+  } catch (error) {
+    console.log(`${LOG_PREFIX} toast:error`, error)
+  }
+}
+
+export default {
+  data() {
+    return {
+      probeTsText: '--'
+    }
+  },
+  onLoad(query) {
+    this.probeTsText = query && query.probeTs ? String(query.probeTs) : '--'
+    console.log(`${LOG_PREFIX} page:onLoad`, query || {})
+    showProbeToast(`nvue onLoad ${this.probeTsText}`)
+  },
+  onShow() {
+    console.log(`${LOG_PREFIX} page:onShow`)
+    showProbeToast(`nvue onShow ${this.probeTsText}`)
+  },
+  created() {
+    console.log(`${LOG_PREFIX} page:created`)
+  },
+  mounted() {
+    console.log(`${LOG_PREFIX} page:mounted`)
+  }
+}
+</script>
+
+<style>
+.probe-screen {
+  flex: 1;
+  background-color: #111827;
+  padding: 32rpx;
+}
+.probe-card {
+  margin-top: 64rpx;
+  background-color: #ffffff;
+  border-radius: 28rpx;
+  padding: 28rpx;
+}
+.probe-title {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #111827;
+}
+.probe-subtitle {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #1f2937;
+}
+.probe-tip {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  line-height: 34rpx;
+  color: #b91c1c;
+}
+.probe-probe-id {
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  color: #1d4ed8;
+}
+</style>
+

@@ -1,0 +1,156 @@
+.auth-input-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  border-radius: 9999px;
+  transform-style: preserve-3d;
+}
+.auth-input-label {
+  display: block;
+  min-height: 18px;
+  margin: 0 16px 8px;
+  color: rgb(245 245 245 / 76%);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  transition: opacity 300ms ease, transform 300ms ease;
+}
+.auth-input-label.is-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.auth-glass-input {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 4px;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(clamp(1px, 0.125em, 4px));
+  transition: all 400ms cubic-bezier(0.25, 1, 0.5, 1);
+  background: linear-gradient(-75deg,
+    oklch(from var(--auth-glass-light) l c h / 3%),
+    oklch(from var(--auth-glass-light) l c h / 12%),
+    oklch(from var(--auth-glass-light) l c h / 3%));
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--auth-glass-shadow) l c h / 3%),
+    inset 0 -0.125em 0.125em oklch(from var(--auth-glass-light) l c h / 28%),
+    0 0.25em 0.125em -0.125em oklch(from var(--auth-glass-shadow) l c h / 12%),
+    inset 0 0 0.1em 0.25em oklch(from var(--auth-glass-light) l c h / 12%);
+}
+.auth-input-wrap:focus-within .auth-glass-input {
+  backdrop-filter: blur(0.01em);
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--auth-glass-shadow) l c h / 3%),
+    inset 0 -0.125em 0.125em oklch(from var(--auth-glass-light) l c h / 28%),
+    0 0.15em 0.05em -0.1em oklch(from var(--auth-glass-shadow) l c h / 25%),
+    inset 0 0 0.05em 0.1em oklch(from var(--auth-glass-light) l c h / 28%);
+}
+.auth-glass-input::after {
+  --border-width: clamp(1px, 0.0625em, 4px);
+  content: "";
+  position: absolute;
+  z-index: 1;
+  border-radius: 9999px;
+  width: calc(100% + var(--border-width));
+  height: calc(100% + var(--border-width));
+  top: calc(0% - var(--border-width) / 2);
+  left: calc(0% - var(--border-width) / 2);
+  padding: var(--border-width);
+  box-sizing: border-box;
+  background:
+    conic-gradient(from var(--auth-angle-1) at 50% 50%,
+      oklch(from var(--auth-glass-shadow) l c h / 28%) 0%, transparent 5% 40%,
+      oklch(from var(--auth-glass-shadow) l c h / 28%) 50%, transparent 60% 95%,
+      oklch(from var(--auth-glass-shadow) l c h / 28%) 100%),
+    linear-gradient(180deg, oklch(from var(--auth-glass-light) l c h / 28%),
+      oklch(from var(--auth-glass-light) l c h / 28%));
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: all 400ms cubic-bezier(0.25, 1, 0.5, 1), --auth-angle-1 500ms ease;
+  box-shadow: inset 0 0 0 calc(var(--border-width) / 2) oklch(from var(--auth-glass-light) l c h / 28%);
+  pointer-events: none;
+}
+.auth-input-wrap:focus-within .auth-glass-input::after { --auth-angle-1: -125deg; }
+.auth-input-reflection {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.auth-input-reflection::after {
+  content: "";
+  opacity: .2;
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  overflow: clip;
+  background: linear-gradient(var(--auth-angle-2), transparent 0%,
+    oklch(from var(--auth-glass-light) l c h / 28%) 40% 50%, transparent 55%);
+  z-index: 3;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: background-position 500ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+.auth-input-wrap:focus-within .auth-input-reflection::after { background-position: 25% 50%; }
+.auth-input-icon {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  flex: 0 0 36px;
+  place-items: center;
+  color: rgb(245 245 245 / 80%);
+}
+.auth-input-icon > svg { width: 20px; height: 20px; }
+.auth-visibility-toggle {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 8px;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.auth-visibility-toggle svg { width: 20px; height: 20px; }
+.auth-glass-input input {
+  position: relative;
+  z-index: 4;
+  min-width: 0;
+  width: 0;
+  flex: 1;
+  height: 40px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  padding: 0 12px 0 0;
+  background: transparent;
+  color: var(--auth-foreground);
+  font: inherit;
+  font-size: 14px;
+  caret-color: var(--auth-foreground);
+}
+.auth-glass-input input::placeholder { color: rgb(245 245 245 / 60%); }
+.auth-input-suffix { position: relative; z-index: 4; display: flex; flex-shrink: 0; }
+.auth-glass-input input[aria-invalid="true"] { color: #ffd1d1; }
+.auth-glass-input:has(input[aria-invalid="true"])::after {
+  background: linear-gradient(#bf7d7d, #8e5555);
+}
+.auth-glass-input input::-ms-reveal,
+.auth-glass-input input::-ms-clear { display: none; }
+.auth-glass-input input:-webkit-autofill {
+  -webkit-text-fill-color: var(--auth-foreground);
+  -webkit-background-clip: text;
+  caret-color: var(--auth-foreground);
+}

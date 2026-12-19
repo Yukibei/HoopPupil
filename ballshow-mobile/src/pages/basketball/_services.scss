@@ -1,0 +1,247 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.court-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28rpx;
+}
+
+.court-card,
+.quick-card,
+.quick-card__head,
+.quick-card__body,
+.quick-card__icon-shell {
+  display: flex;
+}
+
+.court-card {
+  @include ios.press-feedback();
+
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.court-card__media {
+  position: relative;
+  height: 512rpx;
+  overflow: hidden;
+  border-radius: 40rpx;
+  box-shadow: 0 20rpx 42rpx rgba(15, 23, 42, 0.12);
+  background: #dfe6f1;
+}
+
+.court-card__image {
+  width: 100%;
+  height: 100%;
+}
+
+.court-card__price {
+  position: absolute;
+  top: 22rpx;
+  right: 22rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.08);
+  font-size: 18rpx;
+  font-weight: 900;
+  color: #4566d7;
+}
+
+.court-card__body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 0 8rpx;
+}
+
+.court-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.court-card__title,
+.court-card__meta,
+.court-card__cta-text,
+.quick-card__title,
+.quick-card__meta,
+.quick-card__desc {
+  display: block;
+}
+
+.court-card__title {
+  font-size: 30rpx;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #1f2937;
+}
+
+.court-card__meta {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  line-height: 1.4;
+  color: #7b8494;
+}
+
+.court-card__cta {
+  @include ios.press-feedback();
+
+  flex: none;
+  min-height: 64rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #3a3f47;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.court-card__cta-text {
+  font-size: 18rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18rpx;
+  margin-bottom: 20rpx;
+}
+
+.quick-card {
+  @include ios.press-feedback();
+
+  position: relative;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 250rpx;
+  padding: 26rpx 24rpx;
+  border-radius: 38rpx;
+  border: 2rpx solid rgba(227, 232, 240, 0.95);
+  box-shadow: 0 24rpx 48rpx rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(20rpx);
+}
+
+.quick-card--primary {
+  color: #ffffff;
+  background:
+    linear-gradient(180deg, #4068f6 0%, #2147c8 100%),
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.24) 0%, transparent 48%);
+  border-color: rgba(93, 130, 255, 0.36);
+  box-shadow: 0 26rpx 46rpx rgba(50, 81, 197, 0.24);
+}
+
+.quick-card--secondary {
+  color: #1f2937;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f6fb 100%);
+}
+
+.quick-card__head {
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.quick-card__icon-shell {
+  align-items: center;
+  justify-content: center;
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 22rpx;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1rpx 0 rgba(255, 255, 255, 0.18);
+}
+
+.quick-card__icon-shell--secondary {
+  background: rgba(50, 81, 197, 0.08);
+}
+
+.quick-card__icon {
+  width: 34rpx;
+  height: 34rpx;
+  color: currentColor;
+}
+
+.quick-card__signal {
+  width: 18rpx;
+  height: 18rpx;
+  margin-top: 10rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 10rpx rgba(255, 255, 255, 0.1);
+}
+
+.quick-card__arrow {
+  width: 24rpx;
+  height: 24rpx;
+  margin-top: 8rpx;
+  color: rgba(50, 81, 197, 0.42);
+}
+
+.quick-card__body {
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  margin-top: 28rpx;
+}
+
+.quick-card__title {
+  font-size: 30rpx;
+  font-weight: 900;
+  line-height: 1.18;
+  color: currentColor;
+}
+
+.quick-card__meta {
+  margin-top: 10rpx;
+  font-size: 16rpx;
+  font-weight: 900;
+  letter-spacing: 1.8rpx;
+  color: rgba(71, 85, 105, 0.68);
+}
+
+.quick-card__desc {
+  margin-top: 14rpx;
+  font-size: 18rpx;
+  line-height: 1.45;
+  color: rgba(71, 85, 105, 0.82);
+}
+
+.quick-card--primary .quick-card__meta {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.quick-card--primary .quick-card__desc {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.quick-card__deco {
+  position: absolute;
+  pointer-events: none;
+}
+
+.quick-card__deco--ball {
+  right: -18rpx;
+  bottom: -20rpx;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 999rpx;
+  background:
+    radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 36%, transparent 62%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: inset -8rpx -8rpx 24rpx rgba(255, 255, 255, 0.08);
+}
+
+.quick-card__deco--ring {
+  right: -26rpx;
+  bottom: -32rpx;
+  width: 122rpx;
+  height: 122rpx;
+  border-radius: 999rpx;
+  border: 8rpx solid rgba(50, 81, 197, 0.08);
+  box-shadow: inset 0 0 0 12rpx rgba(50, 81, 197, 0.04);
+}

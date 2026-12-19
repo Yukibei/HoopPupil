@@ -1,0 +1,144 @@
+.video-composer { display: grid; gap: var(--gap); min-width: 0; }
+
+.player-create :deep(:is(.video-fields, .video-field)) { display: grid; gap: 9px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.player-create :deep(:is(.video-fields legend, .video-field > label, .video-field > span)) { padding: 0; font-size: .92rem; font-weight: 600; }
+.player-create :deep(.video-fields legend) { margin-bottom: 8px; }
+.video-field :deep(.el-select__wrapper) { min-height: 44px; border-radius: 14px; }
+
+.player-create :deep(.video-reference) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--inner-radius);
+  background: var(--chip);
+}
+
+.player-create :deep(.video-reference img) { width: 52px; height: 52px; border-radius: 12px; background: var(--surface); object-fit: cover; }
+.player-create :deep(.video-reference p) { margin: 2px 0 0; overflow-wrap: anywhere; }
+.player-create :deep(.video-inline-actions) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.player-create :deep(:is(.video-error, .video-hint)) { margin: 0; font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
+.player-create :deep(.video-error) { color: #9f2f28; }
+.player-create :deep(.video-hint) { color: var(--muted); }
+
+.player-create :deep(.video-scenes) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+.player-create :deep(.video-scene) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1em;
+  align-items: center;
+  gap: 5px;
+  min-height: 66px;
+  padding: 8px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.player-create :deep(.video-scene:has(input:enabled):hover) { border-color: var(--blue); }
+.player-create :deep(.video-scene:has(input:checked)) { border-color: var(--selection); background: var(--selection); color: var(--selection-ink); }
+.player-create :deep(.video-scene:has(input:focus-visible)) { outline: 2px solid var(--blue-deep); outline-offset: 2px; }
+.player-create :deep(.video-scene:has(input:disabled)) { cursor: default; }
+.player-create :deep(.video-scene input) { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.player-create :deep(.scene-copy) { display: grid; gap: 3px; }
+.player-create :deep(.scene-copy strong) { font-size: .9rem; }
+.player-create :deep(.scene-copy small) { font-size: .78rem; line-height: 1.45; }
+
+.shot-plan {
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: var(--inner-radius);
+}
+
+.shot-plan-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--chip);
+
+  h3 { margin: 0; font-size: .94rem; font-weight: 600; }
+  p { margin: 4px 0 0; color: var(--ink-2); font-size: .84rem; line-height: 1.45; }
+  span { flex-shrink: 0; color: var(--droplet); font-size: .84rem; font-weight: 600; }
+}
+
+.shot-timeline { margin: 0; padding: 0 14px; list-style: none; }
+
+.shot-timeline li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 9px 0;
+  font-size: .84rem;
+  line-height: 1.5;
+}
+
+.shot-timeline li + li { border-top: 1px solid var(--hair); }
+.shot-time { color: var(--droplet); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.video-shot-notes { border-top: 1px solid var(--hair); }
+
+.video-shot-notes summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  list-style: none;
+  color: var(--droplet);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &::-webkit-details-marker { display: none; }
+  &:hover { background: var(--bg); }
+  &:focus-visible { outline-offset: -3px; }
+  small { margin-inline-start: auto; color: var(--muted); font-weight: 400; }
+}
+
+.video-shot-notes[open] summary .el-icon { transform: rotate(45deg); }
+.video-shot-notes .video-field { padding: 2px 14px 14px; }
+
+.video-shot-notes textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.video-submit-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+.player-create :deep(.video-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--hair);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--droplet);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player-create :deep(.video-button:hover:not(:disabled)) { border-color: var(--blue); }
+.player-create :deep(.video-button--primary) { min-height: 48px; padding-inline: 17px; background: var(--video-action); border-color: transparent; color: var(--surface); }
+.player-create :deep(.video-button--primary:hover:not(:disabled)) { background: var(--video-action-hover); border-color: transparent; }
+.player-create :deep(.video-button:disabled) { opacity: .6; cursor: default; }

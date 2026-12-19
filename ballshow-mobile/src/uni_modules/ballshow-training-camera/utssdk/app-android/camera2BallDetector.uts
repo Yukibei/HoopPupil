@@ -1,0 +1,295 @@
+import Bitmap from 'android.graphics.Bitmap'
+import SystemClock from 'android.os.SystemClock'
+import BitmapImageBuilder from 'com.google.mediapipe.framework.image.BitmapImageBuilder'
+import MPImage from 'com.google.mediapipe.framework.image.MPImage'
+import BaseOptions from 'com.google.mediapipe.tasks.core.BaseOptions'
+import Delegate from 'com.google.mediapipe.tasks.core.Delegate'
+import ImageProcessingOptions from 'com.google.mediapipe.tasks.vision.core.ImageProcessingOptions'
+import RunningMode from 'com.google.mediapipe.tasks.vision.core.RunningMode'
+import ObjectDetector from 'com.google.mediapipe.tasks.vision.objectdetector.ObjectDetector'
+import ObjectDetectorResult from 'com.google.mediapipe.tasks.vision.objectdetector.ObjectDetectorResult'
+import RuntimeException from 'java.lang.RuntimeException'
+import { NativeBallKeypoint, NativeCaptureStartOptions } from '../interface.uts'
+import { updateLatestBallResult, resetBallResult } from './camera2BallEvents.uts'
+import { emitNativeError } from './camera2FrameEvents.uts'
+
+const DEFAULT_BALL_MODEL_ASSET_PATH = 'basketball_detector_full_e5.tflite'
+const DEFAULT_BALL_TARGET_FPS: Int = 12
+const MIN_BALL_TARGET_FPS: Int = 4
+const MAX_BALL_TARGET_FPS: Int = 15
+const DEFAULT_BALL_MIN_CONFIDENCE: Float = 0.20.toFloat()
+const BALL_MODEL_SCORE_THRESHOLD: Float = 0.15.toFloat()
+const BALL_CANDIDATE_LOG_LIMIT: Int = 5
+const BALL_CATEGORY = 'Ball'
+
+let detector: ObjectDetector | null = null
+let ballImageOptions: ImageProcessingOptions | null = null
+let ballRunning = false
+let ballPending = false
+let ballGeneration: Int = 0
+let ballResultSeq: Int = 0
+let ballTargetIntervalMs: Long = Math.round(1000 / DEFAULT_BALL_TARGET_FPS).toLong()
+let ballLastSubmitAtMs: Long = 0
+let ballLastTimestampMs: Long = 0
+let ballMinConfidence: Float = DEFAULT_BALL_MIN_CONFIDENCE
+let ballModelAssetPath = DEFAULT_BALL_MODEL_ASSET_PATH
+let ballWidth: Int = 0
+let ballHeight: Int = 0
+let ballInputBitmap: Bitmap | null = null
+
+const shouldLogBallCandidates = (
+  detected: boolean,
+  detectionCount: Int,
+  resultSeq: Int
+): boolean => {
+  if (detected || detectionCount > 0) return true
+  if (resultSeq <= 8) return true
+  return resultSeq % 16 == 0
+}
+
+const normalizeBallTargetFps = (value: number | null): Int => {
+  const rawValue = value == null ? DEFAULT_BALL_TARGET_FPS : value
+  if (!Number.isFinite(rawValue)) return DEFAULT_BALL_TARGET_FPS
+  if (rawValue < MIN_BALL_TARGET_FPS) return MIN_BALL_TARGET_FPS
+  if (rawValue > MAX_BALL_TARGET_FPS) return MAX_BALL_TARGET_FPS
+  return Math.round(rawValue).toInt()
+}
+
+const normalizeBallConfidence = (value: number | null): Float => {
+  const rawValue = value == null ? DEFAULT_BALL_MIN_CONFIDENCE : value
+  if (!Number.isFinite(rawValue)) return DEFAULT_BALL_MIN_CONFIDENCE
+  if (rawValue < 0) return 0.0.toFloat()
+  if (rawValue > 1) return 1.0.toFloat()
+  return rawValue.toFloat()
+}
+
+const closeBallInputImage = (input: MPImage | null) => {
+  if (input != null) {
+    try {
+      input.close()
+    } catch (_error) {
+    }
+  }
+  if (ballInputBitmap != null) {
+    try {
+      ballInputBitmap!.recycle()
+    } catch (_error) {
+    }
+    ballInputBitmap = null
+  }
+}
+
+const closeStallBallInputImage = (input: MPImage | null) => {
+  if (input == null) return
+  try {
+    input.close()
+  } catch (_error) {
+  }
+}
+
+const emitBallError = (code: string, msg: string) => {
+  console.error('[NATIVE-BALL] error', { code, msg })
+  emitNativeError(code, msg)
+}
+
+const isActiveBallGeneration = (generation: Int): boolean => {
+  return ballRunning && generation == ballGeneration
+}
+
+export const shouldSubmitCamera2BallFrame = (timestampMs: Long): boolean => {
+  if (!ballRunning || detector == null || ballImageOptions == null) return false
+  if (ballPending) return false
+  return timestampMs - ballLastSubmitAtMs >= ballTargetIntervalMs
+}
+
+const handleBallResult = (result: ObjectDetectorResult, input: MPImage) => {
+  const detections = result.detections()
+  let bestBall: NativeBallKeypoint | null = null
+  let bestConfidence = 0.0
+  let bestAnyCategory = ''
+  let bestAnyConfidence = 0.0
+  let bestTargetCategoryConfidence = 0.0
+  let detectionCount: Int = 0
+  const candidates: string[] = []
+
+  if (detections != null) {
+    detectionCount = detections.size
+    for (let i: Int = 0; i < detections.size; i++) {
+      const det = detections.get(i)
+      const categories = det.categories()
+      if (categories == null) continue
+      const bbox = det.boundingBox()
+      for (let j: Int = 0; j < categories.size; j++) {
+        const cat = categories.get(j)
+        const catName = cat.categoryName()
+        const catScore = cat.score()
+        if (catScore > bestAnyConfidence) {
+          bestAnyConfidence = catScore
+          bestAnyCategory = catName
+        }
+        if (candidates.length < BALL_CANDIDATE_LOG_LIMIT) {
+          candidates.push(`${catName}:${catScore}@${bbox.left},${bbox.top},${bbox.right},${bbox.bottom}`)
+        }
+        if (catName == BALL_CATEGORY) {
+          if (catScore > bestTargetCategoryConfidence) bestTargetCategoryConfidence = catScore
+          if (catScore >= ballMinConfidence && catScore > bestConfidence) {
+            bestConfidence = catScore
+            const bw = ballWidth.toFloat()
+            const bh = ballHeight.toFloat()
+            bestBall = {
+              x: bbox.left.toFloat() / bw,
+              y: bbox.top.toFloat() / bh,
+              w: (bbox.right - bbox.left).toFloat() / bw,
+              h: (bbox.bottom - bbox.top).toFloat() / bh,
+              confidence: catScore
+            }
+          }
+        }
+      }
+    }
+  }
+
+  closeBallInputImage(input)
+  ballPending = false
+  updateLatestBallResult(bestBall != null, bestBall, 0)
+  ballResultSeq += 1
+
+  console.log('[NATIVE-BALL] result', {
+    detected: bestBall != null,
+    confidence: bestConfidence,
+    detectionCount,
+    bestAnyCategory,
+    bestAnyConfidence,
+    targetCategory: BALL_CATEGORY,
+    bestTargetCategoryConfidence,
+    minConfidence: ballMinConfidence
+  })
+  if (shouldLogBallCandidates(bestBall != null, detectionCount, ballResultSeq)) {
+    console.log('[NATIVE-BALL] candidates', {
+      seq: ballResultSeq,
+      detectionCount,
+      candidates
+    })
+  }
+}
+
+const handleBallError = (error: RuntimeException) => {
+  const msg = error.message != null ? error.message! : 'MediaPipe Object Detector 推理失败'
+  closeBallInputImage(null)
+  ballPending = false
+  emitBallError('BALL_DETECTOR_RUNTIME_ERROR', msg)
+}
+
+export const startCamera2BallDetector = (
+  options: NativeCaptureStartOptions | null,
+  width: Int,
+  height: Int,
+  rotationDegrees: Int
+): boolean => {
+  stopCamera2BallDetector()
+  if (options?.ballEnabled != true) {
+    console.log('[NATIVE-BALL] disabled')
+    return false
+  }
+  ballWidth = width
+  ballHeight = height
+  ballImageOptions = ImageProcessingOptions.builder().setRotationDegrees(rotationDegrees).build()
+  ballMinConfidence = normalizeBallConfidence(options?.ballMinDetectionConfidence)
+  ballTargetIntervalMs = Math.round(1000 / normalizeBallTargetFps(options?.ballTargetFps)).toLong()
+  ballGeneration += 1
+  ballResultSeq = 0
+  const myGeneration = ballGeneration
+
+  try {
+    const baseOptions = BaseOptions.builder()
+      .setDelegate(Delegate.CPU)
+      .setModelAssetPath(ballModelAssetPath)
+      .build()
+    const detectorOptions = ObjectDetector.ObjectDetectorOptions.builder()
+      .setBaseOptions(baseOptions)
+      .setRunningMode(RunningMode.LIVE_STREAM)
+      .setMaxResults(10)
+      .setScoreThreshold(BALL_MODEL_SCORE_THRESHOLD)
+      .setResultListener(function(result: ObjectDetectorResult, input: MPImage) {
+        if (!isActiveBallGeneration(myGeneration)) {
+          closeStallBallInputImage(input)
+          return
+        }
+        handleBallResult(result, input)
+      })
+      .setErrorListener(function(error: RuntimeException) {
+        if (!isActiveBallGeneration(myGeneration)) return
+        handleBallError(error)
+      })
+      .build()
+
+    const activity = UTSAndroid.getUniActivity()
+    if (activity == null) {
+      emitBallError('BALL_ACTIVITY_MISSING', '当前无法获取 Activity，无法初始化 MediaPipe Object Detector。')
+      return false
+    }
+    detector = ObjectDetector.createFromOptions(activity, detectorOptions)
+    ballRunning = true
+    console.log('[NATIVE-BALL] start', {
+      modelAssetPath: ballModelAssetPath,
+      width,
+      height,
+      rotationDegrees,
+      targetIntervalMs: ballTargetIntervalMs,
+      minConfidence: ballMinConfidence,
+      scoreThreshold: BALL_MODEL_SCORE_THRESHOLD
+    })
+    return true
+  } catch (error) {
+    detector = null
+    ballRunning = false
+    emitBallError('BALL_DETECTOR_INIT_FAILED', error != null ? error.toString() : 'MediaPipe Object Detector 初始化失败')
+    return false
+  }
+}
+
+export const submitCamera2BallBitmap = (
+  bitmap: Bitmap,
+  frameId: Int,
+  timestampMs: Long
+): boolean => {
+  if (!ballRunning || detector == null || ballImageOptions == null) return false
+  const nowMs: Long = SystemClock.uptimeMillis()
+  if (ballPending || nowMs - ballLastSubmitAtMs < ballTargetIntervalMs) return false
+  let ts: Long = timestampMs
+  if (ts <= ballLastTimestampMs) ts = ballLastTimestampMs + 1
+
+  try {
+    const copied = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+    if (copied == null) return false
+    const mpImage = new BitmapImageBuilder(copied).build()
+    ballInputBitmap = copied
+    ballPending = true
+    ballLastSubmitAtMs = nowMs
+    ballLastTimestampMs = ts
+    detector!.detectAsync(mpImage, ballImageOptions!, ts)
+    return true
+  } catch (error) {
+    closeBallInputImage(null)
+    ballPending = false
+    emitBallError('BALL_SUBMIT_FAILED', error != null ? error.toString() : '提交 MediaPipe Object Detector 帧失败')
+    return false
+  }
+}
+
+export const stopCamera2BallDetector = () => {
+  ballGeneration += 1
+  ballRunning = false
+  ballPending = false
+  ballImageOptions = null
+  resetBallResult()
+  closeBallInputImage(null)
+  if (detector != null) {
+    try {
+      detector!.close()
+    } catch (_error) {
+    }
+    detector = null
+  }
+  console.log('[NATIVE-BALL] stop')
+}

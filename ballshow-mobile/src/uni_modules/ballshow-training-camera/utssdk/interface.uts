@@ -1,0 +1,139 @@
+export type NativeCaptureFacing = 'front' | 'back'
+export type NativeCaptureBackend = 'camera2' | 'camerax'
+
+export type NativeCaptureStartOptions = {
+  cameraFacing?: NativeCaptureFacing
+  facing?: NativeCaptureFacing
+  previewWidth?: number
+  previewHeight?: number
+  width?: number
+  height?: number
+  fps?: number
+  frameRate?: number
+  poseEnabled?: boolean
+  poseTargetFps?: number
+  poseModelAssetPath?: string
+  poseMinDetectionConfidence?: number
+  poseMinTrackingConfidence?: number
+  poseMinPresenceConfidence?: number
+  ballEnabled?: boolean
+  ballTargetFps?: number
+  ballMinDetectionConfidence?: number
+}
+
+export type NativeCaptureStartResult = {
+  ok: boolean
+  backend?: NativeCaptureBackend
+  cameraFacing?: NativeCaptureFacing
+  width?: number
+  height?: number
+  fps?: number
+  errorMessage?: string
+}
+
+export type NativeCapturePhotoOptions = {
+  quality?: 'low' | 'medium' | 'high'
+}
+
+export type NativeCapturePhotoResult = {
+  ok: boolean
+  path?: string
+  width?: number
+  height?: number
+  ts?: number
+  errorMessage?: string
+}
+
+export type NativeCaptureSwitchResult = {
+  ok: boolean
+  cameraFacing?: NativeCaptureFacing
+  mirrored?: boolean
+  errorMessage?: string
+}
+
+export type NativeCaptureStopResult = {
+  ok: boolean
+  errorMessage?: string
+}
+
+export type NativeCapturePreviewSurfaceResult = {
+  ok: boolean
+  viewId?: string
+  attached?: boolean
+  errorMessage?: string
+}
+
+export type NativeFrameStatPayload = {
+  frameId: number
+  width: number
+  height: number
+  ts: number
+  captureCostMs: number
+  cameraFacing: NativeCaptureFacing
+  mirrored: boolean
+  backend: NativeCaptureBackend
+}
+
+export type NativeCaptureErrorPayload = {
+  code: string
+  msg: string
+  ts: number
+}
+
+export type NativePoseKeypoint = {
+  name: string
+  x: number
+  y: number
+  confidence: number
+}
+
+export type NativeBallKeypoint = {
+  x: number
+  y: number
+  w: number
+  h: number
+  confidence: number
+}
+
+export type NativePoseResultPayload = {
+  frameId: number
+  ts: number
+  keypoints: NativePoseKeypoint[]
+  avgConfidence: number
+  inferCostMs: number
+  width: number
+  height: number
+  cameraFacing: NativeCaptureFacing
+  mirrored: boolean
+  backend: NativeCaptureBackend
+  rotationDegrees: number
+  modelAssetPath: string
+  ballDetected?: boolean
+  ballBox?: NativeBallKeypoint | null
+}
+
+export type NativeFrameStatCallback = (payload: NativeFrameStatPayload) => void
+export type NativeCaptureErrorCallback = (payload: NativeCaptureErrorPayload) => void
+export type NativePoseResultCallback = (payload: NativePoseResultPayload) => void
+
+export type NativeCaptureEventResult = {
+  ok: boolean
+  errorMessage?: string
+}
+
+export type NativeCaptureModule = {
+  start(options?: NativeCaptureStartOptions | null): Promise<NativeCaptureStartResult>
+  stop(): Promise<NativeCaptureStopResult>
+  setPreviewSurface(viewId: string): Promise<NativeCapturePreviewSurfaceResult>
+  reset(reason?: string | null): Promise<NativeCaptureStopResult>
+  onFrameStat(callback: NativeFrameStatCallback): NativeCaptureEventResult
+  offFrameStat(callback?: NativeFrameStatCallback | null): NativeCaptureEventResult
+  onPoseResult(callback: NativePoseResultCallback): NativeCaptureEventResult
+  offPoseResult(callback?: NativePoseResultCallback | null): NativeCaptureEventResult
+  onError(callback: NativeCaptureErrorCallback): NativeCaptureEventResult
+  offError(callback?: NativeCaptureErrorCallback | null): NativeCaptureEventResult
+  startPreview(options?: NativeCaptureStartOptions | null): Promise<NativeCaptureStartResult>
+  stopPreview(): Promise<NativeCaptureStopResult>
+  takePhoto(options?: NativeCapturePhotoOptions | null): Promise<NativeCapturePhotoResult>
+  switchCamera(facing?: NativeCaptureFacing | null): Promise<NativeCaptureSwitchResult>
+}

@@ -1,0 +1,649 @@
+@use '../../_components/mobile-ios.scss' as ios;
+
+.pose-lab-page {
+  min-height: 100vh;
+  padding-top: calc(126rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+  background:
+    radial-gradient(circle at top right, rgba(8, 70, 237, 0.16), transparent 28%),
+    radial-gradient(circle at 14% 8%, rgba(105, 180, 255, 0.16), transparent 22%),
+    linear-gradient(180deg, #f7faff 0%, #eef4fb 34%, #eaf1f8 100%);
+}
+
+/* #ifdef APP-PLUS */
+.pose-lab-page {
+  --pose-lab-page-content-top: 28rpx;
+  padding-top: 0;
+}
+/* #endif */
+
+.pose-hero__headline,
+.pose-hero__actions,
+.pose-summary-card__header,
+.pose-chip-list,
+.pose-diagnosis-grid,
+.pose-diagnosis-card__top,
+.pose-stage-item,
+.pose-stage-item__meta,
+.pose-report-footer-card,
+.pose-report-footer-card__action,
+.pose-report-footer-card__meta {
+  display: flex;
+}
+
+.pose-hero__eyebrow,
+.pose-hero__title,
+.pose-hero__desc,
+.pose-hero__score-value,
+.pose-hero__score-label,
+.pose-hero__tag,
+.pose-hero__status-title,
+.pose-hero__status-value,
+.page-error,
+.pose-login-card__title,
+.pose-login-card__desc,
+.pose-login-card__button,
+.pose-summary-card__eyebrow,
+.pose-summary-card__title,
+.pose-summary-card__desc,
+.pose-summary-card__meta,
+.pose-summary-card__hint,
+.pose-summary-card__pill,
+.pose-chip,
+.pose-diagnosis-card__eyebrow,
+.pose-diagnosis-card__badge,
+.pose-diagnosis-card__title,
+.pose-diagnosis-card__summary,
+.pose-diagnosis-card__suggestion,
+.pose-stage-card__eyebrow,
+.pose-stage-card__title,
+.pose-stage-item__title,
+.pose-stage-item__suggestion,
+.pose-stage-item__score,
+.pose-stage-item__gap,
+.pose-report-footer-card__eyebrow,
+.pose-report-footer-card__title,
+.pose-report-footer-card__desc,
+.pose-report-footer-card__meta-label,
+.pose-report-footer-card__meta-value {
+  display: block;
+}
+
+.pose-lab-page__content {
+  padding: var(--pose-lab-page-content-top, 0) 22rpx 40rpx;
+}
+
+.pose-header-entry {
+  @include ios.press-feedback();
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.08);
+  color: #1f2a44;
+}
+
+.pose-header-entry__icon {
+  font-size: 32rpx;
+}
+
+.pose-hero__copy { min-width: 0; }
+
+.pose-hero,
+.pose-login-card,
+.pose-summary-card,
+.pose-stage-card,
+.pose-report-footer-card {
+  @include ios.surface-card(rgba(255, 255, 255, 0.9), 36rpx, rgba(15, 23, 42, 0.06), 0 24rpx 48rpx rgba(33, 59, 117, 0.08));
+}
+
+.pose-hero {
+  position: relative; overflow: hidden; padding: 32rpx 28rpx 28rpx;
+  background:
+    linear-gradient(160deg, rgba(8, 70, 237, 0.95) 0%, rgba(46, 99, 255, 0.88) 42%, rgba(151, 192, 255, 0.74) 140%),
+    rgba(255, 255, 255, 0.08);
+}
+
+.pose-hero__glow { position: absolute; border-radius: 999rpx; opacity: 0.5; filter: blur(10rpx); }
+.pose-hero__glow--one { top: -56rpx; right: -24rpx; width: 240rpx; height: 240rpx; background: rgba(255, 255, 255, 0.22); }
+.pose-hero__glow--two { left: -18rpx; bottom: 150rpx; width: 180rpx; height: 180rpx; background: rgba(112, 223, 255, 0.18); }
+
+.pose-hero__eyebrow {
+  position: relative; z-index: 1;
+  @include ios.pill(rgba(255, 255, 255, 0.16), #ffffff, rgba(255, 255, 255, 0.18));
+}
+
+.pose-hero__headline { position: relative; z-index: 1; gap: 18rpx; margin-top: 20rpx; align-items: flex-start; }
+.pose-hero__title { font-size: 48rpx; font-weight: 800; line-height: 1.16; letter-spacing: -1rpx; color: #ffffff; }
+.pose-hero__desc { margin-top: 18rpx; font-size: 22rpx; line-height: 1.7; color: rgba(255, 255, 255, 0.82); }
+
+.pose-hero__score {
+  flex: none; min-width: 132rpx; padding: 18rpx 16rpx; border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.14); text-align: center; backdrop-filter: blur(18rpx);
+}
+
+.pose-hero__score-value { font-size: 44rpx; font-weight: 800; color: #ffffff; }
+.pose-hero__score-label { margin-top: 8rpx; font-size: 18rpx; font-weight: 700; letter-spacing: 1rpx; color: rgba(255, 255, 255, 0.72); }
+
+.pose-hero__visual {
+  position: relative; z-index: 1; overflow: hidden; margin-top: 24rpx;
+  min-height: 560rpx; border-radius: 30rpx; background: rgba(7, 17, 43, 0.46);
+}
+
+.pose-hero__image,
+.pose-hero__overlay,
+.pose-hero__video { display: block; width: 100%; }
+
+.pose-hero__overlay { height: 100%; min-height: 560rpx; }
+.pose-hero__image,
+.pose-hero__video { height: 560rpx; }
+.pose-hero__mask { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3, 12, 31, 0.04) 0%, rgba(3, 12, 31, 0.72) 100%); }
+
+.pose-hero__tag,
+.pose-hero__status { position: absolute; z-index: 1; backdrop-filter: blur(16rpx); }
+
+.pose-hero__tag {
+  display: flex;
+  align-items: center;
+  top: 22rpx; left: 22rpx; gap: 10rpx; padding: 12rpx 18rpx; border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16); font-size: 20rpx; font-weight: 700; letter-spacing: 1rpx; color: #ffffff;
+}
+
+.pose-hero__tag-icon {
+  font-size: 22rpx;
+}
+
+.pose-hero__status {
+  left: 22rpx; right: 22rpx; bottom: 22rpx; padding: 18rpx 20rpx; border-radius: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.12); background: rgba(10, 26, 78, 0.42);
+}
+
+.pose-hero__status-title { font-size: 24rpx; font-weight: 700; color: #ffffff; }
+.pose-hero__status-value { margin-top: 10rpx; font-size: 18rpx; line-height: 1.6; color: rgba(255, 255, 255, 0.74); }
+.pose-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.pose-score-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 20rpx 18rpx 18rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2rpx solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14rpx);
+}
+
+.pose-score-card::after {
+  content: '';
+  position: absolute;
+  top: -24rpx;
+  right: -22rpx;
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 72%);
+  pointer-events: none;
+}
+
+.pose-score-card--accent {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(148, 212, 255, 0.28);
+}
+
+.pose-score-card__label,
+.pose-score-card__value,
+.pose-score-card__hint {
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.pose-score-card__label {
+  font-size: 17rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.pose-score-card__value {
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.pose-score-card__hint {
+  margin-top: 10rpx;
+  font-size: 18rpx;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.pose-hero__actions { position: relative; z-index: 1; gap: 14rpx; margin-top: 18rpx; flex-wrap: wrap; }
+
+.pose-hero__action {
+  @include ios.press-feedback();
+  display: flex; align-items: center; justify-content: center;
+  flex: 1; gap: 10rpx; min-width: 0; min-height: 86rpx; padding: 0 22rpx; border-radius: 24rpx;
+  background: linear-gradient(135deg, #0e52ff 0%, #4f86ff 100%);
+  box-shadow: 0 14rpx 30rpx rgba(15, 73, 222, 0.24);
+  font-size: 22rpx; font-weight: 800; color: #ffffff;
+  text-align: center;
+}
+
+.pose-hero__action--ghost {
+  border: 2rpx solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  color: #ffffff;
+}
+.pose-hero__action--disabled { opacity: 0.6; }
+.pose-hero__action-icon {
+  font-size: 34rpx;
+}
+.pose-hero__action-text {
+  display: block;
+  flex: none;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.page-error { margin: 18rpx 6rpx 0; font-size: 22rpx; line-height: 1.7; color: #dc2626; }
+.pose-login-card,
+.pose-summary-card,
+.pose-stage-card,
+.pose-report-footer-card { margin-top: 20rpx; padding: 28rpx; }
+
+.pose-login-card__glyph {
+  display: flex; align-items: center; justify-content: center;
+  width: 72rpx; height: 72rpx; border-radius: 24rpx;
+  background: linear-gradient(135deg, #1f53ff 0%, #4b86ff 100%);
+  box-shadow: 0 12rpx 28rpx rgba(15, 73, 222, 0.18);
+  color: #ffffff;
+}
+
+.pose-login-card__glyph-icon {
+  font-size: 30rpx;
+}
+.pose-login-card__title { margin-top: 18rpx; font-size: 30rpx; font-weight: 800; color: #10223d; }
+.pose-login-card__desc { margin-top: 12rpx; font-size: 23rpx; line-height: 1.72; color: #64748b; }
+
+.pose-login-card__button,
+.pose-report-footer-card__action {
+  @include ios.press-feedback();
+  margin-top: 22rpx; width: fit-content; padding: 20rpx 28rpx; border-radius: 22rpx;
+  background: linear-gradient(135deg, #7fb0ff, #4d82f6); font-size: 23rpx; font-weight: 800; color: #ffffff;
+}
+
+.pose-summary-card--coach {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 246, 255, 0.96) 100%);
+}
+
+.pose-summary-card--issue,
+.pose-diagnosis-card,
+.pose-focus-card,
+.pose-stage-item {
+  border: 2rpx solid rgba(148, 163, 184, 0.16);
+}
+
+.pose-summary-card--danger,
+.pose-diagnosis-card--danger,
+.pose-stage-item--danger {
+  border-color: rgba(239, 68, 68, 0.26);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(254, 242, 242, 0.98) 100%);
+}
+
+.pose-summary-card--warning,
+.pose-diagnosis-card--warning,
+.pose-stage-item--warning {
+  border-color: rgba(245, 158, 11, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 247, 237, 0.98) 100%);
+}
+
+.pose-summary-card--info,
+.pose-diagnosis-card--info,
+.pose-stage-item--success {
+  border-color: rgba(59, 130, 246, 0.18);
+}
+
+.pose-summary-card__header {
+  align-items: center;
+  gap: 16rpx;
+}
+
+.pose-summary-card__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 26rpx;
+  flex: none;
+  box-shadow: 0 12rpx 28rpx rgba(15, 23, 42, 0.1);
+}
+
+.pose-summary-card__badge--primary {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2453ff;
+  box-shadow: none;
+}
+
+.pose-summary-card__badge--danger {
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+  color: #ffffff;
+}
+
+.pose-summary-card__badge--warning {
+  background: linear-gradient(135deg, #f59e0b 0%, #fb7185 100%);
+  color: #ffffff;
+}
+
+.pose-summary-card__badge--info {
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+  color: #ffffff;
+}
+
+.pose-summary-card__badge-icon {
+  font-size: 30rpx;
+}
+.pose-summary-card__copy { flex: 1; min-width: 0; }
+.pose-summary-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: #2453ff;
+}
+
+.pose-summary-card__title {
+  margin-top: 10rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  line-height: 1.26;
+  color: #10223d;
+}
+
+.pose-summary-card__pill {
+  flex: none;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+}
+
+.pose-summary-card__pill--danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.pose-summary-card__pill--warning {
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+}
+
+.pose-summary-card__pill--info {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+
+.pose-summary-card__desc {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  line-height: 1.72;
+  color: #334155;
+}
+
+.pose-summary-card__meta,
+.pose-summary-card__hint {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  line-height: 1.65;
+  color: #64748b;
+}
+
+.pose-chip-list {
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.pose-chip-list--meta {
+  margin-top: 20rpx;
+}
+
+.pose-chip {
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(37, 99, 235, 0.08);
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #2453ff;
+}
+
+.pose-chip--meta {
+  background: rgba(15, 23, 42, 0.06);
+  color: #334155;
+}
+
+.pose-diagnosis-grid {
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.pose-diagnosis-card {
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.pose-diagnosis-card__top {
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.pose-diagnosis-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: #64748b;
+}
+
+.pose-diagnosis-card__badge {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 17rpx;
+  font-weight: 800;
+  color: #475569;
+}
+
+.pose-diagnosis-card__title {
+  margin-top: 12rpx;
+  font-size: 28rpx;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #10223d;
+}
+
+.pose-diagnosis-card__summary,
+.pose-diagnosis-card__suggestion {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.7;
+  color: #475569;
+}
+
+.pose-stage-card__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.pose-stage-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: #2453ff;
+}
+
+.pose-stage-card__title {
+  margin-top: 10rpx;
+  font-size: 30rpx;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #10223d;
+}
+
+.pose-stage-list {
+  display: grid;
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.pose-stage-item {
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.pose-stage-item__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pose-stage-item__title {
+  font-size: 25rpx;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #10223d;
+}
+
+.pose-stage-item__suggestion {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  line-height: 1.65;
+  color: #64748b;
+}
+
+.pose-stage-item__meta {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+
+.pose-stage-item__score {
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #2453ff;
+}
+
+.pose-stage-item__gap {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.pose-report-footer-card {
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 22rpx;
+  padding: 30rpx;
+  background:
+    linear-gradient(160deg, rgba(8, 70, 237, 0.94) 0%, rgba(46, 99, 255, 0.88) 42%, rgba(151, 192, 255, 0.72) 140%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(33, 59, 117, 0.14);
+}
+
+.pose-report-footer-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.pose-report-footer-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.pose-report-footer-card__title {
+  margin-top: 10rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  line-height: 1.28;
+  color: #ffffff;
+}
+
+.pose-report-footer-card__desc {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.pose-report-footer-card__meta {
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.pose-report-footer-card__meta-item {
+  min-width: 0;
+  flex: 1;
+  padding: 18rpx 20rpx;
+  border-radius: 22rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12rpx);
+}
+
+.pose-report-footer-card__meta-label {
+  font-size: 17rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.pose-report-footer-card__meta-value {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #ffffff;
+}
+
+.pose-report-footer-card__action {
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  flex: none;
+  align-self: flex-end;
+  min-height: 86rpx;
+  margin-top: 18rpx;
+  padding: 0 26rpx;
+  background: linear-gradient(135deg, #0e52ff 0%, #4f86ff 100%);
+  color: #ffffff;
+  box-shadow: 0 12rpx 28rpx rgba(15, 73, 222, 0.22);
+}
+
+.pose-report-footer-card__action-icon {
+  font-size: 30rpx;
+}

@@ -1,0 +1,69 @@
+.lobster-entry--dragging {
+  transition: none;
+}
+
+.lobster-entry--collapsed {
+  box-shadow: 0 12rpx 24rpx rgba(15, 23, 42, 0.12);
+}
+
+.lobster-entry--collapsed.lobster-entry--left {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.lobster-entry--collapsed.lobster-entry--right {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.lobster-entry--collapsed .lobster-entry__halo,
+.lobster-entry--collapsed .lobster-entry__sweep,
+.lobster-entry--collapsed .lobster-entry__voice-ring,
+.lobster-entry--collapsed .lobster-entry__label,
+.lobster-entry--collapsed .lobster-entry__control {
+  display: none;
+}
+
+.lobster-entry__dock-toggle {
+  position: absolute;
+  top: -6rpx;
+  right: -6rpx;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 999rpx;
+  background: transparent;
+}
+
+.lobster-entry--left .lobster-entry__dock-toggle {
+  right: -6rpx;
+  left: auto;
+}
+
+.lobster-entry--right .lobster-entry__dock-toggle {
+  right: auto;
+  left: -6rpx;
+}
+
+.lobster-entry--right .lobster-entry__dock-icon {
+  transform: rotate(180deg);
+}
+
+.lobster-entry--expanded.lobster-entry--left .lobster-entry__dock-toggle {
+  right: -6rpx;
+}
+
+.lobster-entry--expanded.lobster-entry--right .lobster-entry__dock-toggle {
+  left: -6rpx;
+}
+
+.lobster-entry__dock-icon {
+  color: rgba(16, 34, 61, 0.72);
+  font-size: 20rpx;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0;
+}

@@ -1,0 +1,347 @@
+# 项目相关配置
+ballshow:
+  # 名称
+  name: BallShow
+  # 版本
+  version: 1.0.0
+  # 版权年份
+  copyrightYear: 2026
+  # 文件路径
+  profile: ./uploads
+  # 获取ip地址开关
+  addressEnabled: false
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+  # Python ReID 服务地址（用于获取NBA赛程等）
+  reid-service-url: http://localhost:8000
+  security:
+    # 体验环境开关：开启后普通登录用户按超级管理员权限展示和访问
+    experience-super-admin: ${BALLSHOW_SECURITY_EXPERIENCE_SUPER_ADMIN:false}
+
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8080
+  port: 8080
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 视频上传：POST 体限制（默认 2MB 会导致大文件 ERR_CONNECTION_RESET）
+    max-http-post-size: 104857600
+    max-http-form-post-size: 104857600
+    # 错误时吞入的请求体上限，避免大文件上传时连接被重置
+    max-swallow-size: 104857600
+    # 线程优化 - 高并发场景下调优
+    threads:
+      max: 400
+      min-spare: 50
+    accept-count: 500
+    connection-timeout: 20000
+
+# 日志配置
+logging:
+  level:
+    hoop.ballshow: debug
+    org.springframework: warn
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+
+# Spring配置
+spring:
+  config:
+    import:
+      - optional:file:./application-local.yml
+      - optional:file:./config/application-local.yml
+      - optional:file:../application-local.yml
+      - optional:file:../config/application-local.yml
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  profiles:
+    # local=加载 ballshow-admin/application-local.yml（DashScope Key 等，gitignored）
+    active: druid,local
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小（支持视频上传 200MB 内）
+      max-file-size: 200MB
+      # 设置总上传的文件大小
+      max-request-size: 210MB
+  mvc:
+    async:
+      request-timeout: 240s
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关
+      enabled: true
+  # redis 配置
+  redis:
+    # 地址
+    host: localhost
+    # 端口，默认为6379
+    port: 6379
+    # 数据库索引
+    database: 0
+    # 密码
+    password:
+    # 连接超时时间
+    timeout: 10s
+    lettuce:
+      pool:
+        # 连接池中的最小空闲连接
+        min-idle: 8
+        # 连接池中的最大空闲连接
+        max-idle: 32
+        # 连接池的最大数据库连接数
+        max-active: 32
+        # #连接池最大阻塞等待时间（使用负值表示没有限制）
+        max-wait: 3000ms
+
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: ${JWT_SECRET}
+  refreshExpireDays: 7
+  # 令牌有效期（默认30分钟）
+  expireTime: 30
+
+# 第三方登录（Google/GitHub）配置（本地优先，无需域名）
+social:
+  # popup postMessage 允许来源（含无端口形式，浏览器默认80会省略）
+  allowed-origins:
+    - http://localhost
+    - http://127.0.0.1
+    - http://localhost:80
+    - http://127.0.0.1:80
+    - http://localhost:5173
+    - http://127.0.0.1:5173
+  providers:
+    google:
+      enabled: ${SOCIAL_GOOGLE_ENABLED:false}
+      client-id: ${SOCIAL_GOOGLE_CLIENT_ID:}
+      client-secret: ${SOCIAL_GOOGLE_CLIENT_SECRET:}
+      authorize-url: ${SOCIAL_GOOGLE_AUTHORIZE_URL:https://accounts.google.com/o/oauth2/v2/auth}
+      token-url: ${SOCIAL_GOOGLE_TOKEN_URL:https://oauth2.googleapis.com/token}
+      user-info-url: ${SOCIAL_GOOGLE_USER_INFO_URL:https://openidconnect.googleapis.com/v1/userinfo}
+      # 建议按环境覆盖该值：
+      # 本地示例: http://localhost:8080/social/google/callback
+      # 测试示例: https://staging-api.example.com/social/google/callback
+      # 生产示例: https://api.example.com/social/google/callback
+      redirect-uri: ${SOCIAL_GOOGLE_REDIRECT_URI:http://localhost:8080/social/google/callback}
+      scope: ${SOCIAL_GOOGLE_SCOPE:openid profile email}
+    github:
+      enabled: ${SOCIAL_GITHUB_ENABLED:false}
+      client-id: ${SOCIAL_GITHUB_CLIENT_ID:}
+      client-secret: ${SOCIAL_GITHUB_CLIENT_SECRET:}
+      authorize-url: ${SOCIAL_GITHUB_AUTHORIZE_URL:https://github.com/login/oauth/authorize}
+      token-url: ${SOCIAL_GITHUB_TOKEN_URL:https://github.com/login/oauth/access_token}
+      user-info-url: ${SOCIAL_GITHUB_USER_INFO_URL:https://api.github.com/user}
+      redirect-uri: ${SOCIAL_GITHUB_REDIRECT_URI:http://localhost:8080/social/github/callback}
+      scope: ${SOCIAL_GITHUB_SCOPE:read:user user:email}
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包别名
+  typeAliasesPackage: hoop.ballshow.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+# Swagger配置
+swagger:
+  # 是否开启swagger
+  enabled: true
+  # 请求前缀
+  pathMapping: /dev-api
+
+# 防盗链配置
+referer:
+  # 防盗链开关
+  enabled: false
+  # 允许的域名列表
+  allowed-domains: localhost,127.0.0.1,ruoyi.vip,www.ruoyi.vip
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+# NBA 外部主数据同步
+nba:
+  api:
+    base-url: https://api.balldontlie.io/v1
+    key: ${BALLDONTLIE_API_KEY:}
+    mock: false
+    timeout: 30000
+
+# ReID算法配置
+reid:
+  api:
+    url: http://localhost:8000/reid/query
+    mock: false
+    timeout: 60000
+  # ReID 图库图片目录（需与 Python 服务 gallery.image_dir 一致，用于前端展示检索结果图片）
+  gallery:
+    image-dir: ../../../../TransReID-master_clean/data/BallShow/bounding_box_test
+
+pose:
+  api:
+    url: ${ballshow.reid-service-url:http://localhost:8000}/pose
+    mock: false
+
+# 文件存储配置
+storage:
+  # 存储类型: local / minio / oss
+  type: oss
+  # 阿里云 OSS 配置
+  oss:
+    endpoint: oss-cn-beijing.aliyuncs.com
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+    bucket: ballshow
+    domain: ""
+  # CDN 访问前缀
+  cdn-prefix: ""
+
+# 支付配置
+payment:
+  # 支付开关
+  enabled: false
+  wechatPay:
+    enabled: false
+    mchId: ""
+    appId: ""
+    apiV3Key: ""
+    privateKey: ""
+    certSerialNo: ""
+    notifyUrl: ""
+  alipay:
+    enabled: false
+    appId: ""
+    privateKey: ""
+    alipayPublicKey: ""
+    notifyUrl: ""
+
+
+# 通义千问 DashScope（AI 球探报告）
+dashscope:
+  api:
+    key: ${DASHSCOPE_API_KEY:}
+    model: qwen-plus
+    mock: false              # true=Mock模式（无需API Key） false=真实API（需配置 DASHSCOPE_API_KEY）
+    timeout: 30000
+    max-tokens: 2000
+
+# AI视频生成（即梦AI / 可灵）
+ai-video:
+  provider: jimeng
+  jimeng:
+    # 火山引擎 OpenAPI（HMAC-SHA256 签名认证）
+    host: visual.volcengineapi.com
+    region: cn-north-1
+    access-key-id: ${JIMENG_ACCESS_KEY_ID:}
+    secret-access-key: ${JIMENG_SECRET_ACCESS_KEY:}
+    # 视频生成3.0 Pro 的 req_key
+    req-key-t2v: jimeng_ti2v_v30_pro
+    req-key-i2v: jimeng_ti2v_v30_pro
+  kling:
+    base-url: https://api-beijing.klingai.com/v1/videos
+    model: kling-v2-6
+    jwt-expire-seconds: 1800
+    api-key: ${KLING_API_KEY:}
+    access-key: ${KLING_ACCESS_KEY:}
+    secret-key: ${KLING_SECRET_KEY:}
+  mock: false
+  timeout: 180000
+  poll-interval: 5000
+
+# AI头像生成
+ai:
+  avatar:
+    provider: dashscope
+    mock: false
+    api-url: https://dashscope.aliyuncs.com/api/v1/services/aigc/image2image/image-synthesis
+    task-url-template: https://dashscope.aliyuncs.com/api/v1/tasks/{task_id}
+    api-key: ${DASHSCOPE_API_KEY:${dashscope.api.key:}}
+    model: wanx2.1-imageedit
+    timeout: 90000
+    poll-interval: 3000
+    strength: 0.72
+
+# DeepSeek LLM
+deepseek:
+  api:
+    key: ${DEEPSEEK_API_KEY:}
+    model: deepseek-chat
+    mock: false
+    max-tokens: 2000
+
+assistant:
+  demo-mode: true
+  schema:
+    validate-on-startup: true
+
+# LLM 提供商选择: dashscope / deepseek
+llm:
+  provider: dashscope
+
+  pose:
+    api:
+      url: http://localhost:8000/pose
+      mock: false
+    poster:
+      manifest-path: ../../../../ballshow-front/BallShow/public/nba球星海报库/poster_manifest.csv
+    base-url: /nba球星海报库
+
+# RocketMQ（交易超时关单）
+# 本地未启动 MQ 时：发送失败会落回 Outbox 由 Relay 重试，不影响下单主流程；
+# 若不想看到消费者连接重试日志，把 trade.timeout.consumer-enabled 设为 false
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    group: ${ROCKETMQ_PRODUCER_GROUP:ballshow-trade-timeout-producer}
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+
+# 交易超时关单链路
+trade:
+  timeout:
+    topic: ballshow-trade-timeout
+    consumer-group: ballshow-trade-timeout-close
+    consumer-enabled: ${TRADE_TIMEOUT_CONSUMER_ENABLED:true}
+    # 订单超时分钟数，同时驱动订单 expire_time、MQ 延迟级别与库存 key TTL
+    order-expire-minutes: 30
+    # 30 分钟对应 RocketMQ 4.x 固定延迟级别 16
+    delay-level: 16
+    # 必须大于 order-expire-minutes，否则库存预扣先于订单失效导致超卖
+    stock-ttl-minutes: 40
+    relay-interval-ms: 30000
+    reconcile-interval-ms: 600000
+    outbox-retry-initial-seconds: 30
+    outbox-retry-max-seconds: 600
+    compensation-retry-initial-seconds: 30
+    compensation-retry-max-seconds: 600
+    manual-threshold: 10

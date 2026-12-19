@@ -1,0 +1,460 @@
+.ai-stage-wrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.ai-stage-trigger {
+  --ai-accent: #2563eb;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.24s ease;
+  outline: none;
+}
+
+.ai-stage-trigger:hover {
+  transform: translateY(-4px);
+}
+
+.ai-stage-trigger:focus-visible .ai-stage-screen {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 0 0 3px rgba(37, 99, 235, 0.16),
+    0 20px 42px rgba(15, 23, 42, 0.12);
+}
+
+.ai-stage-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: var(--ws-paper, #f0f8fc);
+  background-image:
+    linear-gradient(0deg, transparent 24%, var(--ws-line, #e6eef4) 25%, var(--ws-line, #e6eef4) 26%, transparent 27%, transparent 74%, var(--ws-line, #e6eef4) 75%, var(--ws-line, #e6eef4) 76%, transparent 77%, transparent),
+    linear-gradient(90deg, transparent 24%, var(--ws-line, #e6eef4) 25%, var(--ws-line, #e6eef4) 26%, transparent 27%, transparent 74%, var(--ws-line, #e6eef4) 75%, var(--ws-line, #e6eef4) 76%, transparent 77%, transparent);
+  background-size: 55px 55px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 6px 20px rgba(21, 71, 110, 0.045);
+}
+
+.ai-stage-animation,
+.ai-stage-video-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.ai-stage-animation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 20px 0;
+  transform: translateY(0);
+  opacity: 1;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.ai-stage-animation.is-hidden {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.ai-stage-grid,
+.ai-stage-glow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ai-stage-grid {
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.78), transparent 24%),
+    radial-gradient(circle at 82% 84%, rgba(37, 99, 235, 0.08), transparent 26%);
+}
+
+.ai-stage-glow {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  filter: blur(22px);
+  opacity: 0.48;
+}
+
+.ai-stage-glow--left {
+  top: -20px;
+  left: -30px;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.ai-stage-glow--right {
+  right: -40px;
+  bottom: -20px;
+  background: rgba(14, 165, 233, 0.1);
+}
+
+.ai-stage-animation svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.ai-stage-text {
+  fill: #111827;
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  dominant-baseline: middle;
+  text-anchor: middle;
+}
+
+.ai-stage-box-main,
+.ai-stage-handle,
+.ai-stage-pointer,
+.ai-stage-tag-box {
+  stroke: var(--ai-accent);
+}
+
+.ai-stage-box-main {
+  stroke-width: 2;
+  fill: rgba(37, 99, 235, 0.06);
+}
+
+.ai-stage-handle {
+  fill: #ffffff;
+  stroke-width: 2;
+}
+
+.ai-stage-pointer {
+  fill: var(--ai-accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.ai-stage-tag-box {
+  fill: var(--ai-accent);
+}
+
+.ai-stage-tag-text {
+  fill: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ai-stage-cursor {
+  overflow: visible;
+  transform: translate3d(300px, 0, 0) scale(1);
+  transform-origin: center center;
+  transform-box: fill-box;
+  animation: aiCursor 5.6s ease infinite alternate;
+}
+
+.ai-stage-box {
+  opacity: 0;
+  animation: aiBox 5.6s ease infinite alternate;
+}
+
+.ai-stage-video-layer {
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(244, 244, 245, 0.32);
+  transition: opacity 0.22s ease;
+}
+
+.ai-stage-video-layer.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ai-stage-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ai-stage-video-control {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: rgba(245, 247, 250, 0.94);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition: transform 0.18s ease, opacity 0.18s ease, color 0.18s ease;
+}
+
+.ai-stage-video-control:hover {
+  transform: translate(-50%, -50%) scale(1.04);
+  color: #ffffff;
+}
+
+.ai-stage-video-control svg {
+  width: 42px;
+  height: 42px;
+  fill: currentColor;
+  animation: keyframes-fill 0.24s ease;
+  filter: drop-shadow(0 10px 18px rgba(15, 23, 42, 0.32));
+}
+
+.home-demo-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(8px);
+  z-index: 3;
+}
+
+.ai-stage-wrap.is-dark .ai-stage-trigger {
+  --ai-accent: #ef4444;
+}
+
+.ai-stage-wrap.is-dark .ai-stage-trigger:focus-visible .ai-stage-screen {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 3px rgba(239, 68, 68, 0.18),
+    0 28px 54px rgba(0, 0, 0, 0.44),
+    0 0 28px rgba(239, 68, 68, 0.16);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-screen {
+  background-color: #0f1318;
+  background-image:
+    linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.06) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0.06) 76%, transparent 77%, transparent),
+    linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.06) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0.06) 76%, transparent 77%, transparent),
+    radial-gradient(circle at 18% 14%, rgba(239, 68, 68, 0.16), transparent 25%),
+    radial-gradient(circle at 80% 84%, rgba(127, 29, 29, 0.2), transparent 30%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 rgba(239, 68, 68, 0.1),
+    0 22px 42px rgba(0, 0, 0, 0.4),
+    0 8px 18px rgba(0, 0, 0, 0.24),
+    0 0 22px rgba(239, 68, 68, 0.12);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-grid {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.06), transparent 24%),
+    radial-gradient(circle at 82% 84%, rgba(239, 68, 68, 0.12), transparent 28%);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-glow--left {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-glow--right {
+  background: rgba(153, 27, 27, 0.18);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-text {
+  fill: #f7f8fb;
+}
+
+.ai-stage-wrap.is-dark .ai-stage-box-main {
+  fill: rgba(239, 68, 68, 0.09);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-handle {
+  fill: #11151b;
+}
+
+.ai-stage-wrap.is-dark .ai-stage-video-layer {
+  background: rgba(10, 12, 16, 0.24);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-video-control {
+  color: rgba(255, 244, 244, 0.96);
+}
+
+.ai-stage-wrap.is-dark .ai-stage-video-control svg {
+  filter:
+    drop-shadow(0 12px 24px rgba(0, 0, 0, 0.46))
+    drop-shadow(0 0 16px rgba(239, 68, 68, 0.18));
+}
+
+.ai-stage-wrap.is-dark .home-demo-error {
+  background: rgba(8, 10, 14, 0.72);
+}
+
+:global(html.dark) .ai-stage-trigger,
+:global(html.theme-dark) .ai-stage-trigger,
+:global(body.dark) .ai-stage-trigger,
+:global(body.theme-dark) .ai-stage-trigger,
+:global(.theme-dark) .ai-stage-trigger {
+  --ai-accent: #ef4444;
+}
+
+:global(html.dark) .ai-stage-trigger:focus-visible .ai-stage-screen,
+:global(html.theme-dark) .ai-stage-trigger:focus-visible .ai-stage-screen,
+:global(body.dark) .ai-stage-trigger:focus-visible .ai-stage-screen,
+:global(body.theme-dark) .ai-stage-trigger:focus-visible .ai-stage-screen,
+:global(.theme-dark) .ai-stage-trigger:focus-visible .ai-stage-screen {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 0 3px rgba(239, 68, 68, 0.18),
+    0 22px 48px rgba(0, 0, 0, 0.4);
+}
+
+:global(html.dark) .ai-stage-screen,
+:global(html.theme-dark) .ai-stage-screen,
+:global(body.dark) .ai-stage-screen,
+:global(body.theme-dark) .ai-stage-screen,
+:global(.theme-dark) .ai-stage-screen {
+  background-color: #0f1318;
+  background-image:
+    linear-gradient(0deg, transparent 24%, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.06) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0.06) 76%, transparent 77%, transparent),
+    linear-gradient(90deg, transparent 24%, rgba(255, 255, 255, 0.06) 25%, rgba(255, 255, 255, 0.06) 26%, transparent 27%, transparent 74%, rgba(255, 255, 255, 0.06) 75%, rgba(255, 255, 255, 0.06) 76%, transparent 77%, transparent),
+    radial-gradient(circle at 18% 14%, rgba(239, 68, 68, 0.16), transparent 25%),
+    radial-gradient(circle at 80% 84%, rgba(127, 29, 29, 0.2), transparent 30%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    inset 0 -1px 0 rgba(239, 68, 68, 0.08),
+    0 20px 40px rgba(0, 0, 0, 0.38);
+}
+
+:global(html.dark) .ai-stage-grid,
+:global(html.theme-dark) .ai-stage-grid,
+:global(body.dark) .ai-stage-grid,
+:global(body.theme-dark) .ai-stage-grid,
+:global(.theme-dark) .ai-stage-grid {
+  background:
+    radial-gradient(circle at 18% 14%, rgba(255, 255, 255, 0.06), transparent 24%),
+    radial-gradient(circle at 82% 84%, rgba(239, 68, 68, 0.12), transparent 28%);
+}
+
+:global(html.dark) .ai-stage-glow--left,
+:global(html.theme-dark) .ai-stage-glow--left,
+:global(body.dark) .ai-stage-glow--left,
+:global(body.theme-dark) .ai-stage-glow--left,
+:global(.theme-dark) .ai-stage-glow--left {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+:global(html.dark) .ai-stage-glow--right,
+:global(html.theme-dark) .ai-stage-glow--right,
+:global(body.dark) .ai-stage-glow--right,
+:global(body.theme-dark) .ai-stage-glow--right,
+:global(.theme-dark) .ai-stage-glow--right {
+  background: rgba(153, 27, 27, 0.18);
+}
+
+:global(html.dark) .ai-stage-text,
+:global(html.theme-dark) .ai-stage-text,
+:global(body.dark) .ai-stage-text,
+:global(body.theme-dark) .ai-stage-text,
+:global(.theme-dark) .ai-stage-text {
+  fill: #f7f8fb;
+}
+
+:global(html.dark) .ai-stage-box-main,
+:global(html.theme-dark) .ai-stage-box-main,
+:global(body.dark) .ai-stage-box-main,
+:global(body.theme-dark) .ai-stage-box-main,
+:global(.theme-dark) .ai-stage-box-main {
+  fill: rgba(239, 68, 68, 0.09);
+}
+
+:global(html.dark) .ai-stage-handle,
+:global(html.theme-dark) .ai-stage-handle,
+:global(body.dark) .ai-stage-handle,
+:global(body.theme-dark) .ai-stage-handle,
+:global(.theme-dark) .ai-stage-handle {
+  fill: #11151b;
+}
+
+:global(html.dark) .ai-stage-video-layer,
+:global(html.theme-dark) .ai-stage-video-layer,
+:global(body.dark) .ai-stage-video-layer,
+:global(body.theme-dark) .ai-stage-video-layer,
+:global(.theme-dark) .ai-stage-video-layer {
+  background: rgba(10, 12, 16, 0.24);
+}
+
+:global(html.dark) .ai-stage-video-control,
+:global(html.theme-dark) .ai-stage-video-control,
+:global(body.dark) .ai-stage-video-control,
+:global(body.theme-dark) .ai-stage-video-control,
+:global(.theme-dark) .ai-stage-video-control {
+  color: rgba(255, 244, 244, 0.96);
+}
+
+:global(html.dark) .ai-stage-video-control svg,
+:global(html.theme-dark) .ai-stage-video-control svg,
+:global(body.dark) .ai-stage-video-control svg,
+:global(body.theme-dark) .ai-stage-video-control svg,
+:global(.theme-dark) .ai-stage-video-control svg {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.46));
+}
+
+:global(html.dark) .home-demo-error,
+:global(html.theme-dark) .home-demo-error,
+:global(body.dark) .home-demo-error,
+:global(body.theme-dark) .home-demo-error,
+:global(.theme-dark) .home-demo-error {
+  background: rgba(8, 10, 14, 0.72);
+}
+
+@keyframes aiCursor {
+  0% { opacity: 0; transform: translate3d(300px, 0, 0) scale(1); }
+  30% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  60% { opacity: 1; transform: translate3d(-200px, -180px, 0) scale(1); }
+  65% { opacity: 1; transform: translate3d(-200px, -180px, 0) scale(0.95); }
+  70% { opacity: 1; transform: translate3d(-200px, -180px, 0) scale(1); }
+  100% { opacity: 1; transform: translate3d(-290px, -35px, 0) scale(1); }
+}
+
+@keyframes aiBox {
+  0%, 60% { opacity: 0; }
+  65%, 100% { opacity: 1; }
+}
+
+@keyframes keyframes-fill {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@media (max-width: 768px) {
+  .ai-stage-animation {
+    padding: 14px 16px 0;
+    transform: translateY(-2px);
+  }
+
+  .ai-stage-text {
+    font-size: 42px;
+  }
+
+  .ai-stage-video-control {
+    transform: translate(-50%, -50%);
+  }
+
+  .ai-stage-video-control svg {
+    width: 34px;
+    height: 34px;
+  }
+}

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.venue.mapper.BballBookingMapper">
+
+    <resultMap type="BballBooking" id="BballBookingResult">
+        <result property="bookingId"   column="booking_id"   />
+        <result property="courtId"     column="court_id"     />
+        <result property="userId"      column="user_id"      />
+        <result property="bookingDate" column="booking_date" />
+        <result property="startTime"   column="start_time"   />
+        <result property="endTime"     column="end_time"     />
+        <result property="status"      column="status"       />
+        <result property="remark"      column="remark"       />
+        <result property="delFlag"     column="del_flag"     />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"  column="create_time"  />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"  column="update_time"  />
+        <result property="courtName"   column="court_name"   />
+    </resultMap>
+
+    <sql id="selectBballBookingVo">
+        select b.booking_id, b.court_id, b.user_id, b.booking_date, b.start_time, b.end_time,
+               b.status, b.remark, b.del_flag, b.create_by, b.create_time, b.update_by, b.update_time,
+               c.court_name
+        from bball_booking b
+        left join bball_court c on b.court_id = c.court_id
+    </sql>
+
+    <select id="selectBballBookingList" parameterType="BballBooking" resultMap="BballBookingResult">
+        <include refid="selectBballBookingVo"/>
+        <where>
+            <if test="courtId != null"> and b.court_id = #{courtId}</if>
+            <if test="userId != null"> and b.user_id = #{userId}</if>
+            <if test="status != null and status != ''"> and b.status = #{status}</if>
+            and b.del_flag = '0'
+        </where>
+        order by b.booking_date desc, b.start_time asc
+    </select>
+
+    <select id="selectBballBookingByBookingId" parameterType="Long" resultMap="BballBookingResult">
+        <include refid="selectBballBookingVo"/>
+        where b.booking_id = #{bookingId} and b.del_flag = '0'
+    </select>
+
+    <!-- 查询某球场某日某时段的有效预约数(状态为待确认0/已确认1) -->
+    <select id="countBookingBySlot" resultType="int">
+        select count(*)
+        from bball_booking
+        where court_id = #{courtId}
+          and booking_date = #{bookingDate}
+          and start_time = #{startTime}
+          and status in ('0', '1')
+          and del_flag = '0'
+    </select>
+
+    <insert id="insertBballBooking" parameterType="BballBooking" useGeneratedKeys="true" keyProperty="bookingId">
+        insert into bball_booking
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courtId != null">court_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="bookingDate != null">booking_date,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courtId != null">#{courtId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="bookingDate != null">#{bookingDate},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballBooking" parameterType="BballBooking">
+        update bball_booking
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where booking_id = #{bookingId}
+    </update>
+</mapper>

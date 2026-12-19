@@ -1,0 +1,81 @@
+@use './shared.scss' as shared;
+
+.briefing-panel,
+.meta-card,
+.cta-card {
+  @include shared.surface-card();
+}
+
+.briefing-panel__body,
+.meta-card,
+.cta-card {
+  padding: 24rpx;
+}
+
+.cover-image {
+  width: 100%;
+  height: 320rpx;
+  display: block;
+}
+
+.briefing-meta {
+  margin-top: 18rpx;
+}
+
+.meta-grid {
+  display: grid;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.meta-pill,
+.meta-card__label,
+.meta-line,
+.briefing-text,
+.cta-card__eyebrow,
+.cta-line {
+  display: block;
+}
+
+.meta-pill,
+.cta-card__eyebrow {
+  @include shared.pill(rgba(219, 234, 254, 0.92), #1d4ed8);
+}
+
+.meta-card__label {
+  font-size: 20rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #1d4ed8;
+}
+
+.meta-line,
+.briefing-text {
+  @include shared.body-copy();
+  margin-top: 12rpx;
+}
+
+.cta-card {
+  margin-top: 18rpx;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(29, 78, 216, 0.92) 100%);
+}
+
+.cta-card__eyebrow,
+.cta-line {
+  position: relative;
+  z-index: 1;
+}
+
+.cta-card__eyebrow {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(248, 250, 252, 0.84);
+}
+
+.cta-line {
+  margin-top: 14rpx;
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.68;
+  color: #f8fafc;
+}

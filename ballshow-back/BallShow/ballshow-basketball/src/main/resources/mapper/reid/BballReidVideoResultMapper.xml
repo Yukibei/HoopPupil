@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.reid.mapper.BballReidVideoResultMapper">
+
+    <resultMap id="BballReidVideoResultMap" type="hoop.ballshow.reid.domain.BballReidVideoResult">
+        <id     property="resultId"     column="result_id"/>
+        <result property="taskId"       column="task_id"/>
+        <result property="frameIndex"   column="frame_index"/>
+        <result property="timestampSec" column="timestamp_sec"/>
+        <result property="playerId"     column="player_id"/>
+        <result property="playerName"   column="player_name"/>
+        <result property="personId"     column="person_id"/>
+        <result property="imgId"        column="img_id"/>
+        <result property="score"        column="score"/>
+        <result property="frameImgUrl"  column="frame_img_url"/>
+        <result property="createTime"   column="create_time"/>
+    </resultMap>
+
+    <sql id="selectVo">
+        select result_id, task_id, frame_index, timestamp_sec, player_id, player_name, person_id,
+               img_id, score, frame_img_url, create_time
+        from bball_reid_video_result
+    </sql>
+
+    <select id="selectBballReidVideoResultById" parameterType="Long" resultMap="BballReidVideoResultMap">
+        <include refid="selectVo"/>
+        where result_id = #{resultId}
+    </select>
+
+    <select id="selectResultsByTaskId" parameterType="Long" resultMap="BballReidVideoResultMap">
+        <include refid="selectVo"/>
+        where task_id = #{taskId}
+        order by frame_index asc
+    </select>
+
+    <insert id="insertBballReidVideoResult" parameterType="hoop.ballshow.reid.domain.BballReidVideoResult" useGeneratedKeys="true" keyProperty="resultId">
+        insert into bball_reid_video_result(task_id, frame_index, timestamp_sec, player_id, player_name,
+                                            person_id, img_id, score, frame_img_url, create_time)
+        values(#{taskId}, #{frameIndex}, #{timestampSec}, #{playerId}, #{playerName},
+               #{personId}, #{imgId}, #{score}, #{frameImgUrl}, sysdate())
+    </insert>
+
+    <insert id="batchInsertResults" parameterType="java.util.List">
+        insert into bball_reid_video_result(task_id, frame_index, timestamp_sec, player_id, player_name,
+                                            person_id, img_id, score, frame_img_url, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.taskId}, #{item.frameIndex}, #{item.timestampSec}, #{item.playerId}, #{item.playerName},
+             #{item.personId}, #{item.imgId}, #{item.score}, #{item.frameImgUrl}, sysdate())
+        </foreach>
+    </insert>
+
+    <delete id="deleteResultsByTaskIdsAndUserId">
+        delete result from bball_reid_video_result result
+        inner join bball_reid_video_task task on task.task_id = result.task_id
+        where task.user_id = #{userId} and task.status in ('2', '3')
+          and result.task_id in
+        <foreach item="taskId" collection="taskIds" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+    </delete>
+
+</mapper>

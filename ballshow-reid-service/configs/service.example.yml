@@ -1,0 +1,40 @@
+service:
+  host: 0.0.0.0
+  port: 8000
+  allowed_extensions:
+    - .jpg
+    - .jpeg
+    - .png
+
+model:
+  type: transreid
+  variant: base
+  fallback_variant: base
+  manifest_file: ./configs/reid-variants.yml
+  repo_root: ../TransReID-master_clean
+  config_file: ../TransReID-master_clean/configs/BallShow/vit_transreid_stride.yml
+  checkpoint: ../TransReID-master_clean/logs/BallShow_vit_transreid_stride/transformer_120.pth
+  device: cuda:0
+  num_classes: 3353
+  camera_num: 5
+  view_num: 1
+  query_camid: 0
+  query_viewid: 0
+  extra_opts:
+    - MODEL.PRETRAIN_PATH
+    - ../TransReID-master_clean/pre_weight/jx_vit_base_p16_224-80ecf9dd.pth
+
+rerank:
+  enabled: false
+  candidate_top_k: 20
+  max_candidate_top_k: 50
+  k1: 6
+  k2: 2
+  lambda_value: 0.5
+
+gallery:
+  image_dir: ../TransReID-master_clean/data/BallShow/bounding_box_test
+  index_file: ./data/gallery_features.npy
+  meta_file: ./data/gallery_meta.json
+  batch_size: 32
+  id_strategy: filename

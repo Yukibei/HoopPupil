@@ -1,0 +1,295 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.feature-grid,
+.candidate-grid,
+.insight-grid,
+.verdict-card__main,
+.verdict-tag-row,
+.verdict-detail-grid,
+.feature-card__head,
+.insight-card__head,
+.section-action-row {
+  display: flex;
+}
+
+.verdict-card {
+  padding: 28rpx;
+  border-radius: 32rpx;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0f4ce0, #38bdf8);
+}
+
+.verdict-card--safe {
+  background: linear-gradient(135deg, #166534, #22c55e);
+}
+
+.verdict-card--warn {
+  background: linear-gradient(135deg, #b45309, #f59e0b);
+}
+
+.verdict-card--danger {
+  background: linear-gradient(135deg, #991b1b, #ef4444);
+}
+
+.verdict-card__main,
+.feature-card__head,
+.insight-card__head {
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.verdict-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.verdict-card__eyebrow,
+.verdict-card__title,
+.verdict-card__summary,
+.verdict-card__meta,
+.verdict-tag-row__item,
+.verdict-detail__label,
+.verdict-detail__value,
+.verdict-note__line {
+  display: block;
+  color: #ffffff;
+}
+
+.verdict-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+}
+
+.verdict-card__title,
+.result-empty__title,
+.candidate-card__name {
+  font-weight: 800;
+}
+
+.verdict-card__title {
+  margin-top: 10rpx;
+  font-size: 42rpx;
+}
+
+.verdict-card__summary,
+.verdict-card__meta,
+.verdict-note__line,
+.result-empty__desc,
+.candidate-card__brand,
+.candidate-card__label,
+.insight-card__item {
+  font-size: 24rpx;
+  line-height: 1.66;
+}
+
+.verdict-card__summary,
+.verdict-card__meta {
+  margin-top: 10rpx;
+}
+
+.verdict-tag-row {
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.verdict-tag-row__item,
+.candidate-card__rank,
+.insight-card__count {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+}
+
+.verdict-tag-row__item {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.verdict-card__score {
+  display: flex;
+  width: 150rpx;
+  height: 150rpx;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2rpx solid rgba(255, 255, 255, 0.24);
+}
+
+.verdict-card__score-value,
+.verdict-detail__value,
+.feature-card__score {
+  display: block;
+  font-weight: 800;
+}
+
+.verdict-card__score-value {
+  font-size: 30rpx;
+}
+
+.verdict-card__score-label {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.verdict-detail-grid {
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.verdict-detail {
+  flex: 1 1 calc(50% - 7rpx);
+  min-width: 0;
+  padding: 18rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.verdict-detail__label,
+.feature-card__name,
+.insight-card__title {
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.verdict-detail__value {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.48;
+}
+
+.verdict-note {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.result-empty,
+.feature-card,
+.candidate-card,
+.insight-card {
+  @include ios.surface-card();
+}
+
+.result-empty {
+  padding: 24rpx;
+  background: linear-gradient(180deg, rgba(8, 70, 237, 0.04), rgba(255, 255, 255, 0.96));
+}
+
+.result-empty__title {
+  display: block;
+  font-size: 30rpx;
+  color: #10223d;
+}
+
+.result-empty__desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #52657f;
+}
+
+.section-action-row {
+  justify-content: center;
+  margin-top: 20rpx;
+}
+
+.section-action-row :deep(.action-button) {
+  width: 286rpx;
+  margin-top: 0;
+}
+
+.feature-grid,
+.candidate-grid,
+.insight-grid {
+  display: grid;
+  gap: 14rpx;
+}
+
+.feature-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.candidate-grid,
+.insight-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.feature-card,
+.candidate-card,
+.insight-card {
+  padding: 22rpx;
+}
+
+.feature-card__score {
+  font-size: 24rpx;
+  color: #0846ed;
+}
+
+.feature-card__track {
+  margin-top: 16rpx;
+  height: 12rpx;
+  overflow: hidden;
+  border-radius: 999rpx;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.feature-card__bar {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #2453ff, #38bdf8);
+}
+
+.candidate-card--lead {
+  background: linear-gradient(180deg, rgba(8, 70, 237, 0.08), rgba(255, 255, 255, 0.96));
+}
+
+.candidate-card__rank,
+.insight-card__count {
+  background: rgba(8, 70, 237, 0.08);
+  color: #0846ed;
+}
+
+.candidate-card__name {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  color: #10223d;
+}
+
+.candidate-card__brand,
+.candidate-card__label,
+.insight-card__item {
+  display: block;
+  margin-top: 8rpx;
+  color: #52657f;
+}
+
+.insight-card--safe {
+  background: linear-gradient(180deg, rgba(220, 252, 231, 0.92), rgba(255, 255, 255, 0.98));
+}
+
+.insight-card--info {
+  background: linear-gradient(180deg, rgba(224, 242, 254, 0.96), rgba(255, 255, 255, 0.98));
+}
+
+.insight-card--danger {
+  background: linear-gradient(180deg, rgba(254, 226, 226, 0.96), rgba(255, 255, 255, 0.98));
+}
+
+.insight-card__title,
+.insight-card__item {
+  color: #10223d;
+}
+
+.insight-card__item {
+  margin-top: 12rpx;
+}

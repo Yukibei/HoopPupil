@@ -1,0 +1,117 @@
+.community-post-edit-page {
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+}
+
+.detail-toolbar {
+  margin-bottom: 20px;
+}
+
+.detail-header-row {
+  display: flex;
+  gap: 24px;
+}
+
+.post-edit-card {
+  flex: 1;
+  background: var(--bs-bg-dark, #161b22);
+  border: 1px solid var(--bs-border, #30363d);
+  border-radius: var(--bs-radius-card);
+  padding: 28px;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.mb12 {
+  margin-bottom: 12px;
+}
+
+.radio-tip {
+  font-size: 12px;
+  color: var(--bs-text-tertiary);
+  margin-left: 4px;
+}
+
+.post-edit-form .post-edit-textarea :deep(.el-textarea__inner) {
+  min-height: 188px;
+  padding: 18px 20px;
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bs-bg-dark-hover, #f8fafc) 88%, #ffffff 12%),
+      var(--bs-bg-dark, #ffffff)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 14px 28px rgba(15, 23, 42, 0.08);
+  transition: box-shadow var(--bs-transition-base), transform var(--bs-transition-base);
+}
+
+.post-edit-form .post-edit-textarea :deep(.el-textarea__inner:focus) {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--bs-primary, #2563eb) 16%, transparent),
+    0 18px 32px rgba(37, 99, 235, 0.14);
+}
+
+.post-edit-form :deep(.el-select) {
+  width: 240px;
+  max-width: 100%;
+}
+
+.post-edit-form :deep(.el-select__wrapper),
+.post-edit-form :deep(.el-input__wrapper) {
+  min-height: 48px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bs-bg-dark-hover, #f8fafc) 84%, #ffffff 16%),
+      var(--bs-bg-dark, #ffffff)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 22px rgba(15, 23, 42, 0.06);
+}
+
+.post-edit-form .el-form-item:last-child .bs-btn-primary,
+.post-edit-form .el-form-item:last-child .bs-btn-primary + .el-button {
+  min-width: 132px;
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 999px !important;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform var(--bs-transition-base), box-shadow var(--bs-transition-base), border-color var(--bs-transition-base);
+}
+
+.post-edit-form .el-form-item:last-child .bs-btn-primary {
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--bs-primary, #2563eb) 88%, #ffffff 12%),
+      color-mix(in srgb, var(--bs-primary-light, #60a5fa) 82%, #ffffff 18%)
+    ) !important;
+  box-shadow:
+    0 16px 30px color-mix(in srgb, var(--bs-primary, #2563eb) 24%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.post-edit-form .el-form-item:last-child .bs-btn-primary:hover,
+.post-edit-form .el-form-item:last-child .bs-btn-primary + .el-button:hover {
+  transform: translateY(-2px);
+}
+
+.post-edit-form .el-form-item:last-child .bs-btn-primary + .el-button {
+  border-color: var(--bs-border) !important;
+  color: var(--bs-text-primary) !important;
+  background: var(--bs-bg-dark) !important;
+}
+
+:deep(.el-radio.is-disabled .radio-tip) {
+  color: var(--bs-text-disabled);
+}

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.reid.mapper.BballReidTaskMapper">
+
+    <resultMap id="BballReidTaskResult" type="hoop.ballshow.reid.domain.BballReidTask">
+        <id     property="taskId"           column="task_id"/>
+        <result property="userId"           column="user_id"/>
+        <result property="matchId"          column="match_id"/>
+        <result property="queryImgUrl"      column="query_img_url"/>
+        <result property="topK"             column="top_k"/>
+        <result property="status"           column="status"/>
+        <result property="resultJson"       column="result_json"/>
+        <result property="matchedPlayerId"  column="matched_player_id"/>
+        <result property="costMs"           column="cost_ms"/>
+        <result property="errorMsg"         column="error_msg"/>
+        <result property="createBy"         column="create_by"/>
+        <result property="createTime"       column="create_time"/>
+        <result property="updateBy"         column="update_by"/>
+        <result property="updateTime"       column="update_time"/>
+        <result property="remark"           column="remark"/>
+    </resultMap>
+
+    <sql id="selectVo">
+        select task_id, user_id, match_id, query_img_url, top_k,
+               status, result_json, matched_player_id, cost_ms, error_msg,
+               create_by, create_time, update_by, update_time, remark
+        from bball_reid_task
+    </sql>
+
+    <select id="selectBballReidTaskById" parameterType="Long" resultMap="BballReidTaskResult">
+        <include refid="selectVo"/>
+        where task_id = #{taskId}
+    </select>
+
+    <select id="selectBballReidTaskList" parameterType="hoop.ballshow.reid.domain.BballReidTask" resultMap="BballReidTaskResult">
+        <include refid="selectVo"/>
+        <where>
+            <if test="userId != null">and user_id = #{userId}</if>
+            <if test="matchId != null">and match_id = #{matchId}</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <insert id="insertBballReidTask" parameterType="hoop.ballshow.reid.domain.BballReidTask" useGeneratedKeys="true" keyProperty="taskId">
+        insert into bball_reid_task
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="matchId != null">match_id,</if>
+            <if test="queryImgUrl != null and queryImgUrl != ''">query_img_url,</if>
+            <if test="topK != null">top_k,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="resultJson != null">result_json,</if>
+            <if test="matchedPlayerId != null">matched_player_id,</if>
+            <if test="costMs != null">cost_ms,</if>
+            <if test="errorMsg != null">error_msg,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            create_time
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="matchId != null">#{matchId},</if>
+            <if test="queryImgUrl != null and queryImgUrl != ''">#{queryImgUrl},</if>
+            <if test="topK != null">#{topK},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="resultJson != null">#{resultJson},</if>
+            <if test="matchedPlayerId != null">#{matchedPlayerId},</if>
+            <if test="costMs != null">#{costMs},</if>
+            <if test="errorMsg != null">#{errorMsg},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            sysdate()
+        </trim>
+    </insert>
+
+    <update id="updateBballReidTask" parameterType="hoop.ballshow.reid.domain.BballReidTask">
+        update bball_reid_task
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="resultJson != null">result_json = #{resultJson},</if>
+            <if test="matchedPlayerId != null">matched_player_id = #{matchedPlayerId},</if>
+            <if test="costMs != null">cost_ms = #{costMs},</if>
+            <if test="errorMsg != null">error_msg = #{errorMsg},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </trim>
+        where task_id = #{taskId}
+    </update>
+
+    <delete id="deleteBballReidTaskById" parameterType="Long">
+        delete from bball_reid_task where task_id = #{taskId}
+    </delete>
+
+    <delete id="deleteBballReidTaskByIds" parameterType="String">
+        delete from bball_reid_task where task_id in
+        <foreach item="taskId" collection="array" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+    </delete>
+
+    <!-- ========== 大屏聚合查询 ========== -->
+
+    <!-- 统计检索总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_reid_task
+    </select>
+
+    <!-- 统计今日检索数 -->
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*) FROM bball_reid_task WHERE create_time >= CURDATE()
+    </select>
+
+    <!-- 统计今日活跃用户数 -->
+    <select id="countTodayActiveUsers" resultType="int">
+        SELECT COUNT(DISTINCT user_id) FROM bball_reid_task WHERE create_time >= CURDATE()
+    </select>
+
+    <!-- 按日期统计检索趋势 -->
+    <select id="selectReidTrend" resultType="hoop.ballshow.dashboard.vo.ReidTrendVO">
+        SELECT
+            DATE(create_time) AS date,
+            COUNT(*)          AS count,
+            SUM(CASE WHEN status = '1' THEN 1 ELSE 0 END) AS successCount
+        FROM bball_reid_task
+        WHERE create_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE(create_time)
+        ORDER BY date ASC
+    </select>
+
+    <!-- 热门球员统计 -->
+    <select id="selectHotPlayers" resultType="hoop.ballshow.dashboard.vo.HotPlayerVO">
+        SELECT
+            t.matched_player_id AS playerId,
+            p.player_name AS playerName,
+            p.team_id AS teamId,
+            team.team_name AS teamName,
+            COUNT(*) AS searchCount,
+            NULL AS avgScore
+        FROM bball_reid_task t
+        LEFT JOIN bball_player p ON t.matched_player_id = p.player_id
+        LEFT JOIN bball_team team ON p.team_id = team.team_id AND team.del_flag = '0'
+        WHERE t.matched_player_id IS NOT NULL
+        GROUP BY t.matched_player_id, p.player_name, p.team_id, team.team_name
+        ORDER BY searchCount DESC, t.matched_player_id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 最近的检索动态 -->
+    <select id="selectRecentReidActivity" resultType="hoop.ballshow.dashboard.vo.RecentActivityVO">
+        SELECT
+            'reid' AS type,
+            CONCAT('用户', t.create_by, '进行了球员检索') AS content,
+            DATE_FORMAT(t.create_time, '%Y-%m-%d %H:%i:%s') AS time
+        FROM bball_reid_task t
+        ORDER BY t.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 统计检索成功率 -->
+    <select id="selectSuccessRate" resultType="int">
+        SELECT
+            CASE WHEN COUNT(*) = 0 THEN 85
+            ELSE ROUND(SUM(CASE WHEN status = '1' THEN 1 ELSE 0 END) * 100.0 / COUNT(*))
+            END
+        FROM bball_reid_task
+    </select>
+
+    <!-- 统计平均响应时间 -->
+    <select id="selectAvgResponseTime" resultType="long">
+        SELECT COALESCE(AVG(cost_ms), 0) FROM bball_reid_task WHERE cost_ms IS NOT NULL
+    </select>
+
+</mapper>

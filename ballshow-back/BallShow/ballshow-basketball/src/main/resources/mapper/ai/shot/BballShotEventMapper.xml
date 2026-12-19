@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.ai.shot.mapper.BballShotEventMapper">
+
+    <resultMap id="EventResultMap" type="hoop.ballshow.ai.shot.domain.BballShotEvent">
+        <id property="eventId" column="event_id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="frameIndex" column="frame_index"/>
+        <result property="timestampSec" column="timestamp_sec"/>
+        <result property="clusterId" column="cluster_id"/>
+        <result property="playerId" column="player_id"/>
+        <result property="playerName" column="player_name"/>
+        <result property="zoneCode" column="zone_code"/>
+        <result property="actionScore" column="action_score"/>
+        <result property="hipX" column="hip_x"/>
+        <result property="hipY" column="hip_y"/>
+        <result property="fgMade" column="fg_made"/>
+        <result property="frameImgUrl" column="frame_img_url"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="eventVo">
+        select event_id, task_id, frame_index, timestamp_sec, cluster_id, player_id, player_name,
+               zone_code, action_score, hip_x, hip_y, fg_made, frame_img_url, del_flag, create_time
+        from bball_shot_event
+    </sql>
+
+    <select id="selectByTaskId" parameterType="Long" resultMap="EventResultMap">
+        <include refid="eventVo"/>
+        where task_id = #{taskId} and del_flag = '0'
+        order by frame_index asc
+    </select>
+
+    <insert id="batchInsertEvents" parameterType="java.util.List">
+        insert into bball_shot_event
+        (task_id, frame_index, timestamp_sec, cluster_id, player_id, player_name, zone_code, action_score,
+         hip_x, hip_y, fg_made, frame_img_url, del_flag, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.taskId}, #{item.frameIndex}, #{item.timestampSec}, #{item.clusterId}, #{item.playerId},
+             #{item.playerName}, #{item.zoneCode}, #{item.actionScore}, #{item.hipX}, #{item.hipY},
+             #{item.fgMade}, #{item.frameImgUrl}, '0', sysdate())
+        </foreach>
+    </insert>
+
+    <update id="updateEventAnnotation" parameterType="hoop.ballshow.ai.shot.domain.BballShotEvent">
+        update bball_shot_event
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="playerId != null">player_id = #{playerId},</if>
+            <if test="playerName != null">player_name = #{playerName},</if>
+            <if test="zoneCode != null and zoneCode != ''">zone_code = #{zoneCode},</if>
+            <if test="fgMade != null">fg_made = #{fgMade},</if>
+        </trim>
+        where event_id = #{eventId}
+    </update>
+
+    <delete id="deleteByTaskIds" parameterType="String">
+        delete from bball_shot_event where task_id in
+        <foreach item="taskId" collection="array" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+    </delete>
+</mapper>

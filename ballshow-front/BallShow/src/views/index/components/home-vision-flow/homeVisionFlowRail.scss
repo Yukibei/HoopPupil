@@ -1,0 +1,288 @@
+.vision-rail__hint {
+  margin: 12px 2px 0;
+  color: var(--vision-step-muted);
+  font-size: 12px;
+  line-height: 1.72;
+}
+
+.vision-rail__wheel {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 30px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--vision-step-active) 78%, transparent), color-mix(in srgb, var(--vision-step-bg) 94%, transparent)),
+    linear-gradient(180deg, rgba(9, 16, 28, 0.08), rgba(9, 16, 28, 0.03));
+  border: 1px solid color-mix(in srgb, var(--step-accent) 14%, var(--vision-step-border));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 20px 34px rgba(15, 23, 42, 0.08);
+}
+
+.vision-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  padding: 16px 16px 16px 14px;
+  text-align: left;
+  border: 1px solid var(--vision-step-border);
+  border-radius: 24px;
+  background: var(--vision-step-bg);
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 16px 28px rgba(8, 15, 28, 0.06);
+  transition:
+    transform 0.24s ease,
+    opacity 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    background 0.24s ease;
+}
+
+.vision-step::before,
+.vision-step::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.vision-step::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 28%, transparent 72%, rgba(255, 255, 255, 0.04));
+}
+
+.vision-step::after {
+  background: linear-gradient(110deg, transparent 14%, color-mix(in srgb, var(--step-accent) 16%, transparent) 48%, transparent 82%);
+  opacity: 0;
+  transform: translateX(-120%);
+}
+
+.vision-step:not(.is-active) {
+  opacity: 0.84;
+}
+
+.vision-step:hover {
+  transform: translateY(-2px);
+}
+
+.vision-step.is-active {
+  background: var(--vision-step-active);
+  border-color: color-mix(in srgb, var(--step-accent) 36%, transparent);
+  box-shadow:
+    0 22px 40px color-mix(in srgb, var(--step-accent) 14%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.vision-step.is-active::after {
+  opacity: 1;
+  animation: vision-step-sheen 3.2s ease-in-out infinite;
+}
+
+.vision-step__copy {
+  position: relative;
+  z-index: 1;
+}
+
+.vision-step__dot {
+  position: relative;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--step-accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--step-accent) 14%, transparent);
+}
+
+.vision-step__dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--step-accent) 48%, transparent);
+  opacity: 0;
+}
+
+.vision-step.is-active .vision-step__dot::after {
+  opacity: 1;
+  animation: vision-step-pulse 2.4s ease-out infinite;
+}
+
+.vision-step__index {
+  color: var(--step-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.vision-step__eyebrow,
+.vision-rail__focus-tag,
+.vision-output__meta-chip,
+.vision-output-card__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.vision-step__eyebrow,
+.vision-rail__focus-tag {
+  color: var(--step-accent, var(--bs-primary));
+  background: color-mix(in srgb, var(--step-accent, var(--bs-primary)) 14%, transparent);
+}
+
+.vision-step__title,
+.vision-output-card__title {
+  margin: 8px 0 0;
+  color: var(--vision-step-text);
+}
+
+.vision-step__title {
+  font-size: 16px;
+  line-height: 1.36;
+}
+
+.vision-step__summary {
+  display: -webkit-box;
+  margin: 8px 0 0;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.vision-output__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.vision-output__meta-chip,
+.vision-output-card__chip {
+  color: var(--vision-step-text);
+  background: color-mix(in srgb, var(--step-accent) 10%, var(--vision-output-card));
+  border: 1px solid color-mix(in srgb, var(--step-accent) 12%, var(--vision-output-card-border));
+}
+
+.vision-output__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  perspective: 1500px;
+}
+
+.vision-output-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 164px;
+  padding: 16px;
+  border-radius: 22px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--vision-output-card) 96%, rgba(255, 255, 255, 0.08)), color-mix(in srgb, var(--vision-output-card) 84%, transparent)),
+    linear-gradient(135deg, color-mix(in srgb, var(--step-accent) 7%, transparent), transparent 66%);
+  border: 1px solid var(--vision-output-card-border);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 16px 28px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transform-style: preserve-3d;
+  transition: transform 0.32s ease, border-color 0.32s ease, box-shadow 0.32s ease;
+}
+
+.vision-output-card::before,
+.vision-output-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.vision-output-card::before {
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 30%, transparent 70%, rgba(255, 255, 255, 0.04));
+}
+
+.vision-output-card::after {
+  top: -26%;
+  right: -12%;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--step-accent) 18%, rgba(255, 255, 255, 0.16)), transparent 72%);
+  opacity: 0.78;
+  transition: transform 0.32s ease, opacity 0.32s ease;
+}
+
+.vision-output-card:hover {
+  transform: translateY(-8px) rotateX(8deg) rotateY(-5deg);
+  box-shadow:
+    0 26px 42px color-mix(in srgb, var(--step-accent) 14%, rgba(15, 23, 42, 0.16)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.vision-output-card:hover::after {
+  transform: scale(1.16) translate3d(-8px, 8px, 0);
+  opacity: 1;
+}
+
+.vision-output-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.vision-output-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vision-output-card--info {
+  border-color: color-mix(in srgb, var(--step-accent) 24%, transparent);
+}
+
+.vision-output-card--soft {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.vision-output-card__value {
+  display: inline-flex;
+  align-items: center;
+  margin-top: auto;
+  color: var(--bs-primary);
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  text-shadow: 0 10px 18px color-mix(in srgb, var(--step-accent) 18%, transparent);
+}
+
+@keyframes vision-step-pulse {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.72;
+  }
+
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes vision-step-sheen {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  100% {
+    transform: translateX(120%);
+  }
+}

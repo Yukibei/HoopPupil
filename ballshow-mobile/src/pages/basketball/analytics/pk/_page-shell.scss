@@ -1,0 +1,151 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.basketball-pk-hero__toolbar,
+.basketball-pk-hero__badge,
+.basketball-pk-hero,
+.basketball-pk-header__action {
+  display: flex;
+}
+
+.basketball-pk-hero__badge,
+.basketball-pk-header__action {
+  align-items: center;
+}
+
+.basketball-pk-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(52, 120, 246, 0.12), transparent 30%),
+    radial-gradient(circle at 10% 12%, rgba(15, 23, 42, 0.08), transparent 24%),
+    linear-gradient(180deg, #fbfcff 0%, #f4f7fb 42%, #eef2f6 100%);
+}
+
+.basketball-pk-page :deep(.app-page-header) {
+  background: rgba(251, 252, 255, 0.88);
+  box-shadow: none;
+}
+
+.basketball-pk-header__action {
+  justify-content: center;
+  min-width: 124rpx;
+  height: 62rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.84);
+  border: 2rpx solid rgba(37, 99, 235, 0.12);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.05);
+}
+
+.basketball-pk-header__action-text {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #2453ff;
+}
+
+.basketball-pk-page__shell,
+.basketball-pk-page__shell :deep(.feature-page) {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.basketball-pk-page__shell {
+  padding-top: 0;
+}
+
+.basketball-pk-page__shell :deep(.feature-page) {
+  min-height: 100vh;
+  padding: calc(118rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 20rpx 40rpx;
+  background: transparent;
+}
+
+/* #ifdef APP-PLUS */
+.basketball-pk-page__shell :deep(.feature-page) {
+  padding-top: calc(92rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+}
+/* #endif */
+
+.basketball-pk-page__shell :deep(.feature-page__hero) {
+  margin-top: 0;
+  border-color: rgba(15, 23, 42, 0.05);
+  background:
+    linear-gradient(156deg, rgba(17, 63, 173, 0.94) 0%, rgba(44, 111, 255, 0.9) 44%, rgba(71, 85, 105, 0.7) 140%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(34, 67, 124, 0.14);
+}
+
+.basketball-pk-page__shell :deep(.feature-page__hero::after) {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(15, 23, 42, 0.08));
+}
+
+.basketball-pk-page__shell :deep(.feature-page__hero::before) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.basketball-pk-page__shell :deep(.feature-page__eyebrow) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.basketball-pk-page__shell :deep(.feature-page__title),
+.basketball-pk-page__shell :deep(.feature-page__desc),
+.basketball-pk-page__shell :deep(.workbench-page-shell__footnote) {
+  color: #ffffff;
+}
+
+.basketball-pk-page__shell :deep(.feature-page__desc) {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.basketball-pk-page__shell :deep(.feature-page__hero-footer) {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.basketball-pk-page__shell :deep(.metric-strip--inverse .metric-strip__item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.basketball-pk-page__shell :deep(.metric-strip--inverse .metric-strip__value),
+.basketball-pk-page__shell :deep(.metric-strip--inverse .metric-strip__label),
+.basketball-pk-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: #ffffff;
+}
+
+.basketball-pk-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.basketball-pk-hero {
+  width: 100%;
+  min-width: 0;
+}
+
+.basketball-pk-hero__toolbar {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.basketball-pk-hero__badge {
+  gap: 10rpx;
+  max-width: 100%;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.basketball-pk-hero__badge--ghost {
+  background: rgba(11, 26, 70, 0.24);
+}

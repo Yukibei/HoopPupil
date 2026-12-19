@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.mapper.BballTradeCompensationMapper">
+
+    <resultMap type="hoop.ballshow.market.domain.BballTradeCompensation" id="TradeCompensationResult">
+        <result property="compensationId"   column="compensation_id"   />
+        <result property="sourceEventId"    column="source_event_id"   />
+        <result property="tradeId"          column="trade_id"          />
+        <result property="shoeId"           column="shoe_id"           />
+        <result property="compensationType" column="compensation_type" />
+        <result property="status"           column="status"            />
+        <result property="retryCount"       column="retry_count"       />
+        <result property="nextRetryTime"    column="next_retry_time"   />
+        <result property="lastError"        column="last_error"        />
+        <result property="createTime"       column="create_time"       />
+        <result property="updateTime"       column="update_time"       />
+    </resultMap>
+
+    <sql id="selectTradeCompensationVo">
+        select compensation_id, source_event_id, trade_id, shoe_id, compensation_type,
+               status, retry_count, next_retry_time, last_error, create_time, update_time
+        from bball_trade_compensation
+    </sql>
+
+    <insert id="insertCompensation" parameterType="hoop.ballshow.market.domain.BballTradeCompensation"
+            useGeneratedKeys="true" keyProperty="compensationId">
+        insert into bball_trade_compensation
+            (source_event_id, trade_id, shoe_id, compensation_type, status,
+             retry_count, next_retry_time, create_time, update_time)
+        values
+            (#{sourceEventId}, #{tradeId}, #{shoeId}, #{compensationType}, #{status},
+             #{retryCount}, #{nextRetryTime}, sysdate(), sysdate())
+    </insert>
+
+    <select id="selectPendingCompensations" resultMap="TradeCompensationResult">
+        <include refid="selectTradeCompensationVo"/>
+        where status = 'PENDING'
+          and (next_retry_time is null or next_retry_time &lt;= #{now})
+        order by create_time asc
+        limit #{limit}
+    </select>
+
+    <update id="markSuccess">
+        update bball_trade_compensation
+        set status = 'SUCCESS', update_time = sysdate()
+        where compensation_id = #{compensationId} and status = 'PENDING'
+    </update>
+
+    <update id="markFailed">
+        update bball_trade_compensation
+        set retry_count = retry_count + 1,
+            last_error = #{lastError},
+            next_retry_time = #{nextRetryTime},
+            update_time = sysdate()
+        where compensation_id = #{compensationId} and status = 'PENDING'
+    </update>
+
+    <update id="markManual">
+        update bball_trade_compensation
+        set status = 'MANUAL',
+            last_error = #{lastError},
+            update_time = sysdate()
+        where compensation_id = #{compensationId} and status = 'PENDING'
+    </update>
+</mapper>

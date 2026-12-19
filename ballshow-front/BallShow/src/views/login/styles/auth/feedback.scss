@@ -1,0 +1,22 @@
+.auth-feedback-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(6px);
+}
+.auth-feedback-card {
+  width: min(100%, 320px);
+  outline: none;
+}
+.auth-modal-enter-active,
+.auth-modal-leave-active { transition: opacity 250ms ease; }
+.auth-modal-enter-active .auth-feedback-card,
+.auth-modal-leave-active .auth-feedback-card { transition: opacity 250ms ease, transform 250ms ease; }
+.auth-modal-enter-from,
+.auth-modal-leave-to { opacity: 0; }
+.auth-modal-enter-from .auth-feedback-card,
+.auth-modal-leave-to .auth-feedback-card { opacity: 0; transform: scale(0.9); }

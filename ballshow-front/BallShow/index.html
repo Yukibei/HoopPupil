@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="renderer" content="webkit">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0c1118">
+  <meta name="description" content="智瞳篮途：面向训练、比赛和内容复盘的篮球智能识别与分析平台。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="智瞳篮途 | 篮球智能识别与训练分析">
+  <meta property="og:description" content="用球员检索、视频分析、互动训练和社区内容，把篮球数据沉淀为可复盘的训练线索。">
+  <meta property="og:image" content="/logo.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>智瞳篮途 | 篮球智能识别与训练分析</title>
+  <!--[if lt IE 11]><script>window.location.href='/html/ie.html';</script><![endif]-->
+  <style>
+    html,
+    body,
+    #app {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .chromeframe {
+      margin: 0.2em 0;
+      background: #ccc;
+      color: #000;
+      padding: 0.2em 0;
+    }
+
+    @font-face {
+      font-family: "Archivo";
+      font-weight: 500;
+      src: url('/fonts/Archivo-latin.woff2') format('woff2');
+      font-display: swap;
+    }
+    html:has(#loader-wrapper) { overflow: hidden }
+    #loader-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      overflow: hidden;
+      font: 500 14px/21px Archivo, Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      --ink: #2e44a6;
+      --tile: min(9vw, 76px, 22vh);
+      --height: calc(var(--tile) * 4 / 3);
+      --radius: 8px;
+    }
+    .score-curtain {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      background: #fcfcfc;
+      color: var(--ink);
+      text-align: center;
+      clip-path: inset(0 50% 0 0);
+      transition: transform 700ms cubic-bezier(.7,0,.2,1);
+    }
+    .score-curtain + .score-curtain { clip-path: inset(0 0 0 calc(50% - 1px)) }
+    .score-curtain:only-child { clip-path: none }
+    #loader-wrapper.opening { pointer-events: none }
+    .opening .score-curtain:first-child { transform: translateX(-50%) }
+    .opening .score-curtain:last-child { transform: translateX(50%) }
+    .score-digits { display: flex; gap: 8px; color: #fff }
+    .score-tile {
+      position: relative;
+      width: var(--tile);
+      height: var(--height);
+      perspective: calc(var(--height) * 4);
+    }
+    .score-tile i {
+      position: absolute;
+      inset: 0 0 50%;
+      overflow: hidden;
+      background: var(--ink);
+      border-radius: var(--radius) var(--radius) 0 0;
+      transform-origin: bottom;
+      backface-visibility: hidden;
+    }
+    .score-tile i:nth-child(even) {
+      inset: 50% 0 0;
+      border-radius: 0 0 var(--radius) var(--radius);
+      transform-origin: top;
+    }
+    .score-tile span {
+      position: absolute;
+      inset: 0;
+      height: 200%;
+      display: grid;
+      place-items: center;
+      font: normal 500 var(--tile)/1 Archivo, Arial, sans-serif;
+    }
+    .score-tile i:nth-child(even) span { top: -100% }
+    .score-tile::after {
+      content: "";
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 1px;
+      background: rgb(252 252 252 / 35%);
+    }
+    .score-note { margin-top: 24px; color: rgb(46 68 166 / 80%); display: grid }
+    .score-note span { grid-area: 1/1; transition: opacity 200ms; opacity: 0 }
+    .score-note .active { opacity: 1 }
+    @media (max-width: 1024px) {
+      .score-curtain { transition-duration: 560ms }
+      .score-note span { transition-duration: 160ms }
+    }
+    @media (max-width: 560px) {
+      #loader-wrapper { --tile: min(12vw, 48px, 24vh); --height: calc(var(--tile) * 76 / 56); --radius: 6px }
+      .score-note { margin-top: 18px }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loader-wrapper { transition: opacity 200ms }
+      #loader-wrapper.opening { opacity: 0 }
+      #loader-wrapper .score-curtain { transform: none; transition: none }
+      .score-note span { transition: none }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="loader-wrapper" role="status" aria-label="智瞳篮途正在加载">
+    <div class="score-curtain" aria-hidden="true">
+      <div class="score-digits"></div>
+      <div class="score-note">
+        <span class="active">第 4 节 · 00:03</span>
+        <span>第 4 节 · 00:02</span>
+        <span>第 4 节 · 00:01</span>
+        <span>第 4 节 · 00:00</span>
+      </div>
+    </div>
+  </div>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+  <script>
+    ;(() => {
+      const loader = document.getElementById('loader-wrapper')
+      const finish = () => loader.remove()
+      const safety = setTimeout(finish, 8000)
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const scale = innerWidth <= 1024 ? 0.8 : 1
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+      const ready = new Promise(resolve => {
+        if (document.readyState === 'complete') resolve()
+        else window.addEventListener('load', resolve, { once: true })
+      })
+      const board = loader.firstElementChild
+      const field = board.querySelector('.score-digits')
+      const initialScore = '86:88'
+      const finalScore = '89:88'
+      for (const char of finalScore) {
+        const tile = document.createElement('div')
+        tile.className = 'score-tile'
+        tile.innerHTML = '<i><span></span></i>'.repeat(4)
+        if (reduced) {
+          for (const face of tile.children) face.firstChild.textContent = char
+        }
+        field.appendChild(tile)
+      }
+      loader.appendChild(board.cloneNode(true))
+      const clocks = loader.querySelectorAll('.score-note')
+      const last = clocks[0].childElementCount - 1
+      function showTime(step) {
+        clocks.forEach(clock => {
+          clock.querySelector('.active').classList.remove('active')
+          clock.children[step].classList.add('active')
+        })
+      }
+      const halves = Array.from(loader.children, half => half.querySelectorAll('.score-tile'))
+
+      async function flip(index, from, to, order) {
+        await wait(order * 60 * scale)
+        const pairs = halves.map(tiles => tiles[index].children)
+        for (const faces of pairs) {
+          ;[to, from, from, to].forEach((char, i) => faces[i].firstChild.textContent = char)
+        }
+        return new Promise(resolve => {
+          const begin = performance.now()
+          function paint() {
+            const t = Math.min(1, (performance.now() - begin) / (280 * scale))
+            // 用二分法求参考曲线 cubic-bezier(0,0,.58,1) 的参数。
+            let low = 0, high = 1
+            for (let i = 0; i < 12; i++) {
+              const u = (low + high) / 2
+              if (u * u * (1.74 - .74 * u) < t) low = u
+              else high = u
+            }
+            const p = high * high * (3 - 2 * high)
+            for (const [, , top, bottom] of pairs) {
+              top.style.transform = 'rotateX(' + Math.max(-90, -180 * p) + 'deg)'
+              bottom.style.transform = 'rotateX(' + Math.min(90, 180 * (1 - p)) + 'deg)'
+              top.style.visibility = p < .5 ? 'visible' : 'hidden'
+              bottom.style.visibility = p < .5 ? 'hidden' : 'visible'
+            }
+            if (t < 1) requestAnimationFrame(paint)
+            else resolve()
+          }
+          paint()
+        })
+      }
+
+      async function playIntro() {
+        if (reduced) {
+          showTime(last)
+          await wait(900)
+        } else {
+          await Promise.all([...initialScore].map((char, i) => flip(i, '', char, i)))
+          for (let step = 1; step < last; step++) {
+            await wait(1000)
+            showTime(step)
+          }
+          await wait(1000 - 280 * scale)
+          await Promise.all([...finalScore].map((char, i) => {
+            if (char !== initialScore[i]) return flip(i, initialScore[i], char, 0)
+          }))
+          showTime(last)
+          await wait(1100)
+        }
+        await Promise.race([ready, wait(2000)])
+        loader.classList.add('opening')
+        await wait(reduced ? 200 : 700 * scale)
+      }
+      playIntro().finally(() => {
+        clearTimeout(safety)
+        finish()
+      })
+    })()
+  </script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.live-rail {
+  display: flex;
+  gap: 18rpx;
+  overflow-x: auto;
+  padding: 2rpx 4rpx 8rpx;
+  scrollbar-width: none;
+}
+
+.live-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.live-card {
+  @include ios.press-feedback();
+
+  flex: none;
+  width: 304rpx;
+  padding: 24rpx;
+  border-radius: 34rpx;
+  background: #ffffff;
+  box-shadow: 0 20rpx 40rpx rgba(0, 47, 167, 0.04);
+  border: 2rpx solid rgba(229, 233, 240, 0.84);
+}
+
+.live-card__top,
+.live-card__team {
+  display: flex;
+  align-items: center;
+}
+
+.live-card__top {
+  justify-content: space-between;
+  margin-bottom: 22rpx;
+}
+
+.live-card__badge,
+.live-card__team-name,
+.live-card__score,
+.live-card__meta,
+.live-card__team-mark-text {
+  display: block;
+}
+
+.live-card__badge {
+  padding: 8rpx 14rpx;
+  border-radius: 12rpx;
+  font-size: 14rpx;
+  font-weight: 900;
+  letter-spacing: 1rpx;
+  text-transform: uppercase;
+  color: #b42348;
+  background: rgba(180, 35, 72, 0.1);
+}
+
+.live-card__top-icon {
+  width: 22rpx;
+  height: 22rpx;
+  color: #c4cad8;
+}
+
+.live-card__team {
+  gap: 14rpx;
+}
+
+.live-card__team + .live-card__team {
+  margin-top: 18rpx;
+}
+
+.live-card__team-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background: #eef1f6;
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #4566d7;
+  flex: none;
+}
+
+.live-card__team-logo {
+  width: 42rpx;
+  height: 42rpx;
+}
+
+.live-card__team-mark-text {
+  font-size: 22rpx;
+  font-weight: 900;
+  color: inherit;
+}
+
+.live-card__team-mark--muted {
+  color: #677489;
+  background: #edf0f4;
+}
+
+.live-card__team-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #222831;
+}
+
+.live-card__score {
+  flex: none;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 40rpx;
+  font-weight: 900;
+  color: #222831;
+}
+
+.live-card__meta {
+  margin-top: 22rpx;
+  font-size: 18rpx;
+  line-height: 1.5;
+  color: #7b8494;
+}
+
+.live-card--upcoming {
+  border-left: 6rpx solid #5c7cff;
+}
+
+.live-card--upcoming .live-card__badge {
+  color: #3251c5;
+  background: rgba(50, 81, 197, 0.1);
+}
+
+.live-card--final .live-card__badge {
+  color: #475569;
+  background: rgba(100, 116, 139, 0.12);
+}

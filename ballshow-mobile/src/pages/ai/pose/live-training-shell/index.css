@@ -1,0 +1,459 @@
+.training-shell {
+  flex: 1;
+  width: 960px;
+  height: 540px;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.training-shell__stage {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.training-shell__pusher {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.training-shell--native-preview,
+.training-shell__stage--native-preview {
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.training-shell__stage-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 540px;
+  z-index: 2;
+  background-color: rgba(255, 255, 255, 0);
+  border-width: 0;
+}
+
+.training-shell__loading {
+  position: absolute;
+  z-index: 20;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background-color: rgba(2, 6, 23, 0.82);
+}
+
+.training-shell__loading-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+.training-shell__loading-text {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(226, 232, 240, 0.92);
+  text-align: center;
+}
+
+.training-shell__skeleton-line,
+.training-shell__skeleton-point,
+.training-shell__tracking-point,
+.training-shell__hand-box,
+.training-shell__ball-box {
+  position: absolute;
+  z-index: 10;
+}
+
+.training-shell__skeleton-line {
+  height: 8px;
+  background-color: rgba(80, 220, 255, 0.9);
+  transform-origin: 0 50%;
+  border-radius: 999px;
+}
+
+.training-shell__skeleton-point {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background-color: rgba(255, 228, 92, 0.95);
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.8);
+}
+
+.training-shell__tracking-point {
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  margin-top: -11px;
+  border-radius: 999px;
+  background-color: #f97316;
+  border-width: 4px;
+  border-color: rgba(255, 237, 213, 0.94);
+}
+
+.training-shell__ball-box {
+  border-width: 4px;
+  border-color: rgba(249, 115, 22, 0.92);
+  background-color: rgba(249, 115, 22, 0.12);
+  border-radius: 999px;
+}
+
+.training-shell__hand-box {
+  border-width: 4px;
+  border-color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.04);
+}
+
+.training-shell__target {
+  position: absolute;
+  z-index: 13;
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+  margin-top: -30px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+}
+
+.training-shell__target-halo {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border-width: 3px;
+  border-color: rgba(255, 255, 255, 0.78);
+  background-color: rgba(250, 204, 21, 0.12);
+}
+
+.training-shell__target-core {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border-width: 2px;
+  border-color: rgba(120, 53, 15, 0.64);
+  background-color: rgba(250, 204, 21, 0.74);
+  align-items: center;
+  justify-content: center;
+}
+
+.training-shell__target--active {
+  z-index: 15;
+  width: 70px;
+  height: 70px;
+  margin-left: -35px;
+  margin-top: -35px;
+}
+
+.training-shell__target--active .training-shell__target-halo {
+  left: 3px;
+  top: 3px;
+  width: 64px;
+  height: 64px;
+  border-width: 4px;
+  border-color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(249, 115, 22, 0.22);
+}
+
+.training-shell__target--active .training-shell__target-core {
+  left: 10px;
+  top: 10px;
+  width: 50px;
+  height: 50px;
+  border-width: 3px;
+  border-color: rgba(124, 45, 18, 0.9);
+  background-color: rgba(249, 115, 22, 0.96);
+}
+
+.training-shell__target--shooting .training-shell__target-halo {
+  border-color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(14, 165, 233, 0.16);
+}
+
+.training-shell__target--shooting .training-shell__target-core {
+  background-color: rgba(14, 165, 233, 0.96);
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.training-shell__target--shooting.training-shell__target--active .training-shell__target-halo {
+  background-color: rgba(14, 165, 233, 0.2);
+}
+
+.training-shell__target--shooting.training-shell__target--active .training-shell__target-core {
+  background-color: rgba(2, 132, 199, 0.98);
+}
+
+.training-shell__target--defense .training-shell__target-halo {
+  border-color: rgba(204, 251, 241, 0.9);
+  background-color: rgba(45, 212, 191, 0.14);
+}
+
+.training-shell__target--defense .training-shell__target-core {
+  background-color: rgba(20, 184, 166, 0.96);
+  border-color: rgba(240, 253, 250, 0.9);
+}
+
+.training-shell__target--defense.training-shell__target--active .training-shell__target-halo {
+  background-color: rgba(45, 212, 191, 0.22);
+}
+
+.training-shell__target--defense.training-shell__target--active .training-shell__target-core {
+  background-color: rgba(13, 148, 136, 0.98);
+}
+
+.training-shell__target--completed .training-shell__target-halo {
+  border-color: rgba(255, 255, 255, 0.58);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.training-shell__target--completed .training-shell__target-core {
+  background-color: rgba(250, 204, 21, 0.58);
+}
+
+.training-shell__target-index {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1f2937;
+  text-align: center;
+}
+
+.training-shell__target--active .training-shell__target-index {
+  font-size: 23px;
+  color: #111827;
+}
+
+.training-shell__hit-feedback {
+  position: absolute;
+  z-index: 17;
+  width: 112px;
+  height: 112px;
+  margin-left: -56px;
+  margin-top: -56px;
+  align-items: center;
+  justify-content: center;
+}
+
+.training-shell__hit-ring {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  border-width: 9px;
+  border-color: rgba(255, 255, 255, 0.86);
+  background-color: rgba(249, 115, 22, 0.14);
+}
+
+.training-shell__hit-score {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.training-shell__topbar {
+  position: absolute;
+  z-index: 14;
+  left: 18px;
+  right: 24px;
+  top: 18px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.training-shell__brand-block {
+  width: 104px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.66);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.training-shell__title {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.training-shell__status {
+  flex-direction: row;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background-color: rgba(15, 23, 42, 0.66);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.training-shell__status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #22c55e;
+  margin-right: 6px;
+}
+
+.training-shell__status-text {
+  font-size: 12px;
+  color: #e5e7eb;
+  font-weight: 700;
+}
+
+.training-shell__stats {
+  position: absolute;
+  z-index: 14;
+  left: 18px;
+  right: 24px;
+  top: 56px;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.training-shell__stat {
+  width: 94px;
+  height: 35px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background-color: rgba(15, 23, 42, 0.58);
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.training-shell__stat--target {
+  width: 174px;
+}
+
+.training-shell__stat--score {
+  width: 96px;
+  align-items: flex-end;
+}
+
+.training-shell__stat-label {
+  font-size: 9px;
+  color: rgba(203, 213, 225, 0.96);
+}
+
+.training-shell__stat-value {
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.training-shell__target-timer {
+  margin-top: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.training-shell__challenge-timer {
+  margin-top: 3px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+}
+
+.training-shell__challenge-timer-bar {
+  height: 4px;
+  border-radius: 999px;
+  background-color: #22c55e;
+}
+
+.training-shell__target-timer-bar {
+  height: 4px;
+  border-radius: 999px;
+  background-color: #facc15;
+}
+
+.training-shell__target-time {
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 11px;
+  color: rgba(255, 237, 213, 0.96);
+  font-weight: 800;
+}
+
+.training-shell__score-value {
+  margin-top: 0;
+  font-size: 21px;
+  line-height: 22px;
+  font-weight: 900;
+  color: #fef08a;
+  text-align: right;
+}
+
+.training-shell__combo-text {
+  margin-top: 1px;
+  font-size: 9px;
+  line-height: 11px;
+  color: rgba(255, 237, 213, 0.96);
+  font-weight: 800;
+  text-align: right;
+}
+
+.training-shell__actions {
+  position: absolute;
+  z-index: 16;
+  right: 24px;
+  bottom: 20px;
+  flex-direction: row;
+  align-items: center;
+}
+
+.training-shell__icon-button,
+.training-shell__text-button {
+  height: 34px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  border-width: 1px;
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+.training-shell__icon-button {
+  width: 34px;
+  margin-right: 8px;
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+.training-shell__icon-button-text {
+  font-size: 20px;
+  line-height: 22px;
+  font-weight: 900;
+  color: #0f172a;
+  text-align: center;
+}
+
+.training-shell__text-button {
+  width: 86px;
+}
+
+.training-shell__text-button-text {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+}
+
+.training-shell__text-button--danger {
+  background-color: rgba(239, 68, 68, 0.9);
+}

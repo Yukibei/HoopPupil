@@ -1,0 +1,416 @@
+import SurfaceTexture from 'android.graphics.SurfaceTexture'
+import Color from 'android.graphics.Color'
+import Matrix from 'android.graphics.Matrix'
+import Surface from 'android.view.Surface'
+import Gravity from 'android.view.Gravity'
+import TextureView from 'android.view.TextureView'
+import View from 'android.view.View'
+import ViewGroup from 'android.view.ViewGroup'
+import FrameLayout from 'android.widget.FrameLayout'
+import { NativeCaptureFacing, NativeCapturePreviewSurfaceResult } from '../interface.uts'
+
+let previewTextureView: TextureView | null = null
+let previewSurface: Surface | null = null
+let previewReadyCallback: (() => void) | null = null
+let previewViewId = ''
+let previewBufferWidth: Int = 640
+let previewBufferHeight: Int = 480
+let previewFacing: NativeCaptureFacing = 'front'
+let previewRotationDegrees: Int = 0
+const ANDROID_CONTENT_VIEW_ID: Int = 16908290
+let previewSurfaceDestroyedCallback: (() => void) | null = null
+let previewTextureUpdateCount: Int = 0
+
+// 预览缩放模式：'centerCrop' = Math.max（铺满但裁切），'fitCenter' = Math.min（完整可见可能有黑边）。
+// camera2 输出已切到 16:9（1280x720），横屏容器 ~20:9，centerCrop 仅做轻微上下裁切，避免黑边。
+// 若发现 selector 仍选到 4:3，可临时切回 'fitCenter' 验证；正常情况固定 'centerCrop'。
+const PREVIEW_SCALE_MODE: string = 'centerCrop'
+
+const logPreview = (event: string, payload: UTSJSONObject) => {
+  console.log(`[NATIVE-CAM] camera2:preview:${event}`, payload)
+}
+
+const notifyPreviewReady = () => {
+  if (previewReadyCallback == null) return
+  try {
+    previewReadyCallback!()
+  } catch (error) {
+    console.warn('[NATIVE-CAM] camera2:preview:ready-callback-error', {
+      message: error != null ? error.toString() : ''
+    })
+  }
+}
+
+const releaseSurfaceOnly = () => {
+  if (previewSurface != null) {
+    try { previewSurface!.release() } catch (_error) {}
+    previewSurface = null
+  }
+}
+
+const buildPreviewSurfaceResult = (
+  attached: boolean,
+  errorMessage: string
+): NativeCapturePreviewSurfaceResult => {
+  return {
+    ok: attached,
+    viewId: previewViewId,
+    attached,
+    errorMessage
+  }
+}
+
+const runOnMainDispatcher = (work: () => void): boolean => {
+  const dispatcher = UTSAndroid.getDispatcher('main')
+  if (dispatcher == null) {
+    console.error('[NATIVE-CAM] camera2:preview:main-dispatcher-missing')
+    return false
+  }
+  dispatcher.async(function(_) {
+    work()
+  }, null)
+  return true
+}
+
+const applyPreviewTransform = () => {
+  const view = previewTextureView
+  if (view == null) return
+  const viewWidth: Int = view.getWidth()
+  const viewHeight: Int = view.getHeight()
+  if (viewWidth <= 0 || viewHeight <= 0 || previewBufferWidth <= 0 || previewBufferHeight <= 0) return
+  const viewW = viewWidth.toFloat()
+  const viewH = viewHeight.toFloat()
+  const bufW = previewBufferWidth.toFloat()
+  const bufH = previewBufferHeight.toFloat()
+  const centerX = (viewW / 2).toFloat()
+  const centerY = (viewH / 2).toFloat()
+  const displayDeg = previewRotationDegrees
+  const matrix = new Matrix()
+  if (displayDeg == 90 || displayDeg == 270) {
+    const swapScaleX = (bufH / viewW).toFloat()
+    const swapScaleY = (bufW / viewH).toFloat()
+    matrix.setScale(swapScaleX, swapScaleY, centerX, centerY)
+    const cropScale = Math.max(viewH / bufH, viewW / bufW).toFloat()
+    matrix.postScale(cropScale, cropScale, centerX, centerY)
+    const rotateDeg = displayDeg == 90 ? (-90).toFloat() : 90.0.toFloat()
+    matrix.postRotate(rotateDeg, centerX, centerY)
+  } else if (displayDeg == 180) {
+    matrix.postRotate(180.0.toFloat(), centerX, centerY)
+  } else {
+    const ratioX = viewW / bufW
+    const ratioY = viewH / bufH
+    const cropScale = PREVIEW_SCALE_MODE == 'fitCenter'
+      ? Math.min(ratioX, ratioY)
+      : Math.max(ratioX, ratioY)
+    const relScaleX = (cropScale / ratioX).toFloat()
+    const relScaleY = (cropScale / ratioY).toFloat()
+    matrix.postScale(relScaleX, relScaleY, centerX, centerY)
+  }
+  view.setTransform(matrix)
+  const transformSummary = `mode=${PREVIEW_SCALE_MODE};viewW=${viewWidth};viewH=${viewHeight};bufW=${previewBufferWidth};bufH=${previewBufferHeight};displayDeg=${displayDeg};facing=${previewFacing}`
+  console.log(`[NATIVE-CAM] camera2:preview:transform:summary ${transformSummary}`)
+}
+
+const postPreviewOutputToMain = () => {
+  const scheduled = runOnMainDispatcher(() => {
+    const view = previewTextureView
+    const surfaceTexture = view?.getSurfaceTexture()
+    if (surfaceTexture != null) {
+      surfaceTexture.setDefaultBufferSize(previewBufferWidth, previewBufferHeight)
+    }
+    applyPreviewTransform()
+    logPreview('output', {
+      width: previewBufferWidth,
+      height: previewBufferHeight,
+      facing: previewFacing,
+      rotationDegrees: previewRotationDegrees
+    })
+  })
+  if (!scheduled) {
+    logPreview('output:dispatcher-missing', {
+      width: previewBufferWidth,
+      height: previewBufferHeight,
+      facing: previewFacing,
+      rotationDegrees: previewRotationDegrees
+    })
+  }
+}
+
+const bindSurfaceTexture = (surfaceTexture: SurfaceTexture, width: Int, height: Int) => {
+  releaseSurfaceOnly()
+  surfaceTexture.setDefaultBufferSize(previewBufferWidth, previewBufferHeight)
+  previewSurface = new Surface(surfaceTexture)
+  applyPreviewTransform()
+  logPreview('surface-ready', {
+    viewId: previewViewId,
+    width,
+    height,
+    bufferWidth: previewBufferWidth,
+    bufferHeight: previewBufferHeight,
+    facing: previewFacing,
+    rotationDegrees: previewRotationDegrees
+  })
+  notifyPreviewReady()
+}
+
+class BallshowPreviewSurfaceTextureListener implements TextureView.SurfaceTextureListener {
+  override onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int): void {
+    bindSurfaceTexture(surfaceTexture, width, height)
+  }
+
+  override onSurfaceTextureSizeChanged(surfaceTexture: SurfaceTexture, width: Int, height: Int): void {
+    surfaceTexture.setDefaultBufferSize(previewBufferWidth, previewBufferHeight)
+    applyPreviewTransform()
+    logPreview('surface-size-changed', { viewId: previewViewId, width, height })
+  }
+
+  override onSurfaceTextureDestroyed(_surfaceTexture: SurfaceTexture): boolean {
+    logPreview('surface-destroyed', { viewId: previewViewId })
+    releaseSurfaceOnly()
+    try {
+      previewSurfaceDestroyedCallback?.()
+    } catch (error) {
+      console.warn('[NATIVE-CAM] camera2:preview:destroy-callback-error', {
+        message: error != null ? error.toString() : ''
+      })
+    }
+    return true
+  }
+
+  override onSurfaceTextureUpdated(_surfaceTexture: SurfaceTexture): void {
+    previewTextureUpdateCount += 1
+    if (previewTextureUpdateCount <= 3 || previewTextureUpdateCount % 30 === 0) {
+      logPreview('surface-updated', {
+        viewId: previewViewId,
+        count: previewTextureUpdateCount
+      })
+    }
+  }
+}
+
+const resolveContentFrame = (): FrameLayout | null => {
+  const activity = UTSAndroid.getUniActivity()
+  if (activity == null) return null
+  const decorView = activity.getWindow().getDecorView()
+  return decorView.findViewById(ANDROID_CONTENT_VIEW_ID) as FrameLayout | null
+}
+
+const MAX_VIEW_TREE_DEPTH: Int = 6
+const MAX_VIEW_TREE_CHILDREN: Int = 12
+const MAX_TRANSPARENCY_DEPTH: Int = 6
+
+const describeViewClass = (view: View | null): string => {
+  if (view == null) return 'null'
+  try { return view.toString() } catch (_error) { return 'unknown' }
+}
+
+const describeViewBackground = (view: View | null): string => {
+  if (view == null) return 'null'
+  try {
+    const background = view.getBackground()
+    if (background == null) return 'none'
+    return background.toString()
+  } catch (_error) {
+    return 'unknown'
+  }
+}
+
+const describeViewVisibility = (visibility: Int): string => {
+  if (visibility == View.VISIBLE) return 'VISIBLE'
+  if (visibility == View.INVISIBLE) return 'INVISIBLE'
+  if (visibility == View.GONE) return 'GONE'
+  return visibility.toString()
+}
+
+function logPreviewViewTreeNode(view: View | null, path: string, depth: Int) {
+  if (view == null) return
+  let childCount: Int = -1
+  try {
+    const group = view as ViewGroup
+    childCount = group.getChildCount()
+  } catch (_error) {
+    childCount = -2
+  }
+  console.log('[NATIVE-CAM] camera2:preview:view-tree', {
+    path,
+    depth,
+    className: describeViewClass(view),
+    width: view.getWidth(),
+    height: view.getHeight(),
+    left: view.getLeft(),
+    top: view.getTop(),
+    visibility: describeViewVisibility(view.getVisibility()),
+    alpha: view.getAlpha(),
+    background: describeViewBackground(view),
+    childCount
+  })
+  if (depth >= MAX_VIEW_TREE_DEPTH || childCount <= 0) return
+  const group = view as ViewGroup
+  const limit = Math.min(childCount, MAX_VIEW_TREE_CHILDREN)
+  for (let index: Int = 0; index < limit; index++) {
+    const child = group.getChildAt(index)
+    logPreviewViewTreeNode(child, `${path}.${index}`, depth + 1)
+  }
+  if (childCount > limit) {
+    console.log('[NATIVE-CAM] camera2:preview:view-tree:truncated', {
+      path,
+      childCount,
+      logged: limit
+    })
+  }
+}
+
+const logPreviewViewTree = (root: View | null, reason: string) => {
+  console.log('[NATIVE-CAM] camera2:preview:view-tree:begin', { reason })
+  logPreviewViewTreeNode(root, 'root', 0)
+  console.log('[NATIVE-CAM] camera2:preview:view-tree:end', { reason })
+}
+
+function hideOpaqueWebViewLayers(container: ViewGroup) {
+  let hiddenCount: Int = 0
+  try {
+    const count = container.getChildCount()
+    for (let i: Int = 0; i < count; i++) {
+      const child = container.getChildAt(i)
+      if (child == null) continue
+      const desc = describeViewClass(child)
+      if (desc.indexOf('uniappview') >= 0 || desc.indexOf('AdaWebView') >= 0) {
+        child.setVisibility(View.INVISIBLE)
+        hiddenCount += 1
+      } else {
+        try { child.setBackgroundColor(Color.TRANSPARENT) } catch (_e) {}
+        try { child.setBackground(null) } catch (_e) {}
+      }
+    }
+  } catch (_e) {}
+  logPreview('hide-webview-layers', { hiddenCount, parentChildCount: container.getChildCount() })
+}
+
+const ensurePreviewTextureView = (viewId: string): boolean => {
+  const frameContent = resolveContentFrame()
+  if (frameContent == null) return false
+  frameContent.setBackgroundColor(Color.TRANSPARENT)
+  if (previewTextureView != null) return true
+  const activity = UTSAndroid.getUniActivity()
+  if (activity == null) return false
+  const textureView = new TextureView(activity)
+  textureView.setOpaque(true)
+  textureView.setSurfaceTextureListener(new BallshowPreviewSurfaceTextureListener())
+  const params = new FrameLayout.LayoutParams(
+    ViewGroup.LayoutParams.MATCH_PARENT,
+    ViewGroup.LayoutParams.MATCH_PARENT
+  )
+  params.gravity = Gravity.CENTER
+  const previousChildCount = frameContent.getChildCount()
+  logPreviewViewTree(frameContent, 'before-attach')
+  for (let i: Int = 0; i < previousChildCount; i++) {
+    const childView = frameContent.getChildAt(i)
+    if (childView != null) {
+      try { childView.setBackgroundColor(Color.TRANSPARENT) } catch (_e) {}
+      try {
+        const childGroup = childView as ViewGroup
+        const innerCount = childGroup.getChildCount()
+        for (let j: Int = 0; j < innerCount; j++) {
+          const innerChild = childGroup.getChildAt(j)
+          if (innerChild != null) {
+            try { innerChild.setBackgroundColor(Color.TRANSPARENT) } catch (_e2) {}
+            try {
+              const innerGroup = innerChild as ViewGroup
+              hideOpaqueWebViewLayers(innerGroup)
+            } catch (_e2) {}
+          }
+        }
+      } catch (_e) {}
+    }
+  }
+  frameContent.addView(textureView, 0, params)
+  previewTextureView = textureView
+  const attachedIndex = frameContent.indexOfChild(textureView)
+  logPreview('view-attached', {
+    viewId,
+    attachedIndex,
+    previousChildCount,
+    childCount: frameContent.getChildCount(),
+    attachStrategy: 'index-0+hide-webview-layers'
+  })
+  logPreviewViewTree(frameContent, 'after-attach')
+  if (textureView.isAvailable()) {
+    const surfaceTexture = textureView.getSurfaceTexture()
+    if (surfaceTexture != null) bindSurfaceTexture(surfaceTexture, textureView.getWidth(), textureView.getHeight())
+  }
+  return true
+}
+
+export const configureCamera2PreviewSurface = (callback: (() => void) | null) => {
+  previewReadyCallback = callback
+}
+
+export const configureCamera2PreviewSurfaceDestroyed = (callback: (() => void) | null) => {
+  previewSurfaceDestroyedCallback = callback
+}
+
+export const setCamera2PreviewSurface = async (viewId: string): Promise<NativeCapturePreviewSurfaceResult> => {
+  previewViewId = viewId != null ? viewId : ''
+  return await new Promise((resolve) => {
+    const scheduled = runOnMainDispatcher(() => {
+      try {
+        const attached = ensurePreviewTextureView(previewViewId)
+        logPreview('set-surface', {
+          viewId: previewViewId,
+          attached,
+          surfaceReady: previewSurface != null && previewSurface!.isValid()
+        })
+        resolve(buildPreviewSurfaceResult(
+          attached,
+          attached ? '' : '无法挂载 Camera2 原生预览层。'
+        ))
+      } catch (error) {
+        const message = error != null ? error.toString() : '无法挂载 Camera2 原生预览层。'
+        console.error('[NATIVE-CAM] camera2:preview:set-surface-error', { message })
+        resolve(buildPreviewSurfaceResult(false, message))
+      }
+    })
+    if (!scheduled) {
+      resolve(buildPreviewSurfaceResult(false, '无法切换到主线程挂载 Camera2 原生预览层。'))
+    }
+  })
+}
+
+export const updateCamera2PreviewOutput = (
+  width: Int,
+  height: Int,
+  facing: NativeCaptureFacing,
+  rotationDegrees: Int
+) => {
+  previewBufferWidth = width
+  previewBufferHeight = height
+  previewFacing = facing
+  previewRotationDegrees = rotationDegrees
+  postPreviewOutputToMain()
+}
+
+export const getCamera2PreviewSurface = (): Surface | null => {
+  if (previewSurface == null || !previewSurface!.isValid()) return null
+  return previewSurface
+}
+
+export const releaseCamera2PreviewSurface = () => {
+  const scheduled = runOnMainDispatcher(() => {
+    releaseSurfaceOnly()
+    const view = previewTextureView
+    if (view != null) {
+      try {
+        const parent = view.getParent() as ViewGroup | null
+        if (parent != null) parent.removeView(view)
+      } catch (_error) {}
+      try { view.setSurfaceTextureListener(null) } catch (_error) {}
+      previewTextureView = null
+    }
+    logPreview('released', { viewId: previewViewId })
+  })
+  if (!scheduled) {
+    releaseSurfaceOnly()
+    previewTextureView = null
+    logPreview('released:dispatcher-missing', { viewId: previewViewId })
+  }
+}

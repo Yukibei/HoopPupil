@@ -1,0 +1,214 @@
+.review-waiting__hero,
+.review-waiting__metrics {
+  padding: 18px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--review-surface-soft) 92%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+.review-waiting__text {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--bs-text-secondary);
+  line-height: 1.75;
+}
+
+.review-waiting__motion {
+  --review-loader-ink: color-mix(in srgb, var(--bs-primary, #2563eb) 82%, var(--bs-text-primary) 18%);
+  --review-loader-trail: color-mix(in srgb, var(--bs-primary, #2563eb) 34%, transparent);
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, color-mix(in srgb, var(--bs-primary, #2563eb) 8%, transparent), transparent 56%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--review-surface-soft) 94%, rgba(255, 255, 255, 0.18)),
+      color-mix(in srgb, var(--review-surface-strong) 84%, transparent)
+    );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 18px 34px rgba(15, 23, 42, 0.08);
+}
+
+.review-speed-loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -50px;
+  animation: review-speed-speeder 0.4s linear infinite;
+  z-index: 2;
+}
+
+.review-speed-loader > span {
+  position: absolute;
+  top: -19px;
+  left: 60px;
+  width: 35px;
+  height: 5px;
+  background: var(--review-loader-ink);
+  border-radius: 2px 10px 1px 0;
+}
+
+.review-speed-loader__base span {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-right: 100px solid var(--review-loader-ink);
+  border-bottom: 6px solid transparent;
+}
+
+.review-speed-loader__base span::before {
+  position: absolute;
+  top: -16px;
+  right: -110px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--review-loader-ink);
+  content: '';
+}
+
+.review-speed-loader__base span::after {
+  position: absolute;
+  top: -16px;
+  right: -98px;
+  width: 0;
+  height: 0;
+  border-top: 0 solid transparent;
+  border-right: 55px solid var(--review-loader-ink);
+  border-bottom: 16px solid transparent;
+  content: '';
+}
+
+.review-speed-loader__face {
+  position: absolute;
+  top: -15px;
+  right: -125px;
+  width: 20px;
+  height: 12px;
+  background: var(--review-loader-ink);
+  border-radius: 20px 20px 0 0;
+  transform: rotate(-40deg);
+}
+
+.review-speed-loader__face::after {
+  position: absolute;
+  top: 7px;
+  right: 4px;
+  width: 12px;
+  height: 12px;
+  background: var(--review-loader-ink);
+  border-radius: 0 0 0 2px;
+  transform: rotate(40deg);
+  transform-origin: 50% 50%;
+  content: '';
+}
+
+.review-speed-loader > span > span:nth-child(1),
+.review-speed-loader > span > span:nth-child(2),
+.review-speed-loader > span > span:nth-child(3),
+.review-speed-loader > span > span:nth-child(4) {
+  position: absolute;
+  width: 30px;
+  height: 1px;
+  background: var(--review-loader-ink);
+}
+
+.review-speed-loader > span > span:nth-child(1) {
+  animation: review-speed-fazer1 0.2s linear infinite;
+}
+
+.review-speed-loader > span > span:nth-child(2) {
+  top: 3px;
+  animation: review-speed-fazer2 0.4s linear infinite;
+}
+
+.review-speed-loader > span > span:nth-child(3) {
+  top: 1px;
+  animation: review-speed-fazer3 0.4s linear infinite;
+  animation-delay: -1s;
+}
+
+.review-speed-loader > span > span:nth-child(4) {
+  top: 4px;
+  animation: review-speed-fazer4 1s linear infinite;
+  animation-delay: -1s;
+}
+
+.review-speed-trails {
+  position: absolute;
+  inset: 0;
+}
+
+.review-speed-trails span {
+  position: absolute;
+  height: 2px;
+  width: 20%;
+  background: linear-gradient(90deg, transparent, var(--review-loader-trail), transparent);
+}
+
+.review-speed-trails span:nth-child(1) {
+  top: 20%;
+  animation: review-speed-lf 0.6s linear infinite;
+  animation-delay: -5s;
+}
+
+.review-speed-trails span:nth-child(2) {
+  top: 40%;
+  animation: review-speed-lf2 0.8s linear infinite;
+  animation-delay: -1s;
+}
+
+.review-speed-trails span:nth-child(3) {
+  top: 60%;
+  animation: review-speed-lf3 0.6s linear infinite;
+}
+
+.review-speed-trails span:nth-child(4) {
+  top: 80%;
+  animation: review-speed-lf4 0.5s linear infinite;
+  animation-delay: -3s;
+}
+
+.review-reset-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  color: var(--bs-text-secondary);
+  background: color-mix(in srgb, var(--review-surface-soft) 90%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 14px 26px rgba(15, 23, 42, 0.08);
+}
+
+.court-review-dialog :deep(.el-select__wrapper),
+.court-review-dialog :deep(.el-input-number),
+.court-review-dialog :deep(.el-input-number__decrease),
+.court-review-dialog :deep(.el-input-number__increase) {
+  border: none;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--review-surface-soft) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 12px 24px rgba(15, 23, 42, 0.05);
+}
+
+.court-review-dialog :deep(.el-select__wrapper),
+.court-review-dialog :deep(.el-input-number) {
+  min-height: 46px;
+}
+
+.court-review-dialog :deep(.el-input-number) {
+  width: 100%;
+}
+
+.court-review-dialog :deep(.el-input-number .el-input__wrapper) {
+  box-shadow: none;
+  background: transparent;
+}
+

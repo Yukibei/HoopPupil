@@ -1,0 +1,167 @@
+.app-native-fallback {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 18rpx;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(125, 211, 252, 0.34), transparent 30%),
+    linear-gradient(145deg, #1d4ed8 0%, #0f3db8 56%, #0f172a 100%);
+}
+
+.app-native-fallback--hero {
+  padding: 20rpx;
+}
+
+.app-native-fallback--thumb {
+  padding: 12rpx;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(125, 211, 252, 0.26), transparent 28%),
+    linear-gradient(145deg, #2563eb 0%, #1e3a8a 100%);
+}
+
+.app-native-fallback--map {
+  background:
+    radial-gradient(circle at 78% 20%, rgba(56, 189, 248, 0.24), transparent 26%),
+    linear-gradient(145deg, #0f172a 0%, #0f3db8 54%, #0284c7 100%);
+}
+
+.app-native-fallback__head,
+.app-native-fallback__copy,
+.app-native-fallback__rails {
+  display: flex;
+}
+
+.app-native-fallback__head {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.app-native-fallback__badge,
+.app-native-fallback__eyebrow,
+.app-native-fallback__title,
+.app-native-fallback__subtitle {
+  display: block;
+}
+
+.app-native-fallback__badge {
+  min-width: 58rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  line-height: 1;
+  text-align: center;
+  color: #eff6ff;
+}
+
+.app-native-fallback--thumb .app-native-fallback__badge {
+  min-width: 42rpx;
+  padding: 6rpx 10rpx;
+  font-size: 14rpx;
+}
+
+.app-native-fallback__ball {
+  position: relative;
+  width: 62rpx;
+  height: 62rpx;
+  border: 6rpx solid #fb923c;
+  border-radius: 999rpx;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.app-native-fallback--thumb .app-native-fallback__ball {
+  width: 38rpx;
+  height: 38rpx;
+  border-width: 4rpx;
+}
+
+.app-native-fallback__ball::before,
+.app-native-fallback__ball::after {
+  content: '';
+  position: absolute;
+  background: rgba(15, 23, 42, 0.54);
+}
+
+.app-native-fallback__ball::before {
+  top: 0;
+  left: 50%;
+  width: 4rpx;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.app-native-fallback__ball::after {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 4rpx;
+  transform: translateY(-50%);
+}
+
+.app-native-fallback__copy {
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6rpx;
+  min-height: 0;
+}
+
+.app-native-fallback__eyebrow {
+  font-size: 14rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(219, 234, 254, 0.86);
+}
+
+.app-native-fallback__title {
+  font-size: 26rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #eff6ff;
+}
+
+.app-native-fallback__subtitle {
+  font-size: 16rpx;
+  line-height: 1.45;
+  color: rgba(219, 234, 254, 0.9);
+}
+
+.app-native-fallback--thumb .app-native-fallback__title {
+  font-size: 16rpx;
+}
+
+.app-native-fallback--thumb .app-native-fallback__subtitle {
+  font-size: 12rpx;
+}
+
+.app-native-fallback__rails {
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.app-native-fallback__rail {
+  height: 6rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.app-native-fallback__rail--short {
+  width: 44%;
+}
+
+.app-native-fallback__rail--long {
+  width: 78%;
+}

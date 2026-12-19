@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.training.mapper.BballTrainingPlanTemplateMapper">
+
+    <resultMap type="BballTrainingPlanTemplate" id="BballTrainingPlanTemplateResult">
+        <result property="templateId"    column="template_id"    />
+        <result property="name"          column="name"           />
+        <result property="description"   column="description"    />
+        <result property="coverIcon"     column="cover_icon"     />
+        <result property="difficulty"    column="difficulty"     />
+        <result property="durationDays"  column="duration_days"  />
+        <result property="category"      column="category"       />
+        <result property="isSystem"      column="is_system"      />
+        <result property="creatorId"     column="creator_id"     />
+        <result property="stagesJson"    column="stages_json"    />
+        <result property="status"        column="status"         />
+        <result property="delFlag"       column="del_flag"       />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"        column="remark"         />
+    </resultMap>
+
+    <sql id="selectBballTrainingPlanTemplateVo">
+        select template_id, name, description, cover_icon, difficulty, duration_days,
+               category, is_system, creator_id, stages_json, status, del_flag,
+               create_by, create_time, update_by, update_time, remark
+        from bball_training_plan_template
+    </sql>
+
+    <!-- 查询计划模板详情 -->
+    <select id="selectById" parameterType="Long" resultMap="BballTrainingPlanTemplateResult">
+        <include refid="selectBballTrainingPlanTemplateVo"/>
+        where template_id = #{templateId} and del_flag = '0'
+    </select>
+
+    <!-- 查询计划模板列表 -->
+    <select id="selectList" parameterType="BballTrainingPlanTemplate" resultMap="BballTrainingPlanTemplateResult">
+        <include refid="selectBballTrainingPlanTemplateVo"/>
+        <where>
+            <if test="category != null and category != ''"> and category = #{category}</if>
+            <if test="isSystem != null"> and is_system = #{isSystem}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            <if test="name != null and name != ''"> and name like concat('%', #{name}, '%')</if>
+            and del_flag = '0'
+        </where>
+        order by is_system desc, create_time desc
+    </select>
+
+    <!-- 新增计划模板 -->
+    <insert id="insert" parameterType="BballTrainingPlanTemplate" useGeneratedKeys="true" keyProperty="templateId">
+        insert into bball_training_plan_template
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="description != null">description,</if>
+            <if test="coverIcon != null">cover_icon,</if>
+            <if test="difficulty != null">difficulty,</if>
+            <if test="durationDays != null">duration_days,</if>
+            <if test="category != null and category != ''">category,</if>
+            <if test="isSystem != null">is_system,</if>
+            <if test="creatorId != null">creator_id,</if>
+            <if test="stagesJson != null">stages_json,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="description != null">#{description},</if>
+            <if test="coverIcon != null">#{coverIcon},</if>
+            <if test="difficulty != null">#{difficulty},</if>
+            <if test="durationDays != null">#{durationDays},</if>
+            <if test="category != null and category != ''">#{category},</if>
+            <if test="isSystem != null">#{isSystem},</if>
+            <if test="creatorId != null">#{creatorId},</if>
+            <if test="stagesJson != null">#{stagesJson},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新计划模板 -->
+    <update id="update" parameterType="BballTrainingPlanTemplate">
+        update bball_training_plan_template
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="coverIcon != null">cover_icon = #{coverIcon},</if>
+            <if test="difficulty != null">difficulty = #{difficulty},</if>
+            <if test="durationDays != null">duration_days = #{durationDays},</if>
+            <if test="category != null and category != ''">category = #{category},</if>
+            <if test="isSystem != null">is_system = #{isSystem},</if>
+            <if test="stagesJson != null">stages_json = #{stagesJson},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where template_id = #{templateId}
+    </update>
+
+    <!-- 逻辑删除 -->
+    <update id="deleteByIds" parameterType="String">
+        update bball_training_plan_template set del_flag = '2' where template_id in
+        <foreach item="templateId" collection="array" open="(" separator="," close=")">
+            #{templateId}
+        </foreach>
+    </update>
+
+</mapper>

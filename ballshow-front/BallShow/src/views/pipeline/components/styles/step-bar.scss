@@ -1,0 +1,53 @@
+.pipeline-step-bar ol {
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(6px, 1.35vw, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pipeline-step-bar button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 1px 5px;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  color: var(--droplet);
+  font: inherit;
+  font-size: .8125rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pipeline-step-bar button:disabled { color: var(--muted); cursor: default; }
+.pipeline-step-bar button[aria-current='step'] { border-color: var(--blue-soft); color: var(--ink); font-weight: 600; }
+.pipeline-step-bar button:not(:disabled):hover { border-color: var(--blue); }
+
+.step-dot {
+  display: grid;
+  flex: 0 0 22px;
+  height: 22px;
+  place-items: center;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+button[aria-current='step'] .step-dot { border-color: var(--selection-line); background: var(--selection); color: var(--ink); }
+
+@container highlight-page (max-width: 850px) {
+  .pipeline-step-bar ol { justify-content: flex-start; }
+}
+
+@container highlight-page (max-width: 430px) {
+  .pipeline-step-bar ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pipeline-step-bar button { width: 100%; flex-direction: column; gap: 4px; font-size: .75rem; }
+  .step-dot { width: 22px; }
+}

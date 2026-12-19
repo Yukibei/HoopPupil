@@ -1,0 +1,289 @@
+@use '../_page-shell.scss';
+@use '../_sections.scss';
+
+.pose-training-records-page,
+.pose-training-records-page__topbar,
+.pose-training-records-topbar__brand,
+.pose-training-records-topbar__button,
+.training-records-filter-row,
+.training-records-filter-chip,
+.training-record-entry__head,
+.training-record-entry__meta,
+.training-record-entry__foot,
+.training-record-entry-list {
+  display: flex;
+}
+
+.pose-training-records-page__topbar,
+.pose-training-records-topbar__button,
+.training-records-filter-chip {
+  align-items: center;
+}
+
+.pose-training-records-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(8, 70, 237, 0.16), transparent 28%),
+    radial-gradient(circle at 14% 8%, rgba(42, 214, 214, 0.14), transparent 22%),
+    linear-gradient(180deg, #f7faff 0%, #eef4fb 34%, #eaf1f8 100%);
+}
+
+.pose-training-records-page__topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding:
+    calc(22rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px))
+    calc(30rpx + var(--app-safe-topbar-right-offset))
+    22rpx
+    30rpx;
+  background: rgba(247, 250, 255, 0.88);
+  backdrop-filter: blur(28rpx);
+}
+
+.pose-training-records-topbar__brand {
+  flex: 1;
+  min-width: 0;
+  gap: 14rpx;
+}
+
+.pose-training-records-topbar__logo,
+.pose-training-records-topbar__button {
+  flex: none;
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.pose-training-records-topbar__logo {
+  border-radius: 26rpx;
+}
+
+.pose-training-records-topbar__eyebrow,
+.pose-training-records-topbar__title,
+.training-record-entry__eyebrow,
+.training-record-entry__title,
+.training-record-entry__score,
+.training-record-entry__desc,
+.training-record-entry__time,
+.training-record-entry__action {
+  display: block;
+}
+
+.pose-training-records-topbar__eyebrow,
+.training-record-entry__eyebrow,
+.training-record-entry__time {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #7d8ba5;
+}
+
+.pose-training-records-topbar__title {
+  margin-top: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #10223d;
+}
+
+.pose-training-records-topbar__button {
+  justify-content: center;
+  border-radius: 26rpx;
+  border: 2rpx solid rgba(214, 225, 239, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.06);
+  color: #2453ff;
+}
+
+.pose-training-records-topbar__button--ghost {
+  color: #5b6f94;
+}
+
+.pose-training-records-topbar__button-icon {
+  font-size: 34rpx;
+}
+
+.pose-training-records-page__shell :deep(.feature-page) {
+  min-height: 100vh;
+  padding: calc(124rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 22rpx 48rpx;
+  background: transparent;
+}
+
+/* #ifdef APP-PLUS */
+.pose-training-records-page__shell :deep(.feature-page) {
+  padding-top: calc(56rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+}
+/* #endif */
+
+.pose-training-records-page__shell :deep(.feature-page__hero) {
+  border-color: rgba(15, 23, 42, 0.05);
+  background:
+    linear-gradient(160deg, rgba(8, 63, 214, 0.96) 0%, rgba(35, 109, 255, 0.9) 42%, rgba(42, 214, 214, 0.76) 140%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(33, 59, 117, 0.14);
+}
+
+.pose-training-records-page__shell :deep(.feature-page__hero::after) {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(42, 214, 214, 0.1));
+}
+
+.pose-training-records-page__shell :deep(.feature-page__hero::before) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pose-training-records-page__shell :deep(.feature-page__eyebrow) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.pose-training-records-page__shell :deep(.feature-page__title),
+.pose-training-records-page__shell :deep(.feature-page__desc) {
+  color: #ffffff;
+}
+
+.pose-training-records-page__shell :deep(.feature-page__desc) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.pose-training-records-page__shell :deep(.metric-strip--inverse .metric-strip__item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.pose-training-records-page__shell :deep(.metric-strip--inverse .metric-strip__value),
+.pose-training-records-page__shell :deep(.metric-strip--inverse .metric-strip__label),
+.pose-training-records-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: #ffffff;
+}
+
+.pose-training-records-filter-row {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.training-records-filter-chip {
+  justify-content: center;
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.training-records-filter-chip--active {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.training-record-entry-list {
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.training-record-entry,
+.training-records-empty-wrap {
+  margin-top: 18rpx;
+}
+
+.training-record-entry {
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18rpx 42rpx rgba(15, 23, 42, 0.06);
+}
+
+.training-record-entry--featured {
+  margin-top: 0;
+  background: linear-gradient(180deg, rgba(8, 70, 237, 0.05), rgba(121, 223, 255, 0.08));
+}
+
+.training-record-entry__head,
+.training-record-entry__foot {
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.training-record-entry__title {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #10223d;
+}
+
+.training-record-entry__score {
+  font-size: 44rpx;
+  font-weight: 800;
+  line-height: 1;
+  color: #2453ff;
+}
+
+.training-record-entry__meta {
+  gap: 12rpx;
+  flex-wrap: wrap;
+  margin-top: 18rpx;
+}
+
+.training-record-pill {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(8, 70, 237, 0.1);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #0d48ef;
+}
+
+.training-record-pill--ghost {
+  background: rgba(15, 23, 42, 0.06);
+  color: #475569;
+}
+
+.training-record-entry__desc,
+.training-record-entry__action {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+}
+
+.training-record-entry__desc {
+  color: #64748b;
+}
+
+.training-record-entry__foot {
+  margin-top: 18rpx;
+}
+
+.training-record-entry__time {
+  color: #94a3b8;
+}
+
+.pose-training-records-header__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(50, 81, 197, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.05);
+  color: #3251c5;
+  flex: none;
+  line-height: 0;
+}
+
+.pose-training-records-header__action-icon {
+  display: block;
+  width: 28rpx;
+  height: 28rpx;
+  flex: none;
+}

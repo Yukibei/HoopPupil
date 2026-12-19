@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.player.mapper.BballGalleryMapper">
+
+    <resultMap type="BballGallery" id="BballGalleryResult">
+        <result property="imgId"    column="img_id"    />
+        <result property="matchId"    column="match_id"    />
+        <result property="playerId"    column="player_id"    />
+        <result property="imgUrl"    column="img_url"    />
+        <result property="imgLabel"    column="img_label"    />
+        <result property="imgType"    column="img_type"    />
+        <result property="sceneTag"    column="scene_tag"    />
+        <result property="source"    column="source"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="imgWidth"    column="img_width"    />
+        <result property="imgHeight"    column="img_height"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectBballGalleryVo">
+        select img_id, match_id, player_id, img_url, img_label, img_type, scene_tag, source, file_size, img_width, img_height, remark, create_by, create_time, update_by, update_time, del_flag from bball_gallery
+    </sql>
+
+    <select id="selectBballGalleryList" parameterType="BballGallery" resultMap="BballGalleryResult">
+        <include refid="selectBballGalleryVo"/>
+        <where>
+            <if test="matchId != null "> and match_id = #{matchId}</if>
+            <if test="playerId != null "> and player_id = #{playerId}</if>
+            <if test="imgUrl != null  and imgUrl != ''"> and img_url = #{imgUrl}</if>
+            <if test="imgLabel != null  and imgLabel != ''"> and img_label = #{imgLabel}</if>
+            <if test="imgType != null  and imgType != ''"> and img_type = #{imgType}</if>
+            <if test="sceneTag != null  and sceneTag != ''"> and scene_tag = #{sceneTag}</if>
+            <if test="source != null  and source != ''"> and source = #{source}</if>
+            <if test="fileSize != null "> and file_size = #{fileSize}</if>
+            <if test="imgWidth != null "> and img_width = #{imgWidth}</if>
+            <if test="imgHeight != null "> and img_height = #{imgHeight}</if>
+        </where>
+    </select>
+
+    <select id="selectBballGalleryByImgId" parameterType="Long" resultMap="BballGalleryResult">
+        <include refid="selectBballGalleryVo"/>
+        where img_id = #{imgId}
+    </select>
+
+    <insert id="insertBballGallery" parameterType="BballGallery" useGeneratedKeys="true" keyProperty="imgId">
+        insert into bball_gallery
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="matchId != null">match_id,</if>
+            <if test="playerId != null">player_id,</if>
+            <if test="imgUrl != null and imgUrl != ''">img_url,</if>
+            <if test="imgLabel != null">img_label,</if>
+            <if test="imgType != null">img_type,</if>
+            <if test="sceneTag != null">scene_tag,</if>
+            <if test="source != null">source,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="imgWidth != null">img_width,</if>
+            <if test="imgHeight != null">img_height,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="matchId != null">#{matchId},</if>
+            <if test="playerId != null">#{playerId},</if>
+            <if test="imgUrl != null and imgUrl != ''">#{imgUrl},</if>
+            <if test="imgLabel != null">#{imgLabel},</if>
+            <if test="imgType != null">#{imgType},</if>
+            <if test="sceneTag != null">#{sceneTag},</if>
+            <if test="source != null">#{source},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="imgWidth != null">#{imgWidth},</if>
+            <if test="imgHeight != null">#{imgHeight},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBballGallery" parameterType="BballGallery">
+        update bball_gallery
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="matchId != null">match_id = #{matchId},</if>
+            <if test="playerId != null">player_id = #{playerId},</if>
+            <if test="imgUrl != null and imgUrl != ''">img_url = #{imgUrl},</if>
+            <if test="imgLabel != null">img_label = #{imgLabel},</if>
+            <if test="imgType != null">img_type = #{imgType},</if>
+            <if test="sceneTag != null">scene_tag = #{sceneTag},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="imgWidth != null">img_width = #{imgWidth},</if>
+            <if test="imgHeight != null">img_height = #{imgHeight},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where img_id = #{imgId}
+    </update>
+
+    <delete id="deleteBballGalleryByImgId" parameterType="Long">
+        delete from bball_gallery where img_id = #{imgId}
+    </delete>
+
+    <delete id="deleteBballGalleryByImgIds" parameterType="String">
+        delete from bball_gallery where img_id in
+        <foreach item="imgId" collection="array" open="(" separator="," close=")">
+            #{imgId}
+        </foreach>
+    </delete>
+
+    <!-- 根据算法侧图片ID批量查询 -->
+    <select id="selectBballGalleryByImgLabels" resultMap="BballGalleryResult">
+        <include refid="selectBballGalleryVo"/>
+        where del_flag = '0' and img_label in
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <!-- 大屏：统计图库总量 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_gallery WHERE del_flag = '0'
+    </select>
+
+</mapper>

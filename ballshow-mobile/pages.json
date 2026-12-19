@@ -1,0 +1,581 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/index/boot",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/news/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "赛事资讯",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/news/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "News Detail"
+      }
+    },
+    {
+      "path": "pages/dashboard/mobile/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Data Dashboard",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/message/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "消息中心",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/message/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Chat Detail",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/message/call-app/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "App RTC Call"
+      }
+    },
+    {
+      "path": "pages/message/users",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "New Chat",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Mine",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mine/edit-profile",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Edit Profile",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mine/follow-list",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Following",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mine/my-posts",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "My Posts",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mine/my-favorites",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "My Favorites",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/mine/settings",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Settings"
+      }
+    },
+    {
+      "path": "pages/mine/member/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "Member Center",
+        "enablePullDownRefresh": true
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/register/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/support/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "支持中心"
+      }
+    },
+    {
+      "path": "pages/debug/live-pusher-nvue-probe/index",
+      "style": {
+        "navigationBarTitleText": "App 取帧实验页"
+      }
+    },
+    {
+      "path": "pages/debug/live-pusher-nvue-shell-v2/index",
+      "style": {
+        "navigationBarTitleText": "App 取帧实验页 V2"
+      }
+    },
+    {
+      "path": "pages/debug/uts-capture-probe/index",
+      "style": {
+        "navigationBarTitleText": "UTS 原生采帧实验页"
+      }
+    },
+    {
+      "path": "pages/debug/zego-video-probe/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "ZEGO 视频探针"
+      }
+    }
+  ],
+  "subPackages": [
+    {
+      "root": "pages/ai",
+      "name": "ai",
+      "pages": [
+        {
+          "path": "index/index",
+          "style": {
+            "navigationStyle": "custom"
+          }
+        },
+        {
+          "path": "assistant/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "训练管家",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "avatar/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "AI Avatar"
+          }
+        },
+        {
+          "path": "avatar/jersey/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Avatar Jersey"
+          }
+        },
+        {
+          "path": "pose/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "AI Pose"
+          }
+        },
+        {
+          "path": "pose/match/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Pose Match"
+          }
+        },
+        {
+          "path": "pose/report/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Pose Report",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "pose/live-training/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Interactive Training"
+          }
+        },
+        {
+          "path": "pose/live-training-shell/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Live Training Preview",
+            "backgroundColor": "transparent",
+            "app-plus": {
+              "screenOrientation": "landscape",
+              "background": "transparent"
+            }
+          }
+        },
+        {
+          "path": "pose/training/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Training Review",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "pose/training/plan/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Training Plan",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "pose/training/records/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Training Records",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "scout/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "AI Scout"
+          }
+        },
+        {
+          "path": "scout/report/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Scout Report",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "reid/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "ReID Search"
+          }
+        },
+        {
+          "path": "reid/history/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "ReID History",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "reid/feedback/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "ReID Feedback"
+          }
+        },
+        {
+          "path": "reid/video/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "ReID Video Search"
+          }
+        },
+        {
+          "path": "video/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "AI Video"
+          }
+        },
+        {
+          "path": "video/clip",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Smart Clip"
+          }
+        },
+        {
+          "path": "video/clip-studio",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Clip Studio"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/basketball",
+      "name": "basketball",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationStyle": "custom",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "analytics/stats/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "\u7403\u5458\u6392\u884c\u699c",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "analytics/shot-chart/index",
+          "style": {
+            "navigationBarTitleText": "投篮热区",
+            "navigationStyle": "custom",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "analytics/pk/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "\u7403\u5458 PK",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "court/list/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "\u7403\u573a\u63a2\u7d22",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "court/detail/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "球场详情"
+          }
+        },
+        {
+          "path": "court/booking/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "球场预约"
+          }
+        },
+        {
+          "path": "player-detail",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "\u7403\u5458\u8be6\u60c5",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "team-detail",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "\u7403\u961f\u8be6\u60c5",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "match-detail",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "\u6bd4\u8d5b\u8be6\u60c5",
+            "enablePullDownRefresh": true
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/market",
+      "name": "market",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "球鞋市集",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "detail",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Shoe Detail"
+          }
+        },
+        {
+          "path": "checkout",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Sandbox Checkout"
+          }
+        },
+        {
+          "path": "trend/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Price Trend"
+          }
+        },
+        {
+          "path": "publish",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Publish Shoe"
+          }
+        },
+        {
+          "path": "my-trades",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "My Trades",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "my-favorites",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "My Favorites",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "my-publish",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "My Posts",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "refunds",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Refund Center",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "verify",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "AI Verify"
+          }
+        }
+      ]
+    },
+    {
+      "root": "pages/community",
+      "name": "community",
+      "pages": [
+        {
+          "path": "center/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Community",
+            "enablePullDownRefresh": true
+          }
+        },
+        {
+          "path": "post/detail/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Post Detail"
+          }
+        },
+        {
+          "path": "article/detail/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Community Article"
+          }
+        },
+        {
+          "path": "game/detail/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Game Discussion"
+          }
+        },
+        {
+          "path": "game/player-rating/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Player Rating"
+          }
+        },
+        {
+          "path": "post/create/index",
+          "style": {
+            "navigationStyle": "custom",
+            "navigationBarTitleText": "Create Post"
+          }
+        }
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["ai", "basketball"]
+    },
+    "pages/mine/index": {
+      "network": "all",
+      "packages": ["market", "community"]
+    }
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "HOOP PUPIL",
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f4f6fb"
+  },
+  "app-plus": {
+    "subNVues": [
+      {
+        "id": "call-floating-video-sub",
+        "path": "pages/message/call-floating-video-sub",
+        "style": {
+          "position": "absolute",
+          "left": "-9999px",
+          "top": "0px",
+          "width": "1px",
+          "height": "1px",
+          "background": "transparent"
+        }
+      }
+    ]
+  }
+}

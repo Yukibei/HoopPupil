@@ -1,0 +1,47 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.home-page,
+.home-page__stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.home-page {
+  min-height: 100vh;
+  padding: 0 0 calc(188rpx + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at top, rgba(76, 115, 255, 0.1), transparent 32%),
+    linear-gradient(180deg, #f5f6f7 0%, #eef1f5 100%);
+}
+
+.home-page__stack {
+  position: relative;
+  z-index: 10;
+  gap: 16rpx;
+  margin-top: -28rpx;
+  padding: 0 var(--app-page-edge-x, 24rpx);
+}
+
+.home-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 16rpx;
+}
+
+.home-page__grid-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.page-state {
+  @include ios.surface-card(rgba(255, 255, 255, 0.94), 32rpx, rgba(218, 221, 223, 0.92), 0 12rpx 26rpx rgba(15, 23, 42, 0.05));
+
+  padding: 12rpx;
+}
+
+@media (max-width: 680px) {
+  .home-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

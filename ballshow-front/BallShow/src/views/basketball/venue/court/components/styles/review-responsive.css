@@ -1,0 +1,78 @@
+@media (max-width: 1080px) {
+  .review-workspace,
+  .review-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .review-workspace {
+    height: auto;
+    min-height: 0;
+  }
+
+  .review-sidebar,
+  .review-stage {
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .court-review-dialog :deep(.el-dialog__header),
+  .court-review-dialog :deep(.el-dialog__body) {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .review-header,
+  .review-stage__head,
+  .review-sidebar__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .review-header {
+    min-height: 112px;
+    padding-right: 64px;
+  }
+
+  .review-stage__toolbar {
+    align-items: center;
+  }
+
+  .review-stage-switch__tab {
+    min-width: 96px;
+    padding: 0.64rem 0.9rem;
+  }
+
+  .review-header__tag-slot {
+    top: 52px;
+    right: 0;
+  }
+
+  .review-footer__meta {
+    width: 100%;
+  }
+
+  .review-field-grid,
+  .review-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .review-picker-btn,
+  .review-submit-btn {
+    width: 100%;
+  }
+
+  .review-stage-switch {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .review-upload__control {
+    width: 100%;
+  }
+
+  .review-scoring {
+    align-self: flex-start;
+  }
+}
+

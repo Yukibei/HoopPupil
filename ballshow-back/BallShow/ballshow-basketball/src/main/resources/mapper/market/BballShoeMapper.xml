@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.mapper.BballShoeMapper">
+
+    <resultMap type="BballShoe" id="BballShoeResult">
+        <result property="shoeId"        column="shoe_id"        />
+        <result property="shoeName"      column="shoe_name"      />
+        <result property="brand"         column="brand"          />
+        <result property="model"         column="model"          />
+        <result property="size"          column="size"           />
+        <result property="color"         column="color"          />
+        <result property="price"         column="price"          />
+        <result property="originalPrice" column="original_price" />
+        <result property="coverImg"      column="cover_img"      />
+        <result property="images"        column="images"         />
+        <result property="condition"     column="condition"      />
+        <result property="description"   column="description"   />
+        <result property="sellerId"      column="seller_id"     />
+        <result property="status"        column="status"        />
+        <result property="viewCount"     column="view_count"    />
+        <result property="delFlag"       column="del_flag"      />
+        <result property="createBy"      column="create_by"     />
+        <result property="createTime"    column="create_time"   />
+        <result property="updateBy"      column="update_by"     />
+        <result property="updateTime"    column="update_time"   />
+    </resultMap>
+
+    <sql id="selectBballShoeVo">
+        select shoe_id, shoe_name, brand, model, size, color, price, original_price,
+               cover_img, images, `condition`, description, seller_id, status, view_count,
+               del_flag, create_by, create_time, update_by, update_time
+        from bball_shoe
+    </sql>
+
+    <select id="selectBballShoeList" parameterType="BballShoe" resultMap="BballShoeResult">
+        <include refid="selectBballShoeVo"/>
+        <where>
+            <if test="shoeName != null and shoeName != ''"> and shoe_name like concat('%', #{shoeName}, '%')</if>
+            <if test="brand != null and brand != ''"> and brand = #{brand}</if>
+            <if test="size != null and size != ''"> and size = #{size}</if>
+            <if test="condition != null and condition != ''"> and `condition` = #{condition}</if>
+            <if test="sellerId != null"> and seller_id = #{sellerId}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBballShoeByShoeId" parameterType="Long" resultMap="BballShoeResult">
+        <include refid="selectBballShoeVo"/>
+        where shoe_id = #{shoeId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBballShoe" parameterType="BballShoe" useGeneratedKeys="true" keyProperty="shoeId">
+        insert into bball_shoe
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="shoeName != null and shoeName != ''">shoe_name,</if>
+            <if test="brand != null and brand != ''">brand,</if>
+            <if test="model != null">model,</if>
+            <if test="size != null">size,</if>
+            <if test="color != null">color,</if>
+            <if test="price != null">price,</if>
+            <if test="originalPrice != null">original_price,</if>
+            <if test="coverImg != null">cover_img,</if>
+            <if test="images != null">images,</if>
+            <if test="condition != null">`condition`,</if>
+            <if test="description != null">description,</if>
+            <if test="sellerId != null">seller_id,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="shoeName != null and shoeName != ''">#{shoeName},</if>
+            <if test="brand != null and brand != ''">#{brand},</if>
+            <if test="model != null">#{model},</if>
+            <if test="size != null">#{size},</if>
+            <if test="color != null">#{color},</if>
+            <if test="price != null">#{price},</if>
+            <if test="originalPrice != null">#{originalPrice},</if>
+            <if test="coverImg != null">#{coverImg},</if>
+            <if test="images != null">#{images},</if>
+            <if test="condition != null">#{condition},</if>
+            <if test="description != null">#{description},</if>
+            <if test="sellerId != null">#{sellerId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballShoe" parameterType="BballShoe">
+        update bball_shoe
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="shoeName != null and shoeName != ''">shoe_name = #{shoeName},</if>
+            <if test="brand != null and brand != ''">brand = #{brand},</if>
+            <if test="model != null">model = #{model},</if>
+            <if test="size != null">size = #{size},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="originalPrice != null">original_price = #{originalPrice},</if>
+            <if test="coverImg != null">cover_img = #{coverImg},</if>
+            <if test="images != null">images = #{images},</if>
+            <if test="condition != null">`condition` = #{condition},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where shoe_id = #{shoeId}
+    </update>
+
+    <update id="deleteBballShoeByShoeIds" parameterType="String">
+        update bball_shoe set del_flag = '2' where shoe_id in
+        <foreach item="shoeId" collection="array" open="(" separator="," close=")">
+            #{shoeId}
+        </foreach>
+    </update>
+
+    <update id="lockShoeForTrade">
+        update bball_shoe
+        set status = '1', update_time = sysdate()
+        where shoe_id = #{shoeId} and status = '0' and del_flag = '0'
+    </update>
+
+    <update id="releaseShoeForTrade">
+        update bball_shoe
+        set status = '0', update_time = sysdate()
+        where shoe_id = #{shoeId} and status = '1' and del_flag = '0'
+    </update>
+</mapper>

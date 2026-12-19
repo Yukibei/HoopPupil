@@ -1,0 +1,357 @@
+@use '../_page-shell.scss';
+@use '../_sections.scss';
+
+.pose-training-plan-page,
+.pose-training-plan-page__topbar,
+.pose-training-plan-topbar__brand,
+.pose-training-plan-topbar__button,
+.training-plan-hero__toolbar,
+.training-plan-hero__badge,
+.plan-stage-card__head,
+.plan-insight-card,
+.plan-week-track,
+.plan-week-track__item,
+.training-plan-action-row {
+  display: flex;
+}
+
+.pose-training-plan-page__topbar,
+.pose-training-plan-topbar__button,
+.training-plan-hero__badge,
+.plan-week-track__item {
+  align-items: center;
+}
+
+.pose-training-plan-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(8, 70, 237, 0.16), transparent 28%),
+    radial-gradient(circle at 14% 8%, rgba(42, 214, 214, 0.14), transparent 22%),
+    linear-gradient(180deg, #f7faff 0%, #eef4fb 34%, #eaf1f8 100%);
+}
+
+.pose-training-plan-page__topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding:
+    calc(22rpx + var(--app-safe-top-space, 0px))
+    calc(30rpx + var(--app-safe-topbar-right-offset))
+    22rpx
+    30rpx;
+  background: rgba(247, 250, 255, 0.88);
+  backdrop-filter: blur(28rpx);
+}
+
+.pose-training-plan-topbar__brand {
+  flex: 1;
+  min-width: 0;
+  gap: 14rpx;
+}
+
+.pose-training-plan-topbar__logo,
+.pose-training-plan-topbar__button {
+  flex: none;
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.pose-training-plan-topbar__logo {
+  border-radius: 26rpx;
+}
+
+.pose-training-plan-topbar__eyebrow,
+.pose-training-plan-topbar__title,
+.training-plan-hero__summary-label,
+.training-plan-hero__summary-text,
+.plan-stage-card__eyebrow,
+.plan-stage-card__title,
+.plan-stage-card__duration,
+.plan-stage-card__desc,
+.plan-insight-card__title,
+.plan-insight-card__desc,
+.plan-week-track__label,
+.plan-week-track__dot,
+.plan-stage-tip__text {
+  display: block;
+}
+
+.pose-training-plan-topbar__eyebrow,
+.plan-stage-card__eyebrow,
+.plan-week-track__label {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #7d8ba5;
+}
+
+.pose-training-plan-topbar__title {
+  margin-top: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #10223d;
+}
+
+.pose-training-plan-topbar__button {
+  justify-content: center;
+  border-radius: 26rpx;
+  border: 2rpx solid rgba(214, 225, 239, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.06);
+  color: #2453ff;
+}
+
+.pose-training-plan-topbar__button--ghost {
+  color: #5b6f94;
+}
+
+.pose-training-plan-topbar__button-icon,
+.plan-insight-card__icon {
+  font-size: 34rpx;
+}
+
+.pose-training-plan-page__shell :deep(.feature-page) {
+  min-height: 100vh;
+  padding: calc(124rpx + var(--app-safe-top-space, 0px)) 22rpx 48rpx;
+  background: transparent;
+}
+
+/* #ifdef APP-PLUS */
+.pose-training-plan-page__shell :deep(.feature-page) {
+  padding-top: calc(56rpx + var(--app-safe-top-space, 0px));
+}
+/* #endif */
+
+.pose-training-plan-page__shell :deep(.feature-page__hero) {
+  border-color: rgba(15, 23, 42, 0.05);
+  background:
+    linear-gradient(160deg, rgba(8, 63, 214, 0.96) 0%, rgba(35, 109, 255, 0.9) 42%, rgba(42, 214, 214, 0.76) 140%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(33, 59, 117, 0.14);
+}
+
+.pose-training-plan-page__shell :deep(.feature-page__hero::after) {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(42, 214, 214, 0.1));
+}
+
+.pose-training-plan-page__shell :deep(.feature-page__hero::before) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pose-training-plan-page__shell :deep(.feature-page__eyebrow) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.pose-training-plan-page__shell :deep(.feature-page__title),
+.pose-training-plan-page__shell :deep(.feature-page__desc),
+.pose-training-plan-page__shell :deep(.workbench-page-shell__footnote) {
+  color: #ffffff;
+}
+
+.pose-training-plan-page__shell :deep(.feature-page__desc) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.pose-training-plan-page__shell :deep(.metric-strip--inverse .metric-strip__item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.pose-training-plan-page__shell :deep(.metric-strip--inverse .metric-strip__value),
+.pose-training-plan-page__shell :deep(.metric-strip--inverse .metric-strip__label),
+.pose-training-plan-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: #ffffff;
+}
+
+.pose-training-plan-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.training-plan-hero__toolbar {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.training-plan-hero__badge {
+  gap: 10rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.training-plan-hero__badge--ghost {
+  background: rgba(10, 26, 78, 0.24);
+}
+
+.training-plan-hero__summary-card,
+.plan-stage-card,
+.plan-insight-card,
+.plan-week-track,
+.training-plan-action {
+  border-radius: 28rpx;
+}
+
+.training-plan-hero__summary-card {
+  padding: 22rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16rpx);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.training-plan-hero__summary-label {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.training-plan-hero__summary-text {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.62;
+  color: #ffffff;
+}
+
+.plan-stage-list,
+.plan-stage-card__tips {
+  display: grid;
+  gap: 16rpx;
+}
+
+.plan-stage-card {
+  padding: 24rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18rpx 42rpx rgba(15, 23, 42, 0.06);
+}
+
+.plan-stage-card__head {
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.plan-stage-card__title,
+.plan-insight-card__title {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #10223d;
+}
+
+.plan-stage-card__duration {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #2453ff;
+}
+
+.plan-stage-card__desc,
+.plan-insight-card__desc,
+.plan-stage-tip__text {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #64748b;
+}
+
+.plan-stage-tip {
+  display: flex;
+  gap: 12rpx;
+  align-items: flex-start;
+}
+
+.plan-stage-tip__dot,
+.plan-week-track__dot {
+  flex: none;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+}
+
+.plan-stage-tip__dot {
+  margin-top: 12rpx;
+  background: #2453ff;
+}
+
+.plan-insight-card {
+  gap: 16rpx;
+  padding: 24rpx;
+  background: linear-gradient(180deg, rgba(8, 70, 237, 0.06), rgba(121, 223, 255, 0.08));
+}
+
+.plan-insight-card__copy {
+  min-width: 0;
+}
+
+.plan-week-track {
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 24rpx 18rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18rpx 42rpx rgba(15, 23, 42, 0.06);
+}
+
+.plan-week-track__item {
+  flex: 1;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.plan-week-track__dot {
+  width: 16rpx;
+  height: 16rpx;
+  background: rgba(148, 163, 184, 0.36);
+}
+
+.plan-week-track__item--completed .plan-week-track__dot {
+  background: #2453ff;
+  box-shadow: 0 0 0 12rpx rgba(36, 83, 255, 0.08);
+}
+
+.plan-week-track__item--active .plan-week-track__dot {
+  background: #2453ff;
+  box-shadow: 0 0 0 16rpx rgba(36, 83, 255, 0.12);
+}
+
+.plan-week-track__item--active .plan-week-track__label {
+  color: #2453ff;
+}
+
+.training-plan-action-row {
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+
+.training-plan-action {
+  flex: 1;
+  height: 88rpx;
+  border: 0;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 88rpx;
+}
+
+.training-plan-action--primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #2453ff, #36c4ff);
+  box-shadow: 0 18rpx 42rpx rgba(36, 83, 255, 0.24);
+}
+
+.training-plan-action--ghost {
+  color: #2453ff;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18rpx 42rpx rgba(15, 23, 42, 0.06);
+}

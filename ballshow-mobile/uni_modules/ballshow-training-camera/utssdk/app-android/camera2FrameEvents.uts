@@ -1,0 +1,41 @@
+import {
+  NativeCaptureErrorPayload,
+  NativeFrameStatPayload
+} from '../interface.uts'
+
+export type NativeFrameStatEmitter = (payload: NativeFrameStatPayload) => void
+export type NativeErrorEmitter = (payload: NativeCaptureErrorPayload) => void
+
+let frameStatEmitter: NativeFrameStatEmitter | null = null
+let errorEmitter: NativeErrorEmitter | null = null
+
+export const configureCamera2FrameEvents = (
+  nextFrameStatEmitter: NativeFrameStatEmitter,
+  nextErrorEmitter: NativeErrorEmitter
+) => {
+  frameStatEmitter = nextFrameStatEmitter
+  errorEmitter = nextErrorEmitter
+}
+
+export const emitNativeError = (code: string, msg: string) => {
+  console.error('[NATIVE-CAM] camera2:error', { code, msg })
+  const callback = errorEmitter
+  if (callback == null) return
+  const payload: NativeCaptureErrorPayload = {
+    code,
+    msg,
+    ts: Date.now()
+  }
+  UTSAndroid.getDispatcher('main').async(function(_) {
+    callback(payload)
+  }, null)
+}
+
+export const emitFrameStat = (payload: NativeFrameStatPayload) => {
+  console.log('[NATIVE-CAM] camera2:frame', payload)
+  const callback = frameStatEmitter
+  if (callback == null) return
+  UTSAndroid.getDispatcher('main').async(function(_) {
+    callback(payload)
+  }, null)
+}

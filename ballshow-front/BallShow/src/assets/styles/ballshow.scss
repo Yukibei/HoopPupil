@@ -1,0 +1,827 @@
+// =====================================================
+// BallShow 篮球管理系统 - 专用样式
+// 设计规范：运动激情 + 科技智能的现代篮球体育风格
+// 主题：白天白蓝浅亮 / 夜晚黑红醒目
+// =====================================================
+
+// =====================================================
+// 1. 按钮样式
+// =====================================================
+
+// 主要按钮 - 渐变橙色
+.bs-btn-primary {
+  background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-light)) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600;
+  border-radius: var(--bs-radius-button);
+  transition: all var(--bs-transition-base);
+  
+  &:hover {
+    box-shadow: var(--bs-shadow-glow-primary);
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// 次要按钮 - 透明背景 + 橙色边框
+.bs-btn-secondary {
+  background: transparent !important;
+  border: 1px solid var(--bs-primary) !important;
+  color: var(--bs-primary) !important;
+  border-radius: var(--bs-radius-button);
+  transition: all var(--bs-transition-base);
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: var(--bs-shadow-glow-primary);
+  }
+}
+
+// 图标按钮
+.bs-btn-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  color: var(--bs-text-secondary);
+  transition: all var(--bs-transition-base);
+  cursor: pointer;
+  
+  &:hover {
+    background: var(--bs-bg-dark-hover);
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    transform: scale(1.05);
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+// 脉冲动画按钮 (AI 生成按钮)
+.bs-btn-pulse {
+  position: relative;
+  overflow: hidden;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+  
+  &:active::after {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+// =====================================================
+// 2. 输入框样式
+// =====================================================
+.bs-input {
+  .el-input__wrapper {
+    background-color: var(--bs-bg-dark-hover) !important;
+    border-radius: var(--bs-radius-input);
+    box-shadow: 0 0 0 1px var(--bs-border) inset;
+    transition: all var(--bs-transition-base);
+    
+    &:hover {
+      box-shadow: 0 0 0 1px var(--bs-primary) inset;
+    }
+    
+    &.is-focus {
+      box-shadow: 0 0 0 1px var(--bs-primary) inset,
+                  var(--bs-shadow-glow-primary);
+    }
+  }
+  
+  .el-input__inner {
+    color: var(--bs-text-primary);
+    
+    &::placeholder {
+      color: var(--bs-text-tertiary);
+    }
+  }
+}
+
+// =====================================================
+// 3. 卡片样式
+// =====================================================
+.bs-card {
+  background-color: var(--bs-bg-dark) !important;
+  border: 1px solid var(--bs-border) !important;
+  border-radius: var(--bs-radius-card) !important;
+  transition: all var(--bs-transition-base);
+  
+  &:hover {
+    border-color: var(--bs-primary) !important;
+    box-shadow: var(--bs-shadow-glow-primary);
+    transform: translateY(-2px);
+  }
+  
+  .el-card__header {
+    border-bottom: 1px solid var(--bs-border);
+    padding: var(--bs-spacing-md) var(--bs-spacing-lg);
+  }
+  
+  .el-card__body {
+    padding: var(--bs-spacing-lg);
+    color: var(--bs-text-secondary);
+  }
+}
+
+// 玻璃拟态卡片
+.bs-card-glass {
+  background: rgba(30, 41, 59, 0.7) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+  &:hover {
+    border-color: var(--bs-primary) !important;
+    background: rgba(30, 41, 59, 0.9) !important;
+  }
+}
+
+// 浅色模式玻璃拟态
+.light .bs-card-glass {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(37, 99, 235, 0.15) !important;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border-color: var(--bs-primary) !important;
+  }
+}
+
+// =====================================================
+// 4. 表格样式
+// =====================================================
+.bs-table {
+  .el-table__header-wrapper {
+    th {
+      background-color: var(--bs-bg-darker) !important;
+      color: var(--bs-text-primary) !important;
+      font-weight: 600 !important;
+      border-bottom: 2px solid var(--bs-primary) !important;
+    }
+  }
+
+  .el-table__body-wrapper {
+    tr {
+      background-color: var(--bs-bg-darkest);
+
+      &:nth-child(even) {
+        background-color: var(--bs-bg-darker);
+      }
+
+      &:hover > td {
+        background-color: var(--bs-bg-dark-hover) !important;
+      }
+    }
+
+    td {
+      border-bottom-color: var(--bs-border);
+      color: var(--bs-text-secondary);
+    }
+  }
+
+  .el-table__empty-block {
+    background-color: var(--bs-bg-darkest);
+  }
+}
+
+// 斑马纹表格
+.bs-table-striped {
+  .el-table__body-wrapper {
+    tr:nth-child(odd) {
+      background-color: var(--bs-bg-darkest);
+    }
+
+    tr:nth-child(even) {
+      background-color: var(--bs-bg-darker);
+    }
+  }
+}
+
+// =====================================================
+// 5. 标签/徽章样式
+// =====================================================
+.bs-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--bs-radius-tag);
+  font-size: var(--bs-font-xs);
+  font-weight: 500;
+  
+  &--primary {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--bs-primary);
+  }
+  
+  &--success {
+    background: rgba(74, 222, 128, 0.15);
+    color: var(--bs-success);
+  }
+  
+  &--warning {
+    background: rgba(251, 191, 36, 0.15);
+    color: var(--bs-warning);
+  }
+  
+  &--danger {
+    background: rgba(248, 113, 113, 0.15);
+    color: var(--bs-error);
+  }
+  
+  &--info {
+    background: rgba(96, 165, 250, 0.15);
+    color: var(--bs-info);
+  }
+  
+  &--accent {
+    background: rgba(0, 212, 170, 0.15);
+    color: var(--bs-accent);
+  }
+}
+
+// 球队颜色标签
+.bs-tag--team {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+// =====================================================
+// 6. 球员卡片样式
+// =====================================================
+.player-card {
+  background-color: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  overflow: hidden;
+  transition: all var(--bs-transition-base);
+  cursor: pointer;
+  
+  &:hover {
+    border-color: var(--bs-primary);
+    box-shadow: var(--bs-shadow-glow-primary);
+    transform: translateY(-4px);
+    
+    .player-card__avatar {
+      transform: scale(1.05);
+    }
+  }
+  
+  &__avatar {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    transition: transform var(--bs-transition-base);
+  }
+  
+  &__info {
+    padding: var(--bs-spacing-md);
+  }
+  
+  &__name {
+    font-size: var(--bs-font-lg);
+    font-weight: 700;
+    color: var(--bs-text-primary);
+    margin-bottom: var(--bs-spacing-xs);
+  }
+  
+  &__number {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    text-align: center;
+    background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-light));
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: var(--bs-font-md);
+    color: white;
+    margin-right: var(--bs-spacing-sm);
+  }
+  
+  &__team {
+    font-size: var(--bs-font-sm);
+    color: var(--bs-text-secondary);
+  }
+  
+  &__position {
+    display: inline-block;
+    padding: 2px 8px;
+    background: rgba(0, 212, 170, 0.15);
+    color: var(--bs-accent);
+    border-radius: 4px;
+    font-size: var(--bs-font-xs);
+    font-weight: 500;
+  }
+}
+
+// =====================================================
+// 7. 球队卡片样式
+// =====================================================
+.team-card {
+  background-color: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  padding: var(--bs-spacing-lg);
+  text-align: center;
+  transition: all var(--bs-transition-base);
+  cursor: pointer;
+  
+  &:hover {
+    border-color: var(--bs-primary);
+    box-shadow: var(--bs-shadow-glow-primary);
+    transform: translateY(-2px);
+  }
+  
+  &__logo {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto var(--bs-spacing-md);
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--bs-border);
+    
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  
+  &__logo-hex {
+    border-radius: 12px;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  }
+  
+  &__name {
+    font-size: var(--bs-font-lg);
+    font-weight: 700;
+    color: var(--bs-text-primary);
+    margin-bottom: var(--bs-spacing-xs);
+  }
+  
+  &__city {
+    font-size: var(--bs-font-sm);
+    color: var(--bs-text-secondary);
+    margin-bottom: var(--bs-spacing-sm);
+  }
+  
+  &__players {
+    font-size: var(--bs-font-xs);
+    color: var(--bs-text-tertiary);
+  }
+}
+
+// =====================================================
+// 8. 比赛卡片样式
+// =====================================================
+.match-card {
+  background-color: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  padding: var(--bs-spacing-lg);
+  transition: all var(--bs-transition-base);
+  cursor: pointer;
+  
+  &:hover {
+    border-color: var(--bs-primary);
+    box-shadow: var(--bs-shadow-glow-primary);
+  }
+  
+  &__date {
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--bs-bg-darker);
+    border-radius: var(--bs-radius-tag);
+    font-size: var(--bs-font-xs);
+    color: var(--bs-text-secondary);
+    margin-bottom: var(--bs-spacing-md);
+  }
+  
+  &__teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--bs-spacing-md);
+  }
+  
+  &__team {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    
+    &-logo {
+      width: 48px;
+      height: 48px;
+      margin-bottom: var(--bs-spacing-sm);
+      
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+    
+    &-name {
+      font-size: var(--bs-font-sm);
+      color: var(--bs-text-primary);
+      font-weight: 600;
+    }
+  }
+  
+  &__score {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 var(--bs-spacing-md);
+    
+    &-value {
+      font-size: var(--bs-font-2xl);
+      font-weight: 700;
+      font-family: var(--bs-font-mono);
+      color: var(--bs-text-primary);
+    }
+    
+    &-status {
+      font-size: var(--bs-font-xs);
+      
+      &.pending {
+        color: var(--bs-text-tertiary);
+      }
+      
+      &.live {
+        color: var(--bs-success);
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+      
+      &.finished {
+        color: var(--bs-text-secondary);
+      }
+    }
+  }
+}
+
+// =====================================================
+// 9. ReID 识别区域样式
+// =====================================================
+.reid-upload {
+  border: 2px dashed var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  padding: var(--bs-spacing-2xl);
+  text-align: center;
+  transition: all var(--bs-transition-base);
+  cursor: pointer;
+  
+  &:hover {
+    border-color: var(--bs-primary);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  
+  &__icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto var(--bs-spacing-md);
+    color: var(--bs-text-tertiary);
+  }
+  
+  &__text {
+    font-size: var(--bs-font-md);
+    color: var(--bs-text-secondary);
+    margin-bottom: var(--bs-spacing-sm);
+  }
+  
+  &__hint {
+    font-size: var(--bs-font-xs);
+    color: var(--bs-text-tertiary);
+  }
+}
+
+// 识别结果网格
+.reid-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--bs-spacing-lg);
+  
+  &__item {
+    background-color: var(--bs-bg-dark);
+    border: 1px solid var(--bs-border);
+    border-radius: var(--bs-radius-card);
+    overflow: hidden;
+    transition: all var(--bs-transition-base);
+    cursor: pointer;
+    
+    &:hover {
+      border-color: var(--bs-primary);
+      transform: scale(1.02);
+    }
+    
+    &-image {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+    
+    &-info {
+      padding: var(--bs-spacing-sm);
+    }
+    
+    &-similarity {
+      font-size: var(--bs-font-sm);
+      font-weight: 600;
+      color: var(--bs-text-primary);
+    }
+    
+    &-progress {
+      height: 4px;
+      background: var(--bs-border);
+      border-radius: 2px;
+      margin-top: var(--bs-spacing-xs);
+      overflow: hidden;
+      
+      &-bar {
+        height: 100%;
+        border-radius: 2px;
+        transition: width var(--bs-transition-slow);
+        
+        &.low {
+          background: linear-gradient(90deg, #F87171, #FBBF24);
+        }
+        
+        &.medium {
+          background: linear-gradient(90deg, #FBBF24, #4ADE80);
+        }
+        
+        &.high {
+          background: linear-gradient(90deg, #4ADE80, #00D4AA);
+        }
+      }
+    }
+  }
+}
+
+// 扫描线动画
+@keyframes scanline {
+  0% {
+    top: 0;
+  }
+  100% {
+    top: 100%;
+  }
+}
+
+.reid-scanning {
+  position: relative;
+  overflow: hidden;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--bs-primary), transparent);
+    animation: scanline 2s linear infinite;
+  }
+}
+
+// =====================================================
+// 11. 投篮热区图样式
+// =====================================================
+.shot-chart {
+  position: relative;
+  background-color: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  padding: var(--bs-spacing-lg);
+  
+  &__court {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 94 / 50;
+    background: linear-gradient(180deg, #1a2436 0%, #0f1620 100%);
+    border-radius: 8px;
+    overflow: hidden;
+    
+    // 球场线条
+    &-lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      stroke: rgba(255, 255, 255, 0.3);
+      stroke-width: 1;
+      fill: none;
+    }
+  }
+  
+  &__heatmap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    
+    canvas {
+      width: 100%;
+      height: 100%;
+    }
+  }
+  
+  &__legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: var(--bs-spacing-md);
+    gap: var(--bs-spacing-sm);
+    
+    &-item {
+      display: flex;
+      align-items: center;
+      font-size: var(--bs-font-xs);
+      color: var(--bs-text-secondary);
+      
+      &-color {
+        width: 16px;
+        height: 16px;
+        border-radius: 2px;
+        margin-right: 4px;
+      }
+    }
+  }
+}
+
+// 热力图颜色梯度
+.heatmap-low { background: #3B82F6; }
+.heatmap-medium-low { background: #06B6D4; }
+.heatmap-medium { background: #22C55E; }
+.heatmap-medium-high { background: #EAB308; }
+.heatmap-high { background: #EF4444; }
+
+// =====================================================
+// 12. 用户画像样式
+// =====================================================
+.user-profile {
+  &__header {
+    position: relative;
+    padding: var(--bs-spacing-2xl);
+    background: linear-gradient(135deg, var(--bs-bg-dark) 0%, var(--bs-bg-dark-hover) 100%);
+    border-radius: var(--bs-radius-card);
+    margin-bottom: var(--bs-spacing-lg);
+  }
+  
+  &__avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 4px solid var(--bs-primary);
+    box-shadow: var(--bs-shadow-glow-primary);
+    margin-bottom: var(--bs-spacing-md);
+  }
+  
+  &__name {
+    font-size: var(--bs-font-xl);
+    font-weight: 700;
+    color: var(--bs-text-primary);
+    margin-bottom: var(--bs-spacing-xs);
+  }
+  
+  &__info {
+    font-size: var(--bs-font-sm);
+    color: var(--bs-text-secondary);
+  }
+  
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--bs-spacing-md);
+    margin-top: var(--bs-spacing-lg);
+  }
+  
+  &__stat {
+    text-align: center;
+    
+    &-value {
+      font-size: var(--bs-font-xl);
+      font-weight: 700;
+      color: var(--bs-primary);
+      font-family: var(--bs-font-mono);
+    }
+    
+    &-label {
+      font-size: var(--bs-font-xs);
+      color: var(--bs-text-tertiary);
+    }
+  }
+}
+
+// =====================================================
+// 13. 通知/提示样式
+// =====================================================
+.bs-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  padding: var(--bs-spacing-md);
+  background: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  box-shadow: var(--bs-shadow-lg);
+  
+  &--success {
+    border-left: 4px solid var(--bs-success);
+  }
+  
+  &--warning {
+    border-left: 4px solid var(--bs-warning);
+  }
+  
+  &--error {
+    border-left: 4px solid var(--bs-error);
+  }
+  
+  &--info {
+    border-left: 4px solid var(--bs-info);
+  }
+}
+
+// =====================================================
+// 14. 数字滚动动画
+// =====================================================
+@keyframes countUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stat-animate {
+  animation: countUp 0.5s ease-out;
+}
+
+// =====================================================
+// 15. 骨架屏加载
+// =====================================================
+.skeleton {
+  background: linear-gradient(90deg, 
+    var(--bs-bg-dark) 25%, 
+    var(--bs-bg-dark-hover) 50%, 
+    var(--bs-bg-dark) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: var(--bs-radius-button);
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// =====================================================
+// 16. 响应式工具类
+// =====================================================
+@media (max-width: 768px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 769px) {
+  .show-mobile-only {
+    display: none !important;
+  }
+}

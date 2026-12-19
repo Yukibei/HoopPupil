@@ -1,0 +1,93 @@
+.assistant-composer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 4rpx 20rpx calc(10rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(245, 246, 247, 0) 0%, rgba(245, 246, 247, 0.95) 38%, #f5f6f7 100%);
+}
+
+.assistant-composer__shell {
+  padding: 16rpx 18rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 16rpx 32rpx rgba(0, 47, 167, 0.08);
+}
+
+.assistant-composer__toolbar,
+.assistant-composer__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.assistant-composer__caption {
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.assistant-composer__hint {
+  min-width: 0;
+  flex: 1;
+}
+
+.assistant-composer__hint-text {
+  display: block;
+  font-size: 20rpx;
+  color: #6b7280;
+}
+
+.assistant-composer__input {
+  width: 100%;
+  min-height: 90rpx;
+  max-height: 220rpx;
+  margin-top: 12rpx;
+  padding: 12rpx 4rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #111827;
+}
+
+.assistant-composer__actions {
+  margin-top: 10rpx;
+}
+
+.assistant-composer__ghost-chip {
+  min-width: 0;
+  flex: 1;
+}
+
+.assistant-composer__ghost-chip-text {
+  display: block;
+  font-size: 20rpx;
+  color: #9ca3af;
+}
+
+.assistant-composer__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120rpx;
+  height: 72rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(180deg, #7ea4ff 0%, #5f87f5 100%);
+  box-shadow: 0 8rpx 18rpx rgba(95, 135, 245, 0.18);
+}
+
+.assistant-composer__button-text {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #fff;
+}
+
+.assistant-composer__button--ghost {
+  background: #6b7280;
+}
+
+.assistant-composer__button--disabled {
+  opacity: 0.45;
+}

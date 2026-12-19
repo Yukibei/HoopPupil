@@ -1,0 +1,261 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.ai-modes {
+  margin-bottom: 30rpx;
+}
+
+.ai-modes__track {
+  display: flex;
+  gap: 12rpx;
+  padding: 10rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--ai-shadow-soft);
+}
+
+.ai-mode-chip {
+  @include ios.press-feedback;
+
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  border-radius: 22rpx;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.ai-mode-chip__text {
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: var(--ai-muted);
+}
+
+.ai-mode-chip--active {
+  background: linear-gradient(90deg, rgba(50, 81, 197, 0.96), rgba(104, 128, 229, 0.86));
+  box-shadow: 0 12rpx 24rpx rgba(50, 81, 197, 0.18);
+}
+
+.ai-mode-chip--active .ai-mode-chip__text {
+  color: #ffffff;
+}
+
+.ai-task-strip {
+  margin-bottom: 38rpx;
+  white-space: nowrap;
+}
+
+.ai-task-strip--web {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.ai-task-strip--web::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.ai-task-strip__track {
+  display: flex;
+  gap: 18rpx;
+  padding-bottom: 4rpx;
+}
+
+.ai-task-card {
+  @include ios.press-feedback;
+
+  position: relative;
+  flex: none;
+  width: 326rpx;
+  min-height: 336rpx;
+  padding: 28rpx;
+  border-radius: 40rpx;
+  overflow: hidden;
+  box-shadow: var(--ai-shadow-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.ai-task-card--primary {
+  background: linear-gradient(150deg, #ffffff 0%, #f3f6ff 64%, #ebf0ff 100%);
+}
+
+.ai-task-card--surface {
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.98), rgba(244, 246, 248, 0.96));
+}
+
+.ai-task-card--mint {
+  background: linear-gradient(150deg, #ffffff 0%, #ecfdff 60%, #daf6fb 100%);
+}
+
+.ai-task-card--featured {
+  width: 388rpx;
+}
+
+.ai-task-card__copy {
+  position: relative;
+  z-index: 1;
+  max-width: 210rpx;
+}
+
+.ai-task-card__eyebrow,
+.ai-task-card__title,
+.ai-task-card__desc {
+  display: block;
+}
+
+.ai-task-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  color: var(--ai-primary);
+}
+
+.ai-task-card__title {
+  margin-top: 12rpx;
+  font-family: var(--ai-headline);
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -1rpx;
+  color: var(--ai-ink);
+}
+
+.ai-task-card__desc {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  line-height: 1.52;
+  color: var(--ai-muted);
+}
+
+.ai-task-card__media {
+  position: absolute;
+  inset: 22rpx 20rpx 98rpx auto;
+  width: 168rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(14, 22, 55, 0.14), rgba(14, 22, 55, 0.04));
+  box-shadow: 0 14rpx 30rpx rgba(14, 22, 55, 0.12);
+}
+
+.ai-task-card__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ai-task-card__media-fallback {
+  position: absolute;
+  right: 12rpx;
+  bottom: 12rpx;
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  background: rgba(12, 22, 56, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ai-task-card__media-icon {
+  font-size: 24rpx;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.ai-task-card__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding-top: 22rpx;
+  border-top: 2rpx solid rgba(50, 81, 197, 0.08);
+}
+
+.ai-task-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.ai-task-card__meta-mark,
+.ai-task-card__arrow-shell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex: none;
+}
+
+.ai-task-card__meta-mark {
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 18rpx;
+  background: rgba(50, 81, 197, 0.12);
+  box-shadow: inset 0 0 0 2rpx rgba(50, 81, 197, 0.06);
+}
+
+.ai-task-card__meta-icon {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.ai-task-card__meta-icon--train {
+  color: #0b47dd;
+}
+
+.ai-task-card__meta-icon--pose {
+  color: #314364;
+}
+
+.ai-task-card__meta-icon--report {
+  color: #0b7b90;
+}
+
+.ai-task-card__meta-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ai-muted);
+  white-space: normal;
+}
+
+.ai-task-card__arrow-shell {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 999rpx;
+  background: rgba(50, 81, 197, 0.1);
+  box-shadow: inset 0 0 0 2rpx rgba(50, 81, 197, 0.05);
+}
+
+.ai-task-card__arrow {
+  font-size: 22rpx;
+  line-height: 1;
+  color: var(--ai-primary);
+}
+
+.ai-task-card--primary .ai-task-card__meta-mark {
+  background: rgba(8, 70, 237, 0.14);
+  box-shadow: inset 0 0 0 2rpx rgba(8, 70, 237, 0.06);
+}
+
+.ai-task-card--surface .ai-task-card__meta-mark {
+  background: rgba(49, 67, 100, 0.12);
+  box-shadow: inset 0 0 0 2rpx rgba(49, 67, 100, 0.05);
+}
+
+.ai-task-card--mint .ai-task-card__meta-mark {
+  background: rgba(11, 123, 144, 0.12);
+  box-shadow: inset 0 0 0 2rpx rgba(11, 123, 144, 0.05);
+}

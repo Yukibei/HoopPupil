@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.payment.mapper.BballRechargeMapper">
+
+    <!-- ========== 充值申请 ========== -->
+
+    <insert id="insert" parameterType="hoop.ballshow.payment.domain.BballRecharge" useGeneratedKeys="true" keyProperty="rechargeId">
+        INSERT INTO bball_recharge (
+            recharge_no, user_id, amount, credits, remark_code,
+            screenshot, transfer_time, pay_channel, status
+        ) VALUES (
+            #{rechargeNo}, #{userId}, #{amount}, #{credits}, #{remarkCode},
+            #{screenshot}, #{transferTime}, #{payChannel}, #{status}
+        )
+    </insert>
+
+    <select id="selectById" resultType="hoop.ballshow.payment.domain.BballRecharge">
+        SELECT * FROM bball_recharge WHERE recharge_id = #{rechargeId}
+    </select>
+
+    <select id="selectByRemarkCode" resultType="hoop.ballshow.payment.domain.BballRecharge">
+        SELECT * FROM bball_recharge WHERE remark_code = #{remarkCode} LIMIT 1
+    </select>
+
+    <select id="selectByRechargeNo" resultType="hoop.ballshow.payment.domain.BballRecharge">
+        SELECT * FROM bball_recharge WHERE recharge_no = #{rechargeNo} LIMIT 1
+    </select>
+
+    <select id="selectPendingList" resultType="hoop.ballshow.payment.domain.BballRecharge">
+        SELECT * FROM bball_recharge
+        WHERE status = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" resultType="hoop.ballshow.payment.domain.BballRecharge">
+        SELECT * FROM bball_recharge
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="updateStatus" parameterType="hoop.ballshow.payment.domain.BballRecharge">
+        UPDATE bball_recharge SET
+            status = #{status},
+            reject_reason = #{rejectReason},
+            auditor_id = #{auditorId},
+            audit_time = #{auditTime}
+        WHERE recharge_id = #{rechargeId}
+    </update>
+
+    <!-- ========== 充值配置 ========== -->
+
+    <select id="selectActiveConfig" resultType="hoop.ballshow.payment.domain.BballRechargeConfig">
+        SELECT * FROM bball_recharge_config
+        WHERE status = 1
+        ORDER BY sort_order ASC
+    </select>
+
+    <select id="selectConfigByAmount" resultType="hoop.ballshow.payment.domain.BballRechargeConfig">
+        SELECT * FROM bball_recharge_config
+        WHERE amount = #{amount} AND status = 1
+        LIMIT 1
+    </select>
+
+    <!-- ========== 收款码 ========== -->
+
+    <select id="selectActiveQrcode" resultType="hoop.ballshow.payment.domain.BballPaymentQrcode">
+        SELECT * FROM bball_payment_qrcode
+        WHERE status = 1
+        ORDER BY is_default DESC
+    </select>
+
+    <select id="selectDefaultQrcode" resultType="hoop.ballshow.payment.domain.BballPaymentQrcode">
+        SELECT * FROM bball_payment_qrcode
+        WHERE qrcode_type = #{qrcodeType} AND status = 1 AND is_default = 1
+        LIMIT 1
+    </select>
+
+    <insert id="insertQrcode" parameterType="hoop.ballshow.payment.domain.BballPaymentQrcode" useGeneratedKeys="true" keyProperty="qrcodeId">
+        INSERT INTO bball_payment_qrcode (
+            qrcode_type, qrcode_url, qrcode_name, status, is_default
+        ) VALUES (
+            #{qrcodeType}, #{qrcodeUrl}, #{qrcodeName}, #{status}, #{isDefault}
+        )
+    </insert>
+
+    <update id="updateQrcode" parameterType="hoop.ballshow.payment.domain.BballPaymentQrcode">
+        UPDATE bball_payment_qrcode SET
+            qrcode_type = #{qrcodeType},
+            qrcode_url = #{qrcodeUrl},
+            qrcode_name = #{qrcodeName},
+            status = #{status},
+            is_default = #{isDefault}
+        WHERE qrcode_id = #{qrcodeId}
+    </update>
+
+    <delete id="deleteQrcode">
+        DELETE FROM bball_payment_qrcode WHERE qrcode_id = #{qrcodeId}
+    </delete>
+
+</mapper>

@@ -1,0 +1,175 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.court-explorer-featured-card,
+.court-explorer-featured-card__body,
+.court-explorer-reco-card,
+.court-explorer-reco-card__body,
+.court-explorer-reco-card__topline,
+.court-explorer-reco-card__footer,
+.court-explorer-empty {
+  display: flex;
+}
+
+.court-explorer-featured-card,
+.court-explorer-reco-card,
+.court-explorer-empty {
+  @include ios.surface-card(rgba(255, 255, 255, 0.84), 38rpx, rgba(255, 255, 255, 0.48), 0 20rpx 40rpx rgba(0, 47, 167, 0.06));
+}
+
+.court-explorer-featured-card {
+  flex-direction: column;
+  gap: 22rpx;
+  margin-top: 18rpx;
+  padding: 22rpx;
+}
+
+.court-explorer-featured-card__image {
+  width: 100%;
+  height: 330rpx;
+  border-radius: 30rpx;
+}
+
+.court-explorer-featured-card__body,
+.court-explorer-empty {
+  flex-direction: column;
+}
+
+.court-explorer-featured-card__body {
+  gap: 14rpx;
+}
+
+.court-explorer-featured-card__topline,
+.court-explorer-reco-card__topline,
+.court-explorer-reco-card__footer {
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.court-explorer-featured-card__title,
+.court-explorer-reco-card__title,
+.court-explorer-empty__title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.14;
+  color: #20262f;
+}
+
+.court-explorer-featured-card__meta,
+.court-explorer-featured-card__desc,
+.court-explorer-reco-card__meta,
+.court-explorer-empty__desc,
+.court-explorer-featured-card__status {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #697789;
+}
+
+.court-explorer-featured-card__meta {
+  display: flex;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #697789;
+}
+
+.court-explorer-featured-card__meta-icon {
+  width: 24rpx;
+  height: 24rpx;
+  color: #4364d4;
+}
+
+.court-explorer-featured-card__meta {
+  align-items: center;
+  gap: 10rpx;
+}
+
+.court-explorer-tag-row {
+  gap: 10rpx;
+}
+
+.court-explorer-tag {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(50, 81, 197, 0.08);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #2142b6;
+}
+
+.court-explorer-featured-card__footer {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.court-explorer-featured-card__price,
+.court-explorer-reco-card__price {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #2142b6;
+}
+
+.court-explorer-featured-card__status {
+  margin-top: 8rpx;
+}
+
+.court-explorer-reco-list {
+  margin-top: 18rpx;
+}
+
+.court-explorer-reco-card {
+  gap: 18rpx;
+  align-items: center;
+  padding: 18rpx;
+}
+
+.court-explorer-reco-card + .court-explorer-reco-card {
+  margin-top: 14rpx;
+}
+
+.court-explorer-reco-card__image {
+  width: 162rpx;
+  height: 162rpx;
+  flex-shrink: 0;
+  border-radius: 28rpx;
+}
+
+.court-explorer-reco-card__body {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.court-explorer-reco-card__title {
+  font-size: 30rpx;
+}
+
+.court-explorer-reco-card__rating {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #2142b6;
+}
+
+.court-explorer-reco-card__meta,
+.court-explorer-reco-card__status {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #697789;
+}
+
+.court-explorer-reco-card__status {
+  color: #4364d4;
+  font-weight: 700;
+}
+
+.court-explorer-empty {
+  gap: 16rpx;
+  margin-top: 28rpx;
+  padding: 30rpx 26rpx;
+}

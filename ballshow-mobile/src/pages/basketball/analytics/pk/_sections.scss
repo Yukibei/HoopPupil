@@ -1,0 +1,51 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.basketball-pk-state-wrap {
+  margin-top: 18rpx;
+}
+
+.basketball-pk-metric-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+}
+
+.basketball-pk-metric-tab {
+  @include ios.surface-card(var(--surface-card-soft, rgba(248, 250, 252, 0.84)), 20rpx, var(--surface-card-border, rgba(15, 23, 42, 0.08)), none);
+  @include ios.press-feedback();
+
+  padding: 20rpx 12rpx;
+  background: var(--surface-card-soft, rgba(248, 250, 252, 0.84));
+  text-align: center;
+}
+
+.basketball-pk-metric-tab__title,
+.basketball-pk-inline-state__text {
+  display: block;
+}
+
+.basketball-pk-metric-tab__title {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--shell-text-body, #475569);
+}
+
+.basketball-pk-metric-tab--active {
+  border-color: rgba(52, 120, 246, 0.18);
+  background: rgba(52, 120, 246, 0.1);
+}
+
+.basketball-pk-metric-tab--active .basketball-pk-metric-tab__title {
+  color: var(--shell-accent, #3478f6);
+}
+
+.basketball-pk-inline-state {
+  margin-top: 18rpx;
+}
+
+.basketball-pk-inline-state__text {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--shell-text-body, #475569);
+}

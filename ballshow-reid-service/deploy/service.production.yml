@@ -1,0 +1,33 @@
+service:
+  host: 0.0.0.0
+  port: 8000
+  allowed_extensions: [.jpg, .jpeg, .png]
+
+model:
+  type: transreid
+  repo_root: /models/transreid
+  config_file: /models/transreid/configs/BallShow/vit_transreid_stride.yml
+  checkpoint: /models/transreid/transformer_120.pth
+  device: cpu
+  num_classes: 3353
+  camera_num: 5
+  view_num: 1
+  query_camid: 0
+  query_viewid: 0
+  extra_opts:
+    - MODEL.PRETRAIN_CHOICE
+    - none
+    - MODEL.PRETRAIN_PATH
+    - ""
+
+gallery:
+  image_dir: /models/transreid/data/BallShow/bounding_box_test
+  index_file: /app/data/gallery_features.npy
+  meta_file: /app/data/gallery_meta.json
+  batch_size: 4
+  id_strategy: filename
+
+rerank:
+  enabled: false
+  candidate_top_k: 10
+  max_candidate_top_k: 20

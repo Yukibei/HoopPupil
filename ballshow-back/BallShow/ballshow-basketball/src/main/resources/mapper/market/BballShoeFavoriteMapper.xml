@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.mapper.BballShoeFavoriteMapper">
+
+    <resultMap type="BballShoeFavorite" id="BballShoeFavoriteResult">
+        <result property="favoriteId"  column="favorite_id"  />
+        <result property="userId"      column="user_id"      />
+        <result property="shoeId"      column="shoe_id"      />
+        <result property="createTime"  column="create_time"  />
+    </resultMap>
+
+    <select id="selectByUserAndShoe" resultMap="BballShoeFavoriteResult">
+        select favorite_id, user_id, shoe_id, create_time
+        from bball_shoe_favorite
+        where user_id = #{userId} and shoe_id = #{shoeId}
+    </select>
+
+    <insert id="insert" parameterType="BballShoeFavorite" useGeneratedKeys="true" keyProperty="favoriteId">
+        insert into bball_shoe_favorite (user_id, shoe_id, create_time)
+        values (#{userId}, #{shoeId}, #{createTime})
+    </insert>
+
+    <delete id="deleteByUserAndShoe">
+        delete from bball_shoe_favorite where user_id = #{userId} and shoe_id = #{shoeId}
+    </delete>
+
+    <select id="countByShoe" parameterType="Long" resultType="int">
+        select count(*) from bball_shoe_favorite where shoe_id = #{shoeId}
+    </select>
+
+    <select id="selectFavoriteShoesByUserId" parameterType="Long" resultType="BballShoe">
+        select s.shoe_id, s.shoe_name, s.brand, s.model, s.size, s.color,
+               s.price, s.original_price, s.cover_img, s.images, s.condition,
+               s.description, s.seller_id, s.status, s.view_count,
+               s.create_time
+        from bball_shoe_favorite f
+        inner join bball_shoe s on f.shoe_id = s.shoe_id
+        where f.user_id = #{userId} and s.del_flag = '0'
+        order by f.create_time desc
+    </select>
+
+</mapper>

@@ -1,0 +1,33 @@
+import { NativeBallKeypoint } from '../interface.uts'
+
+export type NativeBallResult = {
+  detected: boolean
+  box: NativeBallKeypoint | null
+}
+
+let latestBallDetected: boolean = false
+let latestBallBox: NativeBallKeypoint | null = null
+let latestBallFrameId: Int = 0
+
+export const updateLatestBallResult = (
+  detected: boolean,
+  box: NativeBallKeypoint | null,
+  frameId: Int
+) => {
+  latestBallDetected = detected
+  latestBallBox = box
+  latestBallFrameId = frameId
+}
+
+export const getLatestBallResult = (): NativeBallResult => {
+  return {
+    detected: latestBallDetected,
+    box: latestBallBox
+  }
+}
+
+export const resetBallResult = () => {
+  latestBallDetected = false
+  latestBallBox = null
+  latestBallFrameId = 0
+}

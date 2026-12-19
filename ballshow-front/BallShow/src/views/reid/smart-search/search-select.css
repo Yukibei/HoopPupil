@@ -1,0 +1,4 @@
+.reid-search-select.el-popper { --el-bg-color-overlay: #fff; --el-border-color-light: #e6eef4; --el-fill-color-light: #f0f8fc; --el-text-color-regular: #6b6c72; --el-color-primary: #0179da; padding: .375rem; border: 1px solid #e6eef4; border-radius: .875rem; background: #fff; box-shadow: 0 .5rem 2rem rgba(21,71,110,.1); }
+.reid-search-select .el-select-dropdown__item { margin: .125rem 0; border-radius: .5rem; color: #57636e; font-size: .75rem; }
+.reid-search-select .el-select-dropdown__item.is-selected { color: #0179da; background: #eef6fc; font-weight: 600; }
+.reid-search-select .el-popper__arrow::before { border-color: #e6eef4; background: #fff; }

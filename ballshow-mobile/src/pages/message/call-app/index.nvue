@@ -1,0 +1,2249 @@
+<template>
+  <view
+    class="call-page"
+    :class="{
+      'call-page--video': isVideoCall,
+      'call-page--voice': !isVideoCall,
+      'call-page--inline-minimized': inlineMinimized
+    }"
+  >
+    <!-- ===== B2 内嵌小窗模式：覆盖一层透明 tap 区域 + "点按返回"提示 ===== -->
+    <cover-view
+      v-if="inlineMinimized"
+      class="call-inline-tap"
+      @tap.stop="handleInlineRestoreTap"
+    >
+      <cover-view class="call-inline-tap__hint">点按返回</cover-view>
+    </cover-view>
+    <template v-if="isVideoCall">
+      <ZegoExpress-Local-View
+        v-if="showNativeVideoBaseline"
+        class="call-native-video-baseline"
+        :style="fullscreenNativeViewStyle"
+        :viewMode="1"
+        :channel="0"
+        :canvasType="nativeVideoCanvasType"
+      ></ZegoExpress-Local-View>
+
+      <ZegoExpress-Remote-View
+        :key="remoteNativeViewKey"
+        v-if="!showNativeVideoBaseline && showVideoRemoteFullscreen"
+        class="call-native-video call-native-video--remote call-native-video--fullscreen"
+        :style="remoteNativeVideoStyle"
+        :streamID="session.remoteStreamId"
+        :viewMode="1"
+        :canvasType="nativeVideoCanvasType"
+      ></ZegoExpress-Remote-View>
+
+      <view
+        v-if="!showNativeVideoBaseline && showVideoPlaceholder && !inlineMinimized"
+        class="call-video call-video--fullscreen call-video--placeholder"
+      />
+
+      <ZegoExpress-Local-View
+        :key="localNativeViewKey"
+        v-if="!showNativeVideoBaseline && showVideoLocalFullscreen"
+        class="call-native-video call-native-video--fullscreen call-native-video--local-screen"
+        :style="localNativeVideoStyle"
+        :viewMode="1"
+        :channel="0"
+        :canvasType="nativeVideoCanvasType"
+      ></ZegoExpress-Local-View>
+
+      <ZegoExpress-Remote-View
+        :key="remoteNativeViewKey"
+        v-if="!showNativeVideoBaseline && showVideoRemotePiP && !inlineMinimized"
+        class="call-native-video call-native-video--remote call-native-video--remote-pip"
+        :style="remoteNativeVideoStyle"
+        :streamID="session.remoteStreamId"
+        :viewMode="1"
+        :canvasType="nativeVideoCanvasType"
+      ></ZegoExpress-Remote-View>
+
+      <ZegoExpress-Local-View
+        :key="localNativeViewKey"
+        v-if="!showNativeVideoBaseline && showVideoLocalPiP && !inlineMinimized"
+        class="call-native-video call-native-video--local-pip"
+        :style="localNativeVideoStyle"
+        :viewMode="1"
+        :channel="0"
+        :canvasType="nativeVideoCanvasType"
+      ></ZegoExpress-Local-View>
+
+      <cover-view
+        v-if="!showNativeVideoBaseline && showVideoPiPFrame && !inlineMinimized"
+        class="call-video-pip-frame"
+        :style="pipFrameStyle"
+      ></cover-view>
+      <cover-view
+        v-if="!showNativeVideoBaseline && showVideoPiPFrame && !inlineMinimized"
+        class="call-video-pip-tap-zone"
+        :style="pipFrameStyle"
+        @tap.stop="handleVideoPipTap"
+      ></cover-view>
+
+      <view
+        v-if="!showNativeVideoBaseline && callState.isCameraOff && !isVideoLocalHidden && !inlineMinimized"
+        class="call-video__camera-mask"
+        :style="showVideoLocalPiP ? pipCameraMaskStyle : null"
+        :class="{
+          'call-video__camera-mask--screen': showVideoLocalFullscreen,
+          'call-video__camera-mask--pip': showVideoLocalPiP
+        }"
+      >
+        <text
+          class="call-video__camera-mask-text"
+          :class="{ 'call-video__camera-mask-text--pip': showVideoLocalPiP }"
+        >
+          摄像头已关闭
+        </text>
+      </view>
+
+      <view v-if="!showNativeVideoBaseline && !showIncomingActions && !inlineMinimized" class="call-video__scrim call-video__scrim--top" />
+      <view v-if="!showNativeVideoBaseline && !showIncomingActions && !inlineMinimized" class="call-video__scrim call-video__scrim--bottom" />
+
+      <view v-if="showMinimizeFab && !audioOutputMenuVisible && !inlineMinimized" class="call-fab call-fab--video" @tap.stop="handleMinimize">
+        <image class="call-fab__icon" :src="icons.minusDark" mode="aspectFit" />
+      </view>
+
+      <template v-if="showIncomingActions && !inlineMinimized">
+        <view class="call-hero call-hero--incoming-video">
+          <image
+            v-if="peerAvatar"
+            class="call-hero__avatar call-hero__avatar--video"
+            :src="peerAvatar"
+            mode="aspectFill"
+            @error="handlePeerAvatarError"
+          />
+          <view v-else class="call-hero__avatar call-hero__avatar--placeholder call-hero__avatar--video">
+            <text class="call-hero__avatar-text call-hero__avatar-text--video">{{ peerInitial }}</text>
+          </view>
+          <text class="call-hero__name call-hero__name--video">{{ peerName }}</text>
+          <text class="call-hero__status call-hero__status--video">{{ statusText }}</text>
+          <text class="call-hero__desc call-hero__desc--video">{{ videoStatusHint }}</text>
+        </view>
+
+        <view class="call-actions call-actions--incoming call-actions--video-incoming">
+          <view class="call-action" @tap="handleReject">
+            <view class="call-action__icon call-action__icon--danger">
+              <image class="call-action__icon-image" :src="icons.hangupLight" mode="aspectFit" />
+            </view>
+            <text class="call-action__label call-action__label--light">拒绝</text>
+          </view>
+
+          <view class="call-action" @tap="handleAccept">
+            <view class="call-action__icon call-action__icon--accept">
+              <image class="call-action__icon-image" :src="icons.acceptLight" mode="aspectFit" />
+            </view>
+            <text class="call-action__label call-action__label--light">接听</text>
+          </view>
+        </view>
+      </template>
+
+      <template v-else-if="!inlineMinimized">
+        <view class="call-video-head">
+          <text class="call-video-head__name">{{ peerName }}</text>
+          <view class="call-video-head__pill">
+            <text class="call-video-head__pill-text">{{ statusText }}</text>
+          </view>
+          <text class="call-video-head__hint">{{ videoStatusHint }}</text>
+        </view>
+
+        <view v-if="showVideoWaitingPeerCard" class="call-video-peer">
+          <image
+            v-if="peerAvatar"
+            class="call-video-peer__avatar"
+            :src="peerAvatar"
+            mode="aspectFill"
+            @error="handlePeerAvatarError"
+          />
+          <view v-else class="call-video-peer__avatar call-video-peer__avatar--placeholder">
+            <text class="call-video-peer__avatar-text">{{ peerInitial }}</text>
+          </view>
+          <text class="call-video-peer__name">{{ peerName }}</text>
+          <text class="call-video-peer__status">{{ statusText }}</text>
+        </view>
+
+        <view class="call-video-actions">
+          <view class="call-video-actions__row">
+            <view class="call-video-action" @tap.stop="handleToggleMute">
+              <view class="call-video-action__icon" :class="{ 'call-video-action__icon--active': callState.isMuted }">
+                <image
+                  class="call-video-action__icon-image"
+                  :src="callState.isMuted ? icons.micOffLight : icons.micDark"
+                  mode="aspectFit"
+                />
+              </view>
+              <text class="call-video-action__label">{{ callState.isMuted ? '麦克风已关' : '麦克风' }}</text>
+            </view>
+
+            <view class="call-video-action call-video-action--audio">
+              <view class="call-video-action__trigger" @tap.stop="handleToggleAudioOutputMenu">
+                <view class="call-video-action__icon" :class="{ 'call-video-action__icon--active': isAudioOutputActive }">
+                  <image class="call-video-action__icon-image" :src="audioOutputIcon" mode="aspectFit" />
+                </view>
+                <text class="call-video-action__label">{{ audioOutputLabel }}</text>
+              </view>
+            </view>
+
+            <view class="call-video-action" @tap.stop="handleToggleCamera">
+              <view class="call-video-action__icon" :class="{ 'call-video-action__icon--active': callState.isCameraOff }">
+                <image
+                  class="call-video-action__icon-image"
+                  :src="callState.isCameraOff ? icons.cameraOffLight : icons.cameraDark"
+                  mode="aspectFit"
+                />
+              </view>
+              <text class="call-video-action__label">{{ callState.isCameraOff ? '摄像头已关' : '摄像头' }}</text>
+            </view>
+          </view>
+
+          <view class="call-video-actions__row call-video-actions__row--secondary">
+            <view class="call-video-action call-video-action--secondary" @tap.stop="handleShowVirtualBackground">
+              <view class="call-video-action__icon call-video-action__icon--secondary">
+                <text class="call-video-action__glyph">{{ glyphs.background }}</text>
+              </view>
+              <text class="call-video-action__label call-video-action__label--secondary">背景</text>
+            </view>
+
+            <view class="call-video-action call-video-action--hangup" @tap.stop="handleHangup">
+              <view class="call-video-action__icon call-video-action__icon--danger">
+                <image class="call-video-action__icon-image" :src="icons.hangupLight" mode="aspectFit" />
+              </view>
+              <text class="call-video-action__label">挂断</text>
+            </view>
+
+            <view class="call-video-action call-video-action--secondary" @tap.stop="handleSwitchCameraFacing">
+              <view class="call-video-action__icon call-video-action__icon--secondary">
+                <text class="call-video-action__glyph">{{ glyphs.switchCamera }}</text>
+              </view>
+              <text class="call-video-action__label call-video-action__label--secondary">翻转</text>
+            </view>
+          </view>
+        </view>
+      </template>
+
+      <view v-if="audioOutputMenuVisible && !inlineMinimized" class="call-sheet-mask" @tap="closeAudioOutputMenu">
+        <view
+          class="audio-output-sheet audio-output-sheet--video"
+          :class="{ 'audio-output-sheet--busy': audioOutputBusy }"
+          @tap.stop
+        >
+          <text class="audio-output-sheet__title">{{ audioOutputBusy ? '正在切换声音输出' : '选择声音输出' }}</text>
+          <view
+            v-for="route in audioOutputOptions"
+            :key="route"
+            class="audio-output-sheet__item"
+            :class="{
+              'audio-output-sheet__item--active': route === callState.audioRoute,
+              'audio-output-sheet__item--disabled': audioOutputBusy
+            }"
+            @tap.stop="handleSelectAudioOutput(route)"
+          >
+            <text
+              class="audio-output-sheet__text"
+              :class="{ 'audio-output-sheet__text--active': route === callState.audioRoute }"
+            >
+              {{ getAudioOutputOptionLabel(route) }}
+            </text>
+          </view>
+        </view>
+      </view>
+    </template>
+
+    <view
+      v-else
+      class="call-shell"
+    >
+      <view v-if="showMinimizeFab && !audioOutputMenuVisible && !inlineMinimized" class="call-fab" @tap.stop="handleMinimize">
+        <image class="call-fab__icon" :src="icons.minusDark" mode="aspectFit" />
+      </view>
+
+        <view class="call-hero">
+          <image
+            v-if="peerAvatar"
+            class="call-hero__avatar"
+            :src="peerAvatar"
+            mode="aspectFill"
+            @error="handlePeerAvatarError"
+          />
+          <view v-else class="call-hero__avatar call-hero__avatar--placeholder">
+            <text class="call-hero__avatar-text">{{ peerInitial }}</text>
+          </view>
+          <text class="call-hero__name">{{ peerName }}</text>
+          <text class="call-hero__status">{{ statusText }}</text>
+          <text class="call-hero__desc">{{ statusHint }}</text>
+        </view>
+
+        <view class="call-actions" :class="{ 'call-actions--incoming': showIncomingActions }">
+          <template v-if="showIncomingActions">
+            <view class="call-action" @tap="handleReject">
+              <view class="call-action__icon call-action__icon--danger">
+                <image class="call-action__icon-image" :src="icons.hangupLight" mode="aspectFit" />
+              </view>
+              <text class="call-action__label">拒绝</text>
+            </view>
+
+            <view class="call-action" @tap="handleAccept">
+              <view class="call-action__icon call-action__icon--accept">
+                <image class="call-action__icon-image" :src="icons.acceptLight" mode="aspectFit" />
+              </view>
+              <text class="call-action__label">接听</text>
+            </view>
+          </template>
+
+          <template v-else>
+            <view class="call-action" @tap="handleToggleMute">
+              <view class="call-action__icon" :class="{ 'call-action__icon--active': callState.isMuted }">
+                <image
+                  class="call-action__icon-image"
+                  :src="callState.isMuted ? icons.micOffLight : icons.micDark"
+                  mode="aspectFit"
+                />
+              </view>
+              <text class="call-action__label">麦克风</text>
+            </view>
+
+            <view class="call-action" @tap="handleHangup">
+              <view class="call-action__icon call-action__icon--danger">
+                <image class="call-action__icon-image" :src="icons.hangupLight" mode="aspectFit" />
+              </view>
+              <text class="call-action__label">{{ callState.callStatus === 'ended' ? '关闭' : '挂断' }}</text>
+            </view>
+
+            <view class="call-action call-action--audio">
+              <view class="call-action__stack">
+                <view class="call-action__trigger" @tap.stop="handleToggleAudioOutputMenu">
+                  <view class="call-action__icon" :class="{ 'call-action__icon--active': isAudioOutputActive }">
+                    <image class="call-action__icon-image" :src="audioOutputIcon" mode="aspectFit" />
+                  </view>
+                  <text class="call-action__label">{{ audioOutputLabel }}</text>
+                </view>
+              </view>
+            </view>
+          </template>
+        </view>
+
+      <view v-if="audioOutputMenuVisible" class="call-sheet-mask" :class="{ 'call-sheet-mask--voice': !isVideoCall }" @tap="closeAudioOutputMenu">
+        <view
+          class="audio-output-sheet"
+          :class="{
+            'audio-output-sheet--video': isVideoCall,
+            'audio-output-sheet--voice': !isVideoCall,
+            'audio-output-sheet--busy': audioOutputBusy
+          }"
+          :style="audioOutputSheetInlineStyle"
+          @tap.stop
+        >
+          <text v-if="isVideoCall" class="audio-output-sheet__title">{{ audioOutputBusy ? '正在切换声音输出' : '选择声音输出' }}</text>
+          <view
+            v-for="route in audioOutputOptions"
+            :key="route"
+            class="audio-output-sheet__item"
+            :class="{
+              'audio-output-sheet__item--active': route === callState.audioRoute,
+              'audio-output-sheet__item--disabled': audioOutputBusy
+            }"
+            @tap.stop="handleSelectAudioOutput(route)"
+          >
+            <text
+              class="audio-output-sheet__text"
+              :class="{ 'audio-output-sheet__text--active': route === callState.audioRoute }"
+            >
+              {{ getAudioOutputOptionLabel(route) }}
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+import { setCallMinimizedState } from '../../../hooks/message/call/state'
+import { buildPageUrl } from '../../../utils/auth'
+import {
+  addAppRtcSessionListener,
+  emitAppRtcCommand,
+  getAppRtcSelectableAudioOutputs,
+  getAppRtcSessionSnapshot
+} from '../../../utils/app/appRtcCall'
+import { resolveUserAvatarUrl } from '../../../utils/media/avatar'
+import { openAppCallPage } from '../../../hooks/message/call/navigation'
+
+const AUDIO_ROUTE_TEXT = {
+  unknown: '自动路由',
+  speaker: '扬声器',
+  receiver: '听筒',
+  headphone: '有线耳机',
+  bluetooth: '蓝牙',
+  'external-usb': 'USB 音频',
+  airplay: 'AirPlay'
+}
+
+const AUDIO_OUTPUT_TEXT = {
+  speaker: '扬声器',
+  receiver: '听筒',
+  bluetooth: '蓝牙'
+}
+
+const GLYPHS = {
+  background: '✦',
+  switchCamera: '⇄'
+}
+
+const createEmptySession = () => ({
+  roomId: '',
+  callType: '',
+  callStatus: 'idle',
+  callTimer: 0,
+  peerName: '',
+  peerAvatar: '',
+  localAudioMuted: false,
+  localVideoMuted: false,
+  usingFrontCamera: true,
+  speakerEnabled: false,
+  audioRoute: 'unknown',
+  remoteStreamId: '',
+  remoteAudioAvailable: false,
+  remoteVideoAvailable: false,
+  lastErrorMessage: ''
+})
+
+const ICONS = {
+  minusDark: '/static/call-icons/dark/minus.png',
+  micDark: '/static/call-icons/dark/mic.png',
+  micOffLight: '/static/call-icons/light/mic-off.png',
+  receiverDark: '/static/call-icons/dark/receiver.png',
+  speakerLight: '/static/call-icons/light/speaker.png',
+  cameraDark: '/static/call-icons/dark/camera.png',
+  cameraOffLight: '/static/call-icons/light/camera-off.png',
+  acceptLight: '/static/call-icons/light/accept.png',
+  hangupLight: '/static/call-icons/light/hangup.png'
+}
+
+const decodeRouteText = (value) => {
+  const raw = String(value || '')
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
+const formatDuration = (seconds) => {
+  const total = Math.max(Number(seconds) || 0, 0)
+  const minutes = Math.floor(total / 60)
+  const remainder = total % 60
+  return `${minutes}:${remainder < 10 ? '0' : ''}${remainder}`
+}
+
+const resolveViewportMetrics = () => {
+  const info = uni.getSystemInfoSync()
+  const safeArea = info.safeArea || null
+  return {
+    screenWidth: info.screenWidth || 375,
+    screenHeight: info.screenHeight || 667,
+    bottomInset: safeArea ? Math.max((info.screenHeight || 0) - safeArea.bottom, 0) : 0
+  }
+}
+
+const rpxToPx = (value, screenWidth) =>
+  Math.round(((Number(value) || 0) / 750) * (screenWidth || 375))
+
+const px = (value) => `${Math.round(Number(value) || 0)}px`
+
+const CALL_APP_VIDEO_LAYOUT_REV = 'native-direct-floating-v6'
+const VIDEO_PIP_WIDTH_RPX = 216
+const VIDEO_PIP_HEIGHT_RPX = 384
+const VIDEO_PIP_TOP_RPX = 112
+const VIDEO_PIP_RIGHT_RPX = 24
+const VIDEO_PIP_FRAME_INSET_RPX = 6
+const VIDEO_PIP_MASK_INSET_RPX = 18
+
+const resolveDefaultNativeVideoCanvasType = () => {
+  try {
+    const info = uni.getSystemInfoSync()
+    const platform = String(info?.platform || '').toLowerCase()
+    // Android 上 texture 渲染通常比 surface 更稳定，尤其在多层 overlay 与 PiP 布局下。
+    if (platform.includes('android')) {
+      return 1
+    }
+  } catch {}
+  return 0
+}
+
+const resolveSelectableAudioRoute = (audioRoute, speakerEnabled) => {
+  if (audioRoute === 'speaker' || audioRoute === 'receiver' || audioRoute === 'bluetooth') {
+    return audioRoute
+  }
+  return speakerEnabled ? 'speaker' : 'receiver'
+}
+
+export default {
+  data() {
+    return {
+      queryPeerId: '',
+      queryPeerName: '联系人',
+      queryPeerAvatar: '',
+      peerAvatarLoadFailed: false,
+      queryType: 'video',
+      queryDirection: 'outgoing',
+      queryRoomId: '',
+      session: createEmptySession(),
+      stopSessionListener: null,
+      audioOutputMenuVisible: false,
+      audioOutputBusy: false,
+      audioOutputOptions: [],
+      audioOutputCloseTimer: null,
+      minimizeRequested: false,
+      closingPage: false,
+      minimizeFabSuppressed: false,
+      minimizeFabRestoreTimer: null,
+      videoViewRefreshTimer: null,
+      lastVideoViewSignature: '',
+      preferLocalPrimary: false,
+      lastPipTapAt: 0,
+      openerEventChannel: null,
+      nativeVideoCanvasType: resolveDefaultNativeVideoCanvasType(),
+      icons: ICONS,
+      glyphs: GLYPHS,
+      // ===== Inline Minimize（B2 方案：不 navigateBack，缩 webview 自身）=====
+      inlineMinimized: false,
+      inlineMinimizedLayout: null, // { top, left, width, height } in px
+      originalWebviewStyle: null, // 还原用
+      lastInlineRestoreAt: 0
+    }
+  },
+  computed: {
+    effectiveCallStatus() {
+      return this.session.callStatus && this.session.callStatus !== 'idle'
+        ? this.session.callStatus
+        : this.queryDirection === 'incoming'
+          ? 'incoming'
+          : 'calling'
+    },
+    callState() {
+      const audioRoute = resolveSelectableAudioRoute(
+        this.session.audioRoute,
+        this.session.speakerEnabled
+      )
+      return {
+        callStatus: this.effectiveCallStatus,
+        isMuted: Boolean(this.session.localAudioMuted),
+        isCameraOff: Boolean(this.session.localVideoMuted),
+        isSpeakerOn: audioRoute === 'speaker',
+        audioRoute
+      }
+    },
+    peerName() {
+      return this.session.peerName || this.queryPeerName || '联系人'
+    },
+    peerAvatarSource() {
+      return resolveUserAvatarUrl(this.session.peerAvatar || this.queryPeerAvatar || '')
+    },
+    peerAvatar() {
+      return this.peerAvatarLoadFailed ? '' : this.peerAvatarSource
+    },
+    peerInitial() {
+      return (this.peerName || '联').slice(0, 1)
+    },
+    isVideoCall() {
+      return (this.session.callType || this.queryType) === 'video'
+    },
+    showIncomingActions() {
+      return this.callState.callStatus === 'incoming'
+    },
+    showNativeVideoBaseline() {
+      return false
+    },
+    shouldMountLocalVideoView() {
+      return this.isVideoCall && this.callState.callStatus !== 'ended'
+    },
+    shouldRenderRemoteVideoView() {
+      return this.isVideoCall &&
+        !this.showIncomingActions &&
+        this.callState.callStatus !== 'ended' &&
+        Boolean(this.session.remoteStreamId)
+    },
+    remoteNativeViewKey() {
+      const inlineTag = this.inlineMinimized && this.inlineMinimizedLayout
+        ? `inline-${this.inlineMinimizedLayout.width}x${this.inlineMinimizedLayout.height}`
+        : 'fullscreen'
+      return `${this.session.remoteStreamId || 'remote-empty'}:${this.remoteVideoMode}:${this.nativeVideoCanvasType}:${inlineTag}`
+    },
+    localNativeViewKey() {
+      const inlineTag = this.inlineMinimized && this.inlineMinimizedLayout
+        ? `inline-${this.inlineMinimizedLayout.width}x${this.inlineMinimizedLayout.height}`
+        : 'fullscreen'
+      return [
+        this.localVideoMode,
+        this.callState.isCameraOff ? 'camera-off' : 'camera-on',
+        this.session.usingFrontCamera ? 'front' : 'back',
+        this.nativeVideoCanvasType,
+        inlineTag
+      ].join(':')
+    },
+    hasRemoteVideo() {
+      return this.isVideoCall && !!this.session.remoteStreamId && Boolean(this.session.remoteVideoAvailable)
+    },
+    localVideoMode() {
+      if (!this.isVideoCall || this.callState.callStatus === 'ended') {
+        return 'hidden'
+      }
+      if (this.showIncomingActions) {
+        return 'hidden'
+      }
+      if (this.hasRemoteVideo && !this.preferLocalPrimary) {
+        return 'pip'
+      }
+      return 'fullscreen'
+    },
+    remoteVideoMode() {
+      if (!this.shouldRenderRemoteVideoView || this.callState.callStatus === 'ended') {
+        return 'hidden'
+      }
+      if (!this.session.remoteVideoAvailable) {
+        return 'hidden'
+      }
+      if (this.preferLocalPrimary) {
+        return 'pip'
+      }
+      return 'fullscreen'
+    },
+    showVideoLocalFullscreen() {
+      return this.localVideoMode === 'fullscreen'
+    },
+    showVideoLocalPiP() {
+      return this.localVideoMode === 'pip'
+    },
+    isVideoLocalHidden() {
+      return this.localVideoMode === 'hidden'
+    },
+    showVideoRemoteFullscreen() {
+      return this.remoteVideoMode === 'fullscreen'
+    },
+    showVideoRemotePiP() {
+      return this.remoteVideoMode === 'pip'
+    },
+    isVideoRemoteHidden() {
+      return this.remoteVideoMode === 'hidden'
+    },
+    showVideoPiPFrame() {
+      return this.showVideoLocalPiP || this.showVideoRemotePiP
+    },
+    showVideoPlaceholder() {
+      return this.isVideoCall && !this.hasRemoteVideo && !this.showVideoLocalFullscreen
+    },
+    audioOutputLabel() {
+      return AUDIO_OUTPUT_TEXT[this.callState.audioRoute] || AUDIO_ROUTE_TEXT[this.session.audioRoute] || '听筒'
+    },
+    audioOutputIcon() {
+      return this.callState.audioRoute === 'receiver' ? this.icons.receiverDark : this.icons.speakerLight
+    },
+    isAudioOutputActive() {
+      return this.callState.audioRoute !== 'receiver'
+    },
+    showMinimizeFab() {
+      return this.callState.callStatus !== 'ended' && !this.minimizeFabSuppressed && !this.audioOutputBusy
+    },
+    showVideoWaitingPeerCard() {
+      return this.isVideoCall &&
+        !this.showIncomingActions &&
+        !this.hasRemoteVideo &&
+        ['calling', 'connecting'].includes(this.callState.callStatus)
+    },
+    audioOutputSheetInlineStyle() {
+      if (this.isVideoCall) {
+        return null
+      }
+      const { screenWidth, bottomInset } = resolveViewportMetrics()
+      const sheetWidth = rpxToPx(224, screenWidth)
+      const horizontalPadding = rpxToPx(18, screenWidth)
+      const audioActionCenter = Math.round(screenWidth * (5 / 6))
+      const maxLeft = Math.max(horizontalPadding, screenWidth - sheetWidth - horizontalPadding)
+      const left = Math.min(
+        Math.max(audioActionCenter - Math.round(sheetWidth / 2), horizontalPadding),
+        maxLeft
+      )
+      const bottom = rpxToPx(206, screenWidth) + bottomInset
+      return {
+        left,
+        bottom
+      }
+    },
+    pageViewportStyle() {
+      const { screenWidth, screenHeight } = resolveViewportMetrics()
+      return {
+        width: screenWidth,
+        height: screenHeight
+      }
+    },
+    shellViewportStyle() {
+      const { screenWidth, screenHeight } = resolveViewportMetrics()
+      return {
+        width: screenWidth,
+        height: screenHeight
+      }
+    },
+    fullscreenContainerStyle() {
+      const { screenWidth, screenHeight } = resolveViewportMetrics()
+      return {
+        width: screenWidth,
+        height: screenHeight
+      }
+    },
+    fullscreenNativeViewStyle() {
+      // Inline minimized 模式：视频流占满 webview 小窗
+      if (this.inlineMinimized && this.inlineMinimizedLayout) {
+        return {
+          position: 'absolute',
+          top: '0px',
+          left: '0px',
+          width: px(this.inlineMinimizedLayout.width),
+          height: px(this.inlineMinimizedLayout.height)
+        }
+      }
+      const { screenWidth, screenHeight } = resolveViewportMetrics()
+      return {
+        position: 'absolute',
+        top: '0px',
+        left: '0px',
+        width: px(screenWidth),
+        height: px(screenHeight)
+      }
+    },
+    remoteNativeVideoStyle() {
+      if (this.showVideoRemotePiP) {
+        return this.pipNativeVideoStyle
+      }
+      if (this.showVideoRemoteFullscreen) {
+        return {
+          ...this.fullscreenNativeViewStyle,
+          zIndex: 1,
+          opacity: 1
+        }
+      }
+      return {
+        position: 'absolute',
+        top: '-2000px',
+        left: '-2000px',
+        width: '1px',
+        height: '1px',
+        zIndex: 0,
+        opacity: 0
+      }
+    },
+    fullscreenZegoStyle() {
+      const { screenWidth, screenHeight } = resolveViewportMetrics()
+      return {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        width: screenWidth,
+        height: screenHeight
+      }
+    },
+    pipContainerStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      return {
+        width: rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth),
+        height: rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth)
+      }
+    },
+    pipCanvasStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      return {
+        width: rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth),
+        height: rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth)
+      }
+    },
+    pipNativeViewStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      return {
+        position: 'absolute',
+        top: '0px',
+        left: '0px',
+        width: px(rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth)),
+        height: px(rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth))
+      }
+    },
+    pipNativeVideoStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      const width = rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth)
+      const height = rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth)
+      const right = rpxToPx(VIDEO_PIP_RIGHT_RPX, screenWidth)
+      const inset = rpxToPx(VIDEO_PIP_FRAME_INSET_RPX, screenWidth)
+      return {
+        position: 'absolute',
+        top: px(rpxToPx(VIDEO_PIP_TOP_RPX, screenWidth) + inset),
+        left: px(screenWidth - width - right + inset),
+        width: px(width - inset * 2),
+        height: px(height - inset * 2),
+        borderRadius: px(rpxToPx(4, screenWidth)),
+        overflow: 'hidden',
+        backgroundColor: '#05070c',
+        zIndex: 5,
+        opacity: 1
+      }
+    },
+    pipFrameStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      const width = rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth)
+      const height = rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth)
+      const right = rpxToPx(VIDEO_PIP_RIGHT_RPX, screenWidth)
+      return {
+        position: 'absolute',
+        top: px(rpxToPx(VIDEO_PIP_TOP_RPX, screenWidth)),
+        left: px(screenWidth - width - right),
+        width: px(width),
+        height: px(height)
+      }
+    },
+    pipCameraMaskStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      const width = rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth)
+      const height = rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth)
+      const right = rpxToPx(VIDEO_PIP_RIGHT_RPX, screenWidth)
+      const inset = rpxToPx(VIDEO_PIP_MASK_INSET_RPX, screenWidth)
+      return {
+        top: px(rpxToPx(VIDEO_PIP_TOP_RPX, screenWidth) + inset),
+        left: px(screenWidth - width - right + inset),
+        width: px(width - inset * 2),
+        height: px(height - inset * 2)
+      }
+    },
+    pipZegoStyle() {
+      const { screenWidth } = resolveViewportMetrics()
+      return {
+        position: 'absolute',
+        top: '0px',
+        left: '0px',
+        width: px(rpxToPx(VIDEO_PIP_WIDTH_RPX, screenWidth)),
+        height: px(rpxToPx(VIDEO_PIP_HEIGHT_RPX, screenWidth))
+      }
+    },
+    localNativeVideoStyle() {
+      if (this.showVideoLocalPiP) {
+        return this.pipNativeVideoStyle
+      }
+      if (this.showVideoLocalFullscreen) {
+        return {
+          ...this.fullscreenNativeViewStyle,
+          zIndex: 1,
+          opacity: 1
+        }
+      }
+      return {
+        position: 'absolute',
+        top: '-2000px',
+        left: '-2000px',
+        width: '1px',
+        height: '1px',
+        zIndex: 0,
+        opacity: 0
+      }
+    },
+    localVideoContainerStyle() {
+      if (this.showVideoLocalPiP) {
+        return this.pipContainerStyle
+      }
+      if (this.showVideoLocalFullscreen) {
+        return this.fullscreenContainerStyle
+      }
+      return {
+        top: '-2000px',
+        left: '-2000px',
+        width: '1px',
+        height: '1px'
+      }
+    },
+    localVideoFrameStyle() {
+      if (this.showVideoLocalPiP) {
+        return this.pipCanvasStyle
+      }
+      if (this.showVideoLocalFullscreen) {
+        return this.fullscreenContainerStyle
+      }
+      return {
+        width: '1px',
+        height: '1px'
+      }
+    },
+    localZegoStyle() {
+      if (this.showVideoLocalPiP) {
+        return this.pipZegoStyle
+      }
+      if (this.showVideoLocalFullscreen) {
+        return this.fullscreenZegoStyle
+      }
+      return {
+        position: 'absolute',
+        top: '0px',
+        left: '0px',
+        width: '1px',
+        height: '1px'
+      }
+    },
+    statusText() {
+      if (this.session.lastErrorMessage) return this.session.lastErrorMessage
+      if (this.callState.callStatus === 'incoming') return this.isVideoCall ? '视频来电' : '语音来电'
+      if (this.callState.callStatus === 'calling') return this.isVideoCall ? '正在邀请对方加入' : '正在呼叫对方'
+      if (this.callState.callStatus === 'connecting') return '正在建立连接'
+      if (this.callState.callStatus === 'connected') return formatDuration(this.session.callTimer)
+      if (this.callState.callStatus === 'ended') return '通话已结束'
+      return this.session.remoteAudioAvailable ? '已进入通话' : '等待连接'
+    },
+    statusHint() {
+      if (this.session.lastErrorMessage) return '本次通话未完整建立，你可以稍后重试。'
+      if (this.callState.callStatus === 'incoming') return '接听后默认使用听筒，近距离测试回音更小。'
+      if (this.callState.callStatus === 'connected') {
+        const routeText = AUDIO_ROUTE_TEXT[this.session.audioRoute] || AUDIO_ROUTE_TEXT.unknown
+        if (this.session.audioRoute === 'bluetooth') {
+          return `${routeText} · 当前声音会优先走蓝牙设备。`
+        }
+        return `${routeText} · ${
+          this.callState.isSpeakerOn ? '双机靠太近时更容易出现物理回音。' : '当前更适合近距离双机测试。'
+        }`
+      }
+      if (this.callState.callStatus === 'ended') return '如需离开当前页面，直接关闭即可。'
+      return '保持网络稳定，稍等对方响应。'
+    },
+    videoStatusHint() {
+      if (this.session.lastErrorMessage) return '你可以稍后重新发起视频通话。'
+      if (this.callState.callStatus === 'incoming') return '接听后会开启视频与语音。'
+      if (this.callState.callStatus === 'calling') return '已打开本地预览，等待对方加入。'
+      if (this.callState.callStatus === 'connecting') return '正在接入房间与媒体流。'
+      if (this.callState.callStatus === 'connected') {
+        if (this.hasRemoteVideo) {
+          const routeText = AUDIO_OUTPUT_TEXT[this.callState.audioRoute] || '扬声器'
+          return `${routeText} · ${this.session.usingFrontCamera ? '前置镜头' : '后置镜头'}`
+        }
+        return '对方画面接入中，先保持当前预览。'
+      }
+      if (this.callState.callStatus === 'ended') return '通话已结束。'
+      return '正在准备视频通话。'
+    }
+  },
+  onLoad(query) {
+    this.queryPeerId = query && query.peerId ? decodeRouteText(query.peerId) : ''
+    this.queryPeerName = query && query.peerName ? decodeRouteText(query.peerName) : '联系人'
+    this.queryPeerAvatar = query && query.peerAvatar ? decodeRouteText(query.peerAvatar) : ''
+    this.peerAvatarLoadFailed = false
+    this.queryType = query && query.type ? decodeRouteText(query.type) : 'video'
+    this.queryDirection = query && query.direction ? decodeRouteText(query.direction) : 'outgoing'
+    this.queryRoomId = query && query.roomId ? decodeRouteText(query.roomId) : ''
+    const snapshot = getAppRtcSessionSnapshot()
+      this.session = {
+        ...createEmptySession(),
+        ...snapshot,
+      roomId: snapshot.roomId || this.queryRoomId,
+      callType: snapshot.callType || this.queryType,
+      callStatus: snapshot.callStatus && snapshot.callStatus !== 'idle'
+        ? snapshot.callStatus
+        : this.queryDirection === 'incoming'
+          ? 'incoming'
+          : 'calling',
+        peerName: snapshot.peerName || this.queryPeerName,
+        peerAvatar: snapshot.peerAvatar || this.queryPeerAvatar
+      }
+      this.preferLocalPrimary = false
+      this.lastPipTapAt = 0
+      this.stopSessionListener = addAppRtcSessionListener((nextSnapshot) => {
+        this.session = { ...this.session, ...nextSnapshot }
+        this.queueNativeVideoRefresh('session')
+        if (nextSnapshot.callStatus === 'idle' || nextSnapshot.callStatus === 'ended') {
+          this.minimizeRequested = false
+          this.audioOutputBusy = false
+          this.audioOutputMenuVisible = false
+          this.preferLocalPrimary = false
+          this.lastPipTapAt = 0
+          this.closePage()
+        }
+      })
+    try {
+      this.openerEventChannel = typeof this.getOpenerEventChannel === 'function'
+        ? this.getOpenerEventChannel()
+        : null
+      console.info('[ballshow-mobile][call-app]', 'eventChannel:ready', {
+        available: Boolean(this.openerEventChannel)
+      })
+    } catch (error) {
+      this.openerEventChannel = null
+      console.warn('[ballshow-mobile][call-app] eventChannel init failed', error)
+    }
+  },
+  mounted() {
+    if (!this.isVideoCall) {
+      return
+    }
+    console.info('[ballshow-mobile][call-app]', 'video-view-mounted:native-direct-floating-v6', {
+      rev: CALL_APP_VIDEO_LAYOUT_REV,
+      localTag: 'ZegoExpress-Local-View',
+      remoteTag: 'ZegoExpress-Remote-View',
+      wrapper: 'direct-ordered-native-view',
+      canvasType: this.nativeVideoCanvasType,
+      nativeBaseline: this.showNativeVideoBaseline,
+      remoteNativeVideoStyle: this.remoteNativeVideoStyle,
+      localNativeVideoStyle: this.localNativeVideoStyle
+    })
+    this.queueNativeVideoRefresh('mounted')
+    this.logNativeVideoRects('mounted')
+  },
+  onUnload() {
+    this.audioOutputMenuVisible = false
+    this.clearAudioOutputCloseTimer()
+    this.clearVideoViewRefreshTimer()
+    this.releaseMinimizeFab()
+    if (this.minimizeRequested && this.callState.callStatus !== 'idle' && this.callState.callStatus !== 'ended') {
+      setCallMinimizedState(true)
+    } else {
+      setCallMinimizedState(false)
+    }
+    this.minimizeRequested = false
+    if (this.stopSessionListener) {
+      this.stopSessionListener()
+      this.stopSessionListener = null
+    }
+    this.openerEventChannel = null
+  },
+  watch: {
+    peerAvatarSource(next, prev) {
+      if (next !== prev) {
+        this.peerAvatarLoadFailed = false
+      }
+    }
+  },
+  onBackPress(event) {
+    if (this.closingPage || event?.from === 'navigateBack') {
+      return false
+    }
+    if (this.audioOutputMenuVisible) {
+      this.closeAudioOutputMenu()
+      return true
+    }
+    // Inline minimized 模式下：物理返回键先还原全屏，不退出通话
+    if (this.inlineMinimized) {
+      this.exitInlineMinimize()
+      return true
+    }
+    if (this.callState.callStatus !== 'idle' && this.callState.callStatus !== 'ended') {
+      // 优先尝试 inline minimize
+      if (this.tryEnterInlineMinimize()) {
+        return true
+      }
+      this.minimizeRequested = true
+      setCallMinimizedState(true)
+      if (getCurrentPages().length <= 1) {
+        this.closePage()
+        return true
+      }
+      return false
+    }
+    return false
+  },
+  methods: {
+    clearAudioOutputCloseTimer() {
+      if (this.audioOutputCloseTimer) {
+        clearTimeout(this.audioOutputCloseTimer)
+        this.audioOutputCloseTimer = null
+      }
+    },
+    queueAudioOutputMenuClose(delay = 180) {
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputCloseTimer = setTimeout(() => {
+        this.audioOutputMenuVisible = false
+        this.audioOutputBusy = false
+        this.audioOutputCloseTimer = null
+        this.suppressMinimizeFab(420)
+      }, delay)
+    },
+    closePage() {
+      if (this.closingPage) {
+        return
+      }
+      const pages = getCurrentPages()
+      const currentPage = pages[pages.length - 1]
+      if (!currentPage || currentPage.route !== 'pages/message/call-app/index') {
+        return
+      }
+      if (pages.length > 1) {
+        this.closingPage = true
+        this.minimizeRequested = true
+        setCallMinimizedState(true)
+        uni.navigateBack({
+          delta: 1,
+          fail: () => {
+            console.warn('[ballshow-mobile][call-app] navigateBack failed, fallback keep current page')
+            this.closingPage = false
+            this.minimizeRequested = false
+            setCallMinimizedState(false)
+          }
+        })
+        return
+      }
+      this.closingPage = true
+      this.minimizeRequested = true
+      setCallMinimizedState(true)
+      const peerId = String(this.session.targetUserId || this.queryPeerId || '')
+      const fallbackUrl = peerId
+        ? buildPageUrl('/pages/message/detail', {
+            id: peerId,
+            name: this.peerName || '',
+            avatar: resolveUserAvatarUrl(this.peerAvatar),
+            type: 'contact',
+            online: 'true'
+          })
+        : '/pages/message/index'
+      console.info('[ballshow-mobile][call-app]', 'closePage:fallback-host', {
+        peerId,
+        url: fallbackUrl
+      })
+      uni.redirectTo({
+        url: fallbackUrl,
+        fail: () => {
+          console.warn('[ballshow-mobile][call-app] fallback host redirect failed')
+          this.closingPage = false
+          this.minimizeRequested = false
+          setCallMinimizedState(false)
+        }
+      })
+    },
+    handleAccept() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      this.session = { ...this.session, callStatus: 'connecting' }
+      if (this.isVideoCall && typeof this.$nextTick === 'function') {
+        this.$nextTick(() => {
+          this.emitAppCommand({ action: 'accept' })
+        })
+        return
+      }
+      this.emitAppCommand({ action: 'accept' })
+    },
+    handleReject() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      this.session = { ...this.session, callStatus: 'ended' }
+      this.emitAppCommand({ action: 'reject' })
+    },
+    handleHangup() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      this.session = { ...this.session, callStatus: 'ended' }
+      this.emitAppCommand({ action: 'hangup' })
+    },
+    handleMinimize() {
+      if (this.minimizeFabSuppressed) {
+        console.info('[ballshow-mobile][call-app]', 'handleMinimize:ignored')
+        return
+      }
+      // ===== B2 方案：优先尝试内嵌缩放，失败才 fallback 到 navigateBack =====
+      if (this.tryEnterInlineMinimize()) {
+        return
+      }
+      this.minimizeRequested = true
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      this.closePage()
+    },
+    tryEnterInlineMinimize() {
+      // 仅视频通话进入内嵌小窗；语音通话保持原 fallback（navigateBack + 悬浮卡片）
+      if (!this.isVideoCall) {
+        return false
+      }
+      try {
+        const plusRuntime = (typeof globalThis !== 'undefined' ? globalThis : this).plus
+        const currentWebview = plusRuntime?.webview?.currentWebview?.()
+        if (!currentWebview || typeof currentWebview.setStyle !== 'function') {
+          console.info('[ballshow-mobile][call-app]', 'inline-minimize:no-webview-api')
+          return false
+        }
+        // 计算小窗尺寸（rpx 转 px）
+        const sysInfo = uni.getSystemInfoSync()
+        const screenWidth = sysInfo.screenWidth || 375
+        const screenHeight = sysInfo.screenHeight || 812
+        const statusBar = sysInfo.statusBarHeight || 0
+        const winWidth = Math.round((216 / 750) * screenWidth)
+        const winHeight = Math.round((384 / 750) * screenWidth)
+        const winLeft = screenWidth - winWidth - 12
+        const winTop = statusBar + 18
+        this.inlineMinimizedLayout = {
+          top: winTop,
+          left: winLeft,
+          width: winWidth,
+          height: winHeight
+        }
+        currentWebview.setStyle({
+          top: `${winTop}px`,
+          left: `${winLeft}px`,
+          width: `${winWidth}px`,
+          height: `${winHeight}px`,
+          background: 'transparent',
+          mask: 'none',
+          zindex: 9990
+        })
+        this.inlineMinimized = true
+        this.clearAudioOutputCloseTimer()
+        this.audioOutputBusy = false
+        this.audioOutputMenuVisible = false
+        // 通知 service.ts 不要再画悬浮窗（避免冲突）
+        try {
+          setCallMinimizedState(false)
+        } catch {}
+        // 通知后台 ZegoExpress-View 重新绑定 + 强制重建（依赖 :key 变化）
+        // 给 webview frame 切换 + Vue :key 重建一些时间
+        setTimeout(() => {
+          this.queueNativeVideoRefresh('inline-minimize')
+          // 重新 pin 当前音频输出路由：webview frame 改变可能让 RTC 引擎丢失 echo cancel 上下文
+          this.repinAudioOutputRoute('inline-minimize')
+        }, 220)
+        console.info('[ballshow-mobile][call-app]', 'inline-minimize:enter', this.inlineMinimizedLayout)
+        return true
+      } catch (error) {
+        console.warn('[ballshow-mobile][call-app] inline-minimize enter failed', error)
+        this.inlineMinimized = false
+        this.inlineMinimizedLayout = null
+        return false
+      }
+    },
+    exitInlineMinimize() {
+      if (!this.inlineMinimized) {
+        return
+      }
+      // 防抖：避免连续多次触发还原
+      const now = Date.now()
+      if (now - this.lastInlineRestoreAt < 500) {
+        return
+      }
+      this.lastInlineRestoreAt = now
+
+      // ===== Plan C：navigateBack + 重新 navigateTo =====
+      // plus 已证实 webview 进入浮动小窗后，setStyle 不允许把自身 enlarge
+      // 回全屏。改为关闭当前小窗页面，再重新打开 call-app 全屏页。
+      // ZegoExpress 引擎在原生层独立存活，重新 mount 时 queueNativeVideoRefresh
+      // 会重新 bindView，视频流不中断。
+      const reopenPayload = {
+        callId: this.session.roomId || this.queryRoomId,
+        roomId: this.session.roomId || this.queryRoomId,
+        type: this.session.callType || this.queryType || 'video',
+        peerId: String(this.session.targetUserId || this.queryPeerId || ''),
+        peerName: this.session.peerName || this.queryPeerName || '',
+        peerAvatar: this.session.peerAvatar || this.queryPeerAvatar || '',
+        direction: this.session.callStatus === 'incoming' ? 'incoming' : 'outgoing'
+      }
+
+      // 立即清状态：避免 onUnload 把通话识别为"最小化退出"而拉起悬浮窗
+      this.inlineMinimized = false
+      this.inlineMinimizedLayout = null
+      this.minimizeRequested = false
+      try {
+        setCallMinimizedState(false)
+      } catch {}
+
+      const reopenFullscreen = () => {
+        Promise.resolve(openAppCallPage(reopenPayload))
+          .then((opened) => {
+            console.info('[ballshow-mobile][call-app]', 'inline-minimize:exit:reopen', { opened })
+            if (!opened) {
+              try {
+                uni.reLaunch({ url: buildPageUrl('/pages/message/call-app/index', reopenPayload) })
+              } catch (error) {
+                console.warn('[ballshow-mobile][call-app] inline-minimize exit reLaunch failed', error)
+              }
+            }
+          })
+          .catch((error) => {
+            console.warn('[ballshow-mobile][call-app] inline-minimize exit reopen failed', error)
+          })
+      }
+
+      const pages = getCurrentPages()
+      const onlyPage = !pages || pages.length <= 1
+
+      if (onlyPage) {
+        // 没有上一页：直接 reLaunch 重新打开全屏 call-app
+        try {
+          uni.reLaunch({
+            url: buildPageUrl('/pages/message/call-app/index', reopenPayload),
+            fail: (error) => {
+              console.warn('[ballshow-mobile][call-app] inline-minimize exit reLaunch failed', error)
+            }
+          })
+        } catch (error) {
+          console.warn('[ballshow-mobile][call-app] inline-minimize exit reLaunch threw', error)
+        }
+        console.info('[ballshow-mobile][call-app]', 'inline-minimize:exit', { mode: 'reLaunch' })
+        return
+      }
+
+      // 标记 closingPage 防 onUnload 重复处理
+      this.closingPage = true
+      uni.navigateBack({
+        delta: 1,
+        success: () => {
+          // navigateBack 完成后稍作等待，让上一页完成 onShow，再重新打开 call-app
+          setTimeout(reopenFullscreen, 80)
+        },
+        fail: (error) => {
+          console.warn('[ballshow-mobile][call-app] inline-minimize exit navigateBack failed', error)
+          this.closingPage = false
+          // 兜底：直接 reLaunch
+          try {
+            uni.reLaunch({ url: buildPageUrl('/pages/message/call-app/index', reopenPayload) })
+          } catch (reLaunchError) {
+            console.warn('[ballshow-mobile][call-app] inline-minimize exit reLaunch fallback failed', reLaunchError)
+          }
+        }
+      })
+      console.info('[ballshow-mobile][call-app]', 'inline-minimize:exit', { mode: 'navigateBack+reopen' })
+    },
+    repinAudioOutputRoute(reason = 'unknown') {
+      // 重新设置当前音频输出路由
+      // webview frame 改变会让 ZegoExpress 引擎重新协商音频会话，
+      // 期间 AEC（回声消除）可能短暂失效；显式 set-audio-output 让引擎按当前路由重新挂载，
+      // 缓解切换瞬间的回声/噪音。
+      try {
+        const route = resolveSelectableAudioRoute(
+          this.callState.audioRoute,
+          this.callState.speakerEnabled
+        )
+        if (!route) return
+        this.emitAppCommand({ action: 'set-audio-output', route })
+        console.info('[ballshow-mobile][call-app]', 'repin-audio-route', { reason, route })
+      } catch (error) {
+        console.warn('[ballshow-mobile][call-app] repin audio route failed', error)
+      }
+    },
+    handleInlineRestoreTap() {
+      this.exitInlineMinimize()
+    },
+    handlePeerAvatarError() {
+      this.peerAvatarLoadFailed = true
+    },
+    suppressMinimizeFab(duration = 600) {
+      this.minimizeFabSuppressed = true
+      if (this.minimizeFabRestoreTimer) {
+        clearTimeout(this.minimizeFabRestoreTimer)
+      }
+      this.minimizeFabRestoreTimer = setTimeout(() => {
+        this.minimizeFabSuppressed = false
+        this.minimizeFabRestoreTimer = null
+      }, duration)
+    },
+    releaseMinimizeFab() {
+      if (this.minimizeFabRestoreTimer) {
+        clearTimeout(this.minimizeFabRestoreTimer)
+        this.minimizeFabRestoreTimer = null
+      }
+      this.minimizeFabSuppressed = false
+    },
+    clearVideoViewRefreshTimer() {
+      if (this.videoViewRefreshTimer) {
+        clearTimeout(this.videoViewRefreshTimer)
+        this.videoViewRefreshTimer = null
+      }
+    },
+    emitAppCommand(command) {
+      let delivered = false
+      try {
+        if (this.openerEventChannel && typeof this.openerEventChannel.emit === 'function') {
+          this.openerEventChannel.emit('call-app:command', command)
+          delivered = true
+        }
+      } catch (error) {
+        delivered = false
+        console.warn('[ballshow-mobile][call-app] eventChannel command emit failed', error)
+      }
+      console.info('[ballshow-mobile][call-app]', 'command:emit', {
+        action: command && command.action,
+        channel: delivered ? 'eventChannel' : 'uni-bus'
+      })
+      if (!delivered) {
+        emitAppRtcCommand(command)
+      }
+    },
+    queueNativeVideoRefresh(reason = 'state') {
+      if (!this.shouldRenderRemoteVideoView && this.isVideoLocalHidden) {
+        return
+      }
+      const signature = [
+        this.localVideoMode,
+        this.remoteVideoMode,
+        this.session.remoteStreamId || '',
+        this.session.remoteVideoAvailable ? 'remote-video' : 'remote-wait',
+        this.callState.isCameraOff ? 'camera-off' : 'camera-on',
+        this.session.usingFrontCamera ? 'front' : 'back',
+        this.preferLocalPrimary ? 'local-primary' : 'remote-primary'
+      ].join('|')
+      const force = reason === 'mounted' || reason === 'camera-switch' || reason === 'video-primary-toggle'
+        || reason === 'inline-minimize' || reason === 'inline-restore'
+      if (!force && signature === this.lastVideoViewSignature) {
+        return
+      }
+      this.lastVideoViewSignature = signature
+      this.clearVideoViewRefreshTimer()
+
+      const scheduleRefresh = () => {
+        this.videoViewRefreshTimer = setTimeout(async () => {
+          this.videoViewRefreshTimer = null
+          try {
+            console.info('[ballshow-mobile][call-app]', 'video-view-refresh:start', {
+              reason,
+              signature,
+              localVideoMode: this.localVideoMode,
+              remoteVideoMode: this.remoteVideoMode,
+              remoteStreamId: this.session.remoteStreamId,
+              remoteVideoAvailable: this.session.remoteVideoAvailable
+            })
+            const shouldRebindLocalPreview = this.showVideoLocalPiP ||
+              reason === 'video-primary-toggle' ||
+              reason === 'camera-switch' ||
+              reason === 'inline-minimize' ||
+              reason === 'inline-restore'
+            const shouldRebindRemotePlayback = this.showVideoRemotePiP ||
+              reason === 'video-primary-toggle' ||
+              reason === 'inline-minimize' ||
+              reason === 'inline-restore'
+            this.emitAppCommand({
+              action: 'refresh-video-views',
+              rebindLocalPreview: shouldRebindLocalPreview,
+              rebindRemotePlayback: shouldRebindRemotePlayback
+            })
+            this.logNativeVideoRects(reason)
+            console.info('[ballshow-mobile][call-app]', 'video-view-refresh:done', { reason, signature })
+          } catch (error) {
+            console.warn('[ballshow-mobile][call-app] refresh video views failed', error)
+          }
+        }, 120)
+      }
+
+      if (typeof this.$nextTick === 'function') {
+        this.$nextTick(scheduleRefresh)
+        return
+      }
+      scheduleRefresh()
+    },
+    logNativeVideoRects(reason = 'state') {
+      if (!this.isVideoCall) {
+        return
+      }
+      console.info('[ballshow-mobile][call-app]', 'video-view-layout-state', {
+        rev: CALL_APP_VIDEO_LAYOUT_REV,
+        reason,
+        nativeView: 'direct',
+        canvasType: this.nativeVideoCanvasType,
+        localVideoMode: this.localVideoMode,
+        remoteVideoMode: this.remoteVideoMode,
+        primary: this.preferLocalPrimary ? 'local' : 'remote',
+        localMounted: this.showVideoLocalFullscreen || this.showVideoLocalPiP,
+        localFullscreen: this.showVideoLocalFullscreen,
+        localPip: this.showVideoLocalPiP,
+        remoteMounted: this.showVideoRemoteFullscreen || this.showVideoRemotePiP,
+        remoteStreamId: this.session.remoteStreamId,
+        remoteVideoAvailable: this.session.remoteVideoAvailable,
+        localVideoMuted: this.session.localVideoMuted
+      })
+      console.info(
+        '[ballshow-mobile][call-app]',
+        `video-layout:${CALL_APP_VIDEO_LAYOUT_REV}|reason=${reason}|mode=${this.localVideoMode}/${this.remoteVideoMode}|primary=${this.preferLocalPrimary ? 'local' : 'remote'}|local=${this.showVideoLocalFullscreen || this.showVideoLocalPiP ? 1 : 0}|remote=${this.showVideoRemoteFullscreen || this.showVideoRemotePiP ? 1 : 0}|remoteVideo=${this.session.remoteVideoAvailable ? 1 : 0}|muted=${this.session.localVideoMuted ? 1 : 0}`
+      )
+    },
+    handleVideoPipTap() {
+      if (!this.showVideoPiPFrame || !this.hasRemoteVideo) {
+        return
+      }
+      const now = Date.now()
+      if (this.lastPipTapAt && now - this.lastPipTapAt <= 320) {
+        this.lastPipTapAt = 0
+        this.preferLocalPrimary = !this.preferLocalPrimary
+        console.info('[ballshow-mobile][call-app]', 'video-primary-toggle:done', {
+          primary: this.preferLocalPrimary ? 'local' : 'remote'
+        })
+        this.queueNativeVideoRefresh('video-primary-toggle')
+        this.logNativeVideoRects('video-primary-toggle')
+        return
+      }
+      this.lastPipTapAt = now
+    },
+    handleToggleMute() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      this.emitAppCommand({ action: 'toggle-mute' })
+    },
+    handleToggleCamera() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      this.emitAppCommand({ action: 'toggle-camera' })
+    },
+    handleSwitchCameraFacing() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      console.info('[ballshow-mobile][call-app]', 'switch-camera:command', {
+        localVideoMode: this.localVideoMode,
+        usingFrontCamera: this.session.usingFrontCamera
+      })
+      this.emitAppCommand({ action: 'switch-camera' })
+    },
+    handleShowVirtualBackground() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputBusy = false
+      this.audioOutputMenuVisible = false
+      uni.showToast({
+        title: '虚拟背景暂未开放',
+        icon: 'none'
+      })
+    },
+    getAudioOutputOptionLabel(route) {
+      const label = AUDIO_OUTPUT_TEXT[route] || '听筒'
+      return route === this.callState.audioRoute ? `${label}（当前）` : label
+    },
+    handleToggleAudioOutputMenu() {
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      if (this.audioOutputBusy) {
+        return
+      }
+      if (this.audioOutputMenuVisible) {
+        console.info('[ballshow-mobile][call-app]', 'toggleAudioOutputMenu:hide')
+        this.audioOutputMenuVisible = false
+        this.suppressMinimizeFab(320)
+        return
+      }
+
+      this.audioOutputOptions = getAppRtcSelectableAudioOutputs()
+      console.info('[ballshow-mobile][call-app]', 'toggleAudioOutputMenu:show', {
+        audioOutputOptions: this.audioOutputOptions,
+        audioRoute: this.callState.audioRoute
+      })
+      if (!this.audioOutputOptions.length) {
+        return
+      }
+      this.suppressMinimizeFab(1200)
+      this.audioOutputMenuVisible = true
+    },
+    closeAudioOutputMenu() {
+      if (!this.audioOutputMenuVisible || this.audioOutputBusy) {
+        return
+      }
+      this.minimizeRequested = false
+      this.clearAudioOutputCloseTimer()
+      this.audioOutputMenuVisible = false
+      this.suppressMinimizeFab(320)
+    },
+    async handleSelectAudioOutput(route) {
+      if (this.audioOutputBusy) {
+        return
+      }
+      console.info('[ballshow-mobile][call-app]', 'selectAudioOutput', {
+        route,
+        currentAudioRoute: this.callState.audioRoute
+      })
+      this.minimizeRequested = false
+      this.audioOutputBusy = true
+      this.suppressMinimizeFab(1200)
+      if (!route || route === this.callState.audioRoute) {
+        this.queueAudioOutputMenuClose(160)
+        return
+      }
+
+      try {
+        this.emitAppCommand({ action: 'set-audio-output', route })
+      } catch (error) {
+        console.warn('[ballshow-mobile][call-app] set audio output failed', error)
+        uni.showToast({
+          title: '切换失败，请重试',
+          icon: 'none'
+        })
+      } finally {
+        this.queueAudioOutputMenuClose(220)
+      }
+    }
+  }
+}
+</script>
+
+<style>
+.call-page {
+  flex: 1;
+  position: relative;
+  background-color: #edf7ff;
+}
+.call-page--voice {
+  background-color: #edf7ff;
+  background-image:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 34%),
+    radial-gradient(circle at 80% 12%, rgba(205, 226, 255, 0.86), transparent 26%),
+    linear-gradient(180deg, #edf7ff 0%, #cfe5ff 46%, #8dbbff 100%);
+}
+.call-page--video {
+  background-color: #05070c;
+}
+.call-shell {
+  flex: 1;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  justify-content: space-between;
+  padding: 52rpx 34rpx 52rpx;
+  background-color: #edf7ff;
+  background-image:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.88), transparent 32%),
+    radial-gradient(circle at 80% 12%, rgba(205, 226, 255, 0.84), transparent 24%),
+    linear-gradient(180deg, #edf7ff 0%, #cfe5ff 46%, #8dbbff 100%);
+  overflow: hidden;
+}
+.call-video {
+  position: absolute;
+  flex: 1;
+  overflow: hidden;
+  background-color: #05070c;
+}
+.call-video--remote { z-index: 1; }
+.call-video--placeholder { z-index: 2; }
+.call-video--local { z-index: 4; }
+.call-video--fullscreen {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.call-video--placeholder {
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(132, 159, 219, 0.3), transparent 28%),
+    linear-gradient(180deg, rgba(28, 35, 47, 0.96) 0%, rgba(10, 13, 20, 0.98) 100%);
+}
+.call-video--pip {
+  top: 108rpx;
+  right: 26rpx;
+  width: 206rpx;
+  height: 346rpx;
+  border-radius: 28rpx;
+  border-width: 4rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 24rpx 56rpx rgba(0, 0, 0, 0.28);
+  z-index: 5;
+}
+.call-video--hidden {
+  opacity: 0;
+  z-index: 0;
+}
+.call-native-video-baseline {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #111827;
+  z-index: 1;
+}
+.call-native-video-shell {
+  position: absolute;
+  overflow: hidden;
+  background-color: #05070c;
+}
+.call-native-video-shell--remote { z-index: 1; }
+.call-native-video-shell--local-screen { z-index: 3; }
+.call-native-video-shell--local-pip { z-index: 5; }
+.call-native-video {
+  position: absolute;
+  overflow: hidden;
+  background-color: #05070c;
+}
+.call-native-video--fullscreen {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+.call-native-video--remote { z-index: 1; }
+.call-native-video--local-screen { z-index: 3; }
+.call-native-video--local-pip {
+  z-index: 5;
+  border-radius: 4rpx;
+}
+.call-native-video--remote-pip {
+  z-index: 5;
+  border-radius: 4rpx;
+}
+.call-native-video--hidden {
+  top: -2000px;
+  left: -2000px;
+  width: 1px;
+  height: 1px;
+  z-index: 0;
+  opacity: 0;
+}
+.call-video-pip-frame {
+  position: absolute;
+  top: 108rpx;
+  right: 26rpx;
+  width: 206rpx;
+  height: 346rpx;
+  border-radius: 8rpx;
+  border-width: 6rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.96);
+  background-color: transparent;
+  z-index: 7;
+  box-shadow: 0 28rpx 72rpx rgba(0, 0, 0, 0.42);
+}
+.call-video-pip-tap-zone {
+  position: absolute;
+  border-radius: 10rpx;
+  z-index: 8;
+  background-color: rgba(0, 0, 0, 0);
+}
+.call-video__frame {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #05070c;
+}
+.call-video__frame--pip { border-radius: 28rpx; }
+.call-video__surface {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  background-color: #05070c;
+}
+.call-video__surface--screen {
+  width: 100%;
+  height: 100%;
+}
+.call-video__surface--pip {
+  width: 100%;
+  height: 100%;
+}
+.call-video__scrim {
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+}
+.call-video__scrim--top {
+  top: 0;
+  height: 300rpx;
+  background-image: linear-gradient(180deg, rgba(7, 10, 16, 0.72) 0%, rgba(7, 10, 16, 0) 100%);
+}
+.call-video__scrim--bottom {
+  bottom: 0;
+  height: 420rpx;
+  background-image: linear-gradient(180deg, rgba(7, 10, 16, 0) 0%, rgba(7, 10, 16, 0.82) 100%);
+}
+.call-video__camera-mask {
+  position: absolute;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(8, 11, 17, 0.7);
+}
+.call-video__camera-mask--screen {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.call-video__camera-mask--pip {
+  top: 126rpx;
+  right: 44rpx;
+  width: 170rpx;
+  height: 310rpx;
+  z-index: 6;
+  background-color: rgba(8, 11, 17, 0.78);
+}
+.call-video__camera-mask-text {
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+.call-video__camera-mask-text--pip { font-size: 20rpx; }
+.call-fab {
+  position: absolute;
+  top: 72rpx;
+  left: 12rpx;
+  z-index: 6;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 999rpx;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.78);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16rpx 38rpx rgba(42, 87, 170, 0.2);
+}
+.call-fab--video {
+  top: 84rpx;
+  left: 18rpx;
+  background-color: rgba(10, 13, 20, 0.34);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: none;
+}
+.call-fab__icon { width: 34rpx; height: 34rpx; }
+.call-hero {
+  position: relative;
+  z-index: 3;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 46rpx 0;
+  flex: 1;
+}
+.call-hero--incoming-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  padding: 220rpx 54rpx 0;
+  justify-content: flex-start;
+}
+.call-hero__avatar {
+  width: 184rpx;
+  height: 184rpx;
+  border-radius: 52rpx;
+  border-width: 6rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.28);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 22rpx 54rpx rgba(75, 124, 255, 0.18);
+}
+.call-hero__avatar--video {
+  width: 156rpx;
+  height: 156rpx;
+  border-radius: 42rpx;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20rpx 50rpx rgba(0, 0, 0, 0.18);
+}
+.call-hero__avatar--placeholder { align-items: center; justify-content: center; }
+.call-hero__avatar-text { font-size: 68rpx; font-weight: 800; color: #16305f; }
+.call-hero__avatar-text--video { color: #ffffff; }
+.call-hero__name {
+  margin-top: 18rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  color: #121826;
+}
+.call-hero__name--video { color: #ffffff; }
+.call-hero__status {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: rgba(18, 24, 38, 0.82);
+}
+.call-hero__status--video { color: rgba(255, 255, 255, 0.92); }
+.call-hero__desc {
+  width: 560rpx;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  line-height: 32rpx;
+  color: rgba(18, 24, 38, 0.58);
+  text-align: center;
+}
+.call-hero__desc--video { color: rgba(255, 255, 255, 0.72); }
+.call-video-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  align-items: center;
+  padding: 80rpx 48rpx 0;
+  margin-bottom: 14rpx;
+}
+.call-video-head__name {
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+.call-video-head__pill {
+  margin-top: 14rpx;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background-color: rgba(10, 13, 20, 0.42);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.call-video-head__pill-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+.call-video-head__hint {
+  width: 560rpx;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  line-height: 32rpx;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+.call-video-peer {
+  position: absolute;
+  top: 288rpx;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  align-items: center;
+  justify-content: center;
+  padding: 0 54rpx;
+}
+.call-video-peer__avatar {
+  width: 168rpx;
+  height: 168rpx;
+  border-radius: 46rpx;
+  border-width: 5rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.34);
+  background-color: rgba(12, 18, 34, 0.52);
+  box-shadow: 0 24rpx 58rpx rgba(0, 0, 0, 0.26);
+}
+.call-video-peer__avatar--placeholder {
+  align-items: center;
+  justify-content: center;
+}
+.call-video-peer__avatar-text {
+  font-size: 66rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+.call-video-peer__name {
+  margin-top: 18rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+}
+.call-video-peer__status {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.76);
+  text-align: center;
+}
+.call-actions {
+  position: relative;
+  z-index: 3;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 12rpx 12rpx 34rpx;
+}
+.call-actions--incoming { padding-right: 24rpx; padding-left: 24rpx; }
+.call-actions--video-incoming {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding-right: 36rpx;
+  padding-left: 36rpx;
+  padding-bottom: 88rpx;
+}
+.call-actions--incoming .call-action { flex: 1; }
+.call-action { flex: 1; align-items: center; margin: 0 8rpx; }
+.call-action--audio {
+  justify-content: flex-end;
+  position: relative;
+  z-index: 12;
+}
+.call-action__stack {
+  position: relative;
+  align-items: center;
+  justify-content: flex-end;
+}
+.call-action__trigger { align-items: center; }
+.call-action__icon {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 999rpx;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.98);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(42, 86, 166, 0.14);
+  box-shadow: 0 20rpx 52rpx rgba(31, 73, 149, 0.22);
+}
+.call-action__icon--active {
+  background-color: #325ed6;
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 20rpx 56rpx rgba(41, 82, 169, 0.32);
+}
+.call-action__icon--accept {
+  width: 124rpx;
+  height: 124rpx;
+  background-color: #22c55e;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.call-action__icon--danger {
+  background-color: #f45467;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.call-action__icon-image { width: 48rpx; height: 48rpx; }
+.call-action__label {
+  margin-top: 14rpx;
+  font-size: 21rpx;
+  font-weight: 800;
+  color: #121826;
+  text-align: center;
+}
+.call-action__label--light { color: #ffffff; }
+.audio-output-popover {
+  position: absolute;
+  right: -6rpx;
+  bottom: 142rpx;
+  width: 248rpx;
+  padding: 14rpx 12rpx;
+  border-radius: 26rpx;
+  background-color: rgba(255, 255, 255, 0.995);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(31, 75, 166, 0.1);
+  box-shadow: 0 22rpx 56rpx rgba(22, 48, 95, 0.18);
+}
+.audio-output-popover--busy { opacity: 0.96; }
+.audio-output-popover__item {
+  padding: 18rpx 18rpx;
+  border-radius: 20rpx;
+  align-items: center;
+  justify-content: center;
+}
+.audio-output-popover__item--disabled { opacity: 0.72; }
+.audio-output-popover__item--active {
+  background-color: rgba(50, 94, 214, 0.12);
+}
+.audio-output-popover__text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #121826;
+  text-align: center;
+}
+.audio-output-popover__text--active { color: #1f4ba6; }
+.call-video-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 0 28rpx 52rpx;
+}
+.call-video-actions__row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.call-video-actions__row--secondary { margin-top: 28rpx; }
+.call-video-action {
+  width: 184rpx;
+  align-items: center;
+}
+.call-video-action--audio { position: relative; }
+.call-video-action--hangup { width: 208rpx; }
+.call-video-action__trigger { align-items: center; }
+.call-video-action__icon {
+  width: 110rpx;
+  height: 110rpx;
+  border-radius: 999rpx;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.96);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.call-video-action__icon--active {
+  background-color: rgba(22, 32, 53, 0.92);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.call-video-action__icon--danger {
+  width: 124rpx;
+  height: 124rpx;
+  background-color: #f45467;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.call-video-action__icon--secondary {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 28rpx;
+  background-color: rgba(10, 13, 20, 0.36);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.call-video-action__icon-image { width: 48rpx; height: 48rpx; }
+.call-video-action__glyph {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+.call-video-action__label {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+  text-align: center;
+}
+.call-video-action__label--secondary { color: rgba(255, 255, 255, 0.76); }
+.call-sheet-mask {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9;
+  justify-content: flex-end;
+  align-items: center;
+  background-color: rgba(5, 7, 12, 0.16);
+}
+.call-sheet-mask--voice {
+  align-items: stretch;
+  background-color: transparent;
+}
+.audio-output-sheet {
+  width: 280rpx;
+  margin-bottom: 310rpx;
+  margin-left: 214rpx;
+  padding: 18rpx 16rpx;
+  border-radius: 30rpx;
+  background-color: rgba(255, 255, 255, 0.99);
+  border-width: 2rpx;
+  border-style: solid;
+  border-color: rgba(30, 64, 175, 0.1);
+  box-shadow: 0 24rpx 60rpx rgba(22, 48, 95, 0.22);
+}
+.audio-output-sheet--busy { opacity: 0.96; }
+.audio-output-sheet--voice {
+  position: absolute;
+  width: 224rpx;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  padding: 14rpx 12rpx;
+  border-radius: 26rpx;
+  left: 0;
+  bottom: 0;
+}
+.audio-output-sheet--video {
+  margin-bottom: 396rpx;
+  background-color: rgba(10, 13, 20, 0.92);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 28rpx 72rpx rgba(0, 0, 0, 0.28);
+}
+.audio-output-sheet__title {
+  padding: 8rpx 12rpx 14rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: rgba(18, 24, 38, 0.66);
+}
+.audio-output-sheet--video .audio-output-sheet__title {
+  color: rgba(255, 255, 255, 0.62);
+}
+.audio-output-sheet__item {
+  padding: 20rpx 18rpx;
+  border-radius: 22rpx;
+  align-items: center;
+  justify-content: center;
+}
+.audio-output-sheet__item--disabled { opacity: 0.72; }
+.audio-output-sheet__item--active {
+  background-color: rgba(50, 94, 214, 0.12);
+}
+.audio-output-sheet--video .audio-output-sheet__item--active {
+  background-color: rgba(102, 126, 234, 0.22);
+}
+.audio-output-sheet__text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #121826;
+}
+.audio-output-sheet__text--active { color: #1f4ba6; }
+.audio-output-sheet--video .audio-output-sheet__text {
+  color: rgba(255, 255, 255, 0.86);
+}
+.audio-output-sheet--video .audio-output-sheet__text--active {
+  color: #ffffff;
+}
+
+/* ===== B2 内嵌小窗模式样式 ===== */
+.call-page--inline-minimized {
+  background-color: transparent;
+  background-image: none;
+  border-radius: 14px;
+  overflow: hidden;
+}
+/* 视频通话页本身有 .call-page--video 的深黑色 #05070c 背景，
+   会在小窗下变成"全屏画面缩小版"中的黑色蒙板，必须显式覆盖。
+   nvue weex 不支持 !important，但同 specificity 后写者覆盖前者。 */
+.call-page.call-page--video.call-page--inline-minimized,
+.call-page--video.call-page--inline-minimized {
+  background-color: transparent;
+  background-image: none;
+}
+.call-inline-tap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99;
+  background-color: transparent;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 14px;
+}
+.call-inline-tap__hint {
+  background-color: rgba(10, 16, 30, 0.6);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 11px;
+  color: #ffffff;
+}
+/* Inline minimized 时强制隐藏所有非视频控件：
+   v-if 已卸载主要 UI，CSS 兜底处理来不及卸载的元素（如 transition/动画中的） */
+.call-page--inline-minimized .call-fab,
+.call-page--inline-minimized .call-fab--video,
+.call-page--inline-minimized .call-hero,
+.call-page--inline-minimized .call-hero--incoming-video,
+.call-page--inline-minimized .call-actions,
+.call-page--inline-minimized .call-actions--incoming,
+.call-page--inline-minimized .call-actions--video-incoming,
+.call-page--inline-minimized .call-video-head,
+.call-page--inline-minimized .call-video-peer,
+.call-page--inline-minimized .call-video-actions,
+.call-page--inline-minimized .call-video-actions__row,
+.call-page--inline-minimized .call-video__scrim,
+.call-page--inline-minimized .call-video__camera-mask,
+.call-page--inline-minimized .call-video-pip-frame,
+.call-page--inline-minimized .call-video-pip-tap-zone,
+.call-page--inline-minimized .call-video--placeholder,
+.call-page--inline-minimized .audio-output-sheet,
+.call-page--inline-minimized .audio-output-sheet-mask,
+.call-page--inline-minimized .call-sheet-mask {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+</style>

@@ -1,0 +1,79 @@
+.login-container {
+  --input-focus: #2563eb;
+  --font-color: #323232;
+  --font-color-sub: #666;
+  --bg-color: #fff;
+  --main-color: #323232;
+  --card-width: 360px;
+  --primary-color: #2563eb;
+  --landing-accent: 137, 170, 204;
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  background: #0b0d10;
+  font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+html.route-login {
+  height: auto;
+  min-height: 100%;
+  overflow-y: auto;
+}
+
+body.route-login,
+#app.route-login {
+  height: auto;
+  min-height: 100svh;
+  overflow: visible;
+}
+
+.landing-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow-x: clip;
+  color: #24282d;
+  background: #fff;
+}
+
+.landing-screen button,
+.landing-screen a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.landing-screen :is(button, a):focus-visible {
+  outline: 2px solid #779dd0;
+  outline-offset: 6px;
+}
+
+.auth-screen {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+.auth-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 0%, #202020 0%, #111 42%, #070707 100%);
+}
+
+.auth-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(circle at 52% -10%, rgba(255, 255, 255, 0.2), transparent 48%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.28));
+}
+
+.auth-rays,
+.auth-screen > .light-rays-container.auth-rays {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  opacity: 1.14;
+}

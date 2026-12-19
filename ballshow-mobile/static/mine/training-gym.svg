@@ -1,0 +1,35 @@
+<svg width="640" height="360" viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gym-bg" x1="72" y1="32" x2="566" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F3F8FF"/>
+      <stop offset="0.54" stop-color="#DCEBFF"/>
+      <stop offset="1" stop-color="#C5DCFF"/>
+    </linearGradient>
+    <linearGradient id="gym-band" x1="126" y1="110" x2="534" y2="314" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9AD8FF" stop-opacity="0.82"/>
+      <stop offset="1" stop-color="#3251C5" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="40" fill="url(#gym-bg)"/>
+  <circle cx="532" cy="94" r="74" fill="#FFFFFF" fill-opacity="0.28"/>
+  <circle cx="150" cy="84" r="62" fill="#8BA8FF" fill-opacity="0.18"/>
+  <path d="M68 284C140 238 216 214 298 214C390 214 472 178 564 104" stroke="#FFFFFF" stroke-opacity="0.46" stroke-width="16" stroke-linecap="round"/>
+  <path d="M72 314H572" stroke="#2144BA" stroke-opacity="0.14" stroke-width="16" stroke-linecap="round"/>
+  <g opacity="0.94">
+    <rect x="414" y="128" width="144" height="22" rx="11" fill="#2548C0"/>
+    <rect x="434" y="104" width="16" height="70" rx="8" fill="#2548C0"/>
+    <rect x="522" y="104" width="16" height="70" rx="8" fill="#2548C0"/>
+    <rect x="400" y="114" width="34" height="52" rx="17" fill="#2548C0"/>
+    <rect x="538" y="114" width="34" height="52" rx="17" fill="#2548C0"/>
+  </g>
+  <g transform="translate(146 74)">
+    <circle cx="108" cy="52" r="28" fill="#F9FCFF"/>
+    <path d="M88 228L112 138L146 112L174 146L156 230" stroke="#2448C1" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 98L208 80" stroke="#2448C1" stroke-width="18" stroke-linecap="round"/>
+    <path d="M112 138L72 104" stroke="#2448C1" stroke-width="16" stroke-linecap="round"/>
+    <path d="M144 114L112 74" stroke="#2448C1" stroke-width="16" stroke-linecap="round"/>
+    <path d="M206 80L240 78" stroke="#5A77E0" stroke-width="12" stroke-linecap="round"/>
+    <path d="M70 236L86 238" stroke="#5A77E0" stroke-width="14" stroke-linecap="round"/>
+  </g>
+  <path d="M96 120C156 168 238 188 342 180C438 172 508 194 554 236" stroke="url(#gym-band)" stroke-opacity="0.38" stroke-width="10" stroke-linecap="round" stroke-dasharray="6 16"/>
+</svg>

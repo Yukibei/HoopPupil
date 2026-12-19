@@ -1,0 +1,47 @@
+/* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/new-crab-79
+MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+.news-page { max-width: 1260px; min-height: calc(100vh - 120px); margin: 0 auto; padding: 24px 30px 60px; border-radius: 20px; background: linear-gradient(180deg, #eef8ff 0, #f7fbfe 420px, #f4f9fc 100%); }
+.news-page.news-article-mode { max-width: 1120px; padding-top: 24px; }
+.news-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding: 15px 0 25px; }
+.news-heading__eyebrow { margin: 0 0 8px; color: var(--bs-primary); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.news-heading h1 { margin: 0; color: var(--el-text-color-primary); font-size: clamp(30px, 3vw, 42px); line-height: 1.2; }
+.news-heading p:last-child { margin: 9px 0 0; color: var(--bs-text-secondary); font-size: 14px; }
+.news-heading__count { padding-bottom: 5px; color: var(--bs-text-secondary); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.news-browser { margin-top: 28px; padding: 26px 30px 30px; border: 1px solid #dcebf5; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px rgb(25 83 120 / 6%); }
+.news-browser__top, .news-browser__filters { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.news-browser__top { border-bottom: 1px solid var(--bs-border); }
+.news-browser__tabs, .news-browser__types { display: flex; flex-wrap: wrap; gap: 24px; }
+.news-browser__tabs button, .news-browser__types button, .news-list-heading button, .news-publish { border: 0; background: transparent; color: var(--bs-text-secondary); font: inherit; cursor: pointer; }
+.news-browser__tabs button { position: relative; padding: 0 2px 15px; font-size: 15px; font-weight: 600; }
+.news-browser__tabs button.is-active { color: var(--el-text-color-primary); }
+.news-browser__tabs button.is-active::after { content: ''; position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--bs-primary); }
+.news-publish { padding-bottom: 15px; color: var(--bs-primary); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.news-browser__filters { padding: 20px 0 25px; }
+.news-browser__types { gap: 8px; }
+.news-browser__types button { padding: 8px 11px; border-radius: 5px; font-size: 13px; }
+.news-browser__types button.is-active { background: #e5f5fc; color: #075f9c; font-weight: 700; }
+.news-search { display: flex; align-items: center; width: min(300px, 100%); border: 1px solid var(--bs-border); border-radius: 8px; }
+.news-search :deep(.el-input__wrapper) { background: transparent; box-shadow: none; }
+.news-search button { display: grid; place-items: center; width: 38px; height: 34px; padding: 8px; border: 0; background: transparent; color: var(--bs-text-secondary); cursor: pointer; }
+.news-search button svg { width: 17px; }
+.news-list-heading { display: flex; justify-content: space-between; align-items: baseline; margin: 4px 0 10px; }
+.news-list-heading h2 { margin: 0; color: var(--el-text-color-primary); font-size: 19px; }
+.news-list-heading button { color: var(--bs-primary); font-size: 13px; }
+.news-list { display: grid; }
+.news-pagination { margin-top: 24px; }
+.news-service-note { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 16px 0; padding: 12px 14px; border: 1px solid #cfe6f4; border-radius: 8px; background: #f2faff; color: #425c70; font-size: 13px; }
+.news-service-note button, .news-empty button { border: 0; background: transparent; color: var(--bs-primary); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.news-loading { padding: 25px 0; color: var(--bs-text-secondary); }
+.news-empty { padding: 50px 20px; border-top: 1px solid var(--bs-border); text-align: center; }
+.news-empty h2 { color: var(--el-text-color-primary); font-size: 19px; }
+.news-empty p { color: var(--bs-text-secondary); font-size: 13px; }
+.news-browser button:focus-visible { outline: 2px solid var(--bs-primary); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .news-page { padding: 18px 14px 35px; border-radius: 12px; }
+  .news-browser { padding: 20px 17px; }
+  .news-heading { align-items: start; flex-wrap: wrap; }
+  .news-heading__count { white-space: normal; }
+  .news-browser__filters { align-items: stretch; flex-direction: column; }
+  .news-browser__tabs { gap: 16px; }
+  .news-search { width: 100%; }
+}

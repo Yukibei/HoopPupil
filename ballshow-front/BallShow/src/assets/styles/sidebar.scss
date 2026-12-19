@@ -1,0 +1,495 @@
+// =====================================================
+// 星瞳篮途 - 侧边栏样式
+// =====================================================
+
+@use './variables.module.scss' as vars;
+
+#app {
+
+  .main-container {
+    height: 100%;
+    transition: margin-left .28s;
+    margin-left: vars.$base-sidebar-width;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sidebarHide {
+    margin-left: 0!important;
+  }
+
+  .sidebar-container {
+    transition: width 0.28s;
+    width: vars.$base-sidebar-width !important;
+    height: 100%;
+    position: fixed;
+    font-size: 0px;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1001;
+    overflow: hidden;
+    --sidebar-bg: var(--bs-menu-bg, var(--bs-bg-dark));
+    --sidebar-border: var(--bs-border);
+    --sidebar-text: var(--bs-menu-text, var(--bs-text-secondary));
+    --sidebar-hover-bg: var(--bs-menu-hover, var(--bs-bg-dark-hover));
+    --sidebar-hover-text: var(--bs-text-primary);
+    --sidebar-icon-hover: var(--bs-menu-active, var(--bs-primary));
+    --sidebar-active-text: var(--bs-menu-active, var(--bs-primary));
+    --sidebar-active-bg: var(--bs-bg-darker, var(--bs-bg-dark-hover));
+    --sidebar-active-indicator: var(--bs-menu-active, var(--bs-primary));
+    --sidebar-popup-bg: var(--bs-menu-bg, var(--bs-bg-dark));
+    --sidebar-popup-shadow: var(--bs-shadow-lg);
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--sidebar-border, var(--bs-border));
+
+    &.sidebar-inner-style {
+      .inner-style-menu {
+        padding: 24px 16px;
+        .el-menu-item,
+        .el-sub-menu__title {
+          height: 48px;
+          line-height: 48px;
+          border-radius: 8px;
+          margin-bottom: 4px;
+        }
+        .el-sub-menu .el-menu-item {
+          height: 42px;
+          line-height: 42px;
+          min-width: auto;
+          padding-left: 48px !important;
+        }
+      }
+    }
+
+    // reset element-ui css
+    .horizontal-collapse-transition {
+      transition: 0s width ease-in-out, 0s padding-left ease-in-out, 0s padding-right ease-in-out;
+    }
+
+    .scrollbar-wrapper {
+      overflow-x: hidden !important;
+    }
+
+    .el-scrollbar__bar.is-vertical {
+      right: 0px;
+    }
+
+    .el-scrollbar {
+      height: 100%;
+    }
+
+    &.has-logo {
+      .el-scrollbar {
+        height: calc(100% - 56px);
+      }
+      &.sidebar-inner-style:not(.is-collapse) .el-scrollbar {
+        height: calc(100% - 76px);
+      }
+    }
+
+    .is-horizontal {
+      display: none;
+    }
+
+    .el-menu a {
+      display: inline-block;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .svg-icon {
+      margin-right: 12px !important;
+      font-size: 18px;
+    }
+
+    .el-menu {
+      border: none;
+      height: 100%;
+      width: 100% !important;
+      background-color: transparent;
+    }
+
+    .el-menu-item, .menu-title {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+      color: var(--sidebar-text);
+      transition: all var(--bs-transition-base);
+    }
+
+    .el-menu-item .el-menu-tooltip__trigger {
+      display: inline-block !important;
+    }
+
+    // 菜单项
+    .el-menu-item {
+      height: 48px;
+      line-height: 48px;
+      position: relative;
+      
+      &:hover {
+        background-color: var(--sidebar-hover-bg) !important;
+        color: var(--sidebar-hover-text);
+        
+        .svg-icon {
+          color: var(--sidebar-icon-hover);
+        }
+      }
+      
+      &.is-active {
+        color: var(--sidebar-active-text) !important;
+        background-color: var(--sidebar-active-bg) !important;
+        
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 3px;
+          height: 24px;
+          background: var(--sidebar-active-indicator);
+          border-radius: 0 2px 2px 0;
+        }
+        
+        .svg-icon {
+          color: var(--sidebar-active-text);
+        }
+      }
+    }
+
+    // 子菜单
+    .el-sub-menu {
+      &__title {
+        height: 48px;
+        line-height: 48px;
+        color: var(--sidebar-text);
+        transition: all var(--bs-transition-base);
+        
+        &:hover {
+          background-color: var(--sidebar-hover-bg) !important;
+          color: var(--sidebar-hover-text);
+          
+          .svg-icon {
+            color: var(--sidebar-icon-hover);
+          }
+        }
+        
+        .el-sub-menu__icon-arrow {
+          color: var(--bs-text-tertiary);
+        }
+      }
+      
+      &.is-active {
+        > .el-sub-menu__title {
+          color: var(--sidebar-active-text) !important;
+          background-color: var(--sidebar-active-bg) !important;
+          
+          &::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 24px;
+            background: var(--sidebar-active-indicator);
+            border-radius: 0 2px 2px 0;
+          }
+
+          .svg-icon {
+            color: var(--sidebar-active-text);
+          }
+
+          .menu-title,
+          .el-sub-menu__icon-arrow {
+            color: var(--sidebar-active-text) !important;
+          }
+        }
+      }
+    }
+
+    // 子菜单展开动画
+    .el-sub-menu__title {
+      .el-icon {
+        transition: transform var(--bs-transition-base);
+      }
+    }
+    
+    .el-sub-menu.is-opened {
+      > .el-sub-menu__title .el-icon {
+        transform: rotate(180deg);
+      }
+    }
+
+    // 嵌套子菜单
+    .nest-menu {
+      .el-sub-menu__title {
+        background-color: transparent !important;
+      }
+      
+      .el-menu-item {
+        height: 42px;
+        line-height: 42px;
+        padding-left: 20px !important;
+        
+        &:hover {
+          background-color: var(--sidebar-hover-bg) !important;
+        }
+        
+        &.is-active {
+          background-color: var(--sidebar-active-bg) !important;
+        }
+      }
+    }
+  }
+
+  // 收起侧边栏
+  .hideSidebar {
+    .sidebar-container {
+      width: 54px !important;
+
+      .sidebar-logo-container {
+        .sidebar-title {
+          display: none;
+        }
+      }
+
+      // 收起时去掉菜单左右内边距，方便 logo/图标居中
+      &.is-collapse .inner-style-menu {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+    }
+
+    .main-container {
+      margin-left: 54px;
+    }
+
+    // 收起时 logo 在 54px 宽度内视觉居中（不贴左）
+    .sidebar-logo-container.collapse {
+      padding: 0 !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+
+      .sidebar-logo-link {
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+      }
+
+      .logo-icon {
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    }
+
+    .sub-menu-title-noDropdown {
+      padding: 0 !important;
+      position: relative;
+
+      .el-tooltip {
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center;
+        width: 100%;
+
+        .svg-icon,
+        .menu-icon {
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+      }
+    }
+
+    .el-sub-menu {
+      overflow: hidden;
+
+      & > .el-sub-menu__title {
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center;
+
+        .svg-icon,
+        .menu-icon {
+          margin-left: 0 !important;
+          margin-right: 0 !important;
+        }
+      }
+    }
+
+    // 收起时：图标固定尺寸，避免显得过大
+    .el-menu--collapse {
+      .el-menu-item {
+        padding: 0 !important;
+        justify-content: center !important;
+        display: flex !important;
+
+        > .el-menu-tooltip__trigger {
+          padding: 0 !important;
+          justify-content: center !important;
+          width: 100% !important;
+          display: flex !important;
+        }
+
+        .svg-icon,
+        .menu-icon {
+          margin: 0 !important;
+          visibility: visible !important;
+          display: inline-block !important;
+          flex-shrink: 0;
+          width: 20px !important;
+          height: 20px !important;
+          min-width: 20px !important;
+          min-height: 20px !important;
+          max-width: 20px !important;
+          max-height: 20px !important;
+        }
+
+        .menu-title {
+          display: none !important;
+        }
+      }
+
+      // 有子标题的父级：图标与单级菜单严格同一条竖线居中，箭头绝对定位贴右
+      .el-sub-menu > .el-sub-menu__title {
+        padding: 0 !important;
+        justify-content: center !important;
+        display: flex !important;
+        position: relative !important;
+
+        > span {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 100% !important;
+          height: 100% !important;
+          visibility: visible !important;
+          overflow: visible !important;
+        }
+
+        .svg-icon,
+        .menu-icon {
+          margin: 0 auto !important;
+          visibility: visible !important;
+          display: inline-block !important;
+          flex-shrink: 0;
+          width: 20px !important;
+          height: 20px !important;
+          min-width: 20px !important;
+          min-height: 20px !important;
+          max-width: 20px !important;
+          max-height: 20px !important;
+        }
+
+        .el-sub-menu__icon-arrow {
+          position: absolute !important;
+          right: 4px !important;
+          top: 50% !important;
+          transform: translateY(-50%) !important;
+          margin: 0 !important;
+          font-size: 12px;
+        }
+
+        .menu-title {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+          overflow: hidden !important;
+          visibility: hidden !important;
+          position: absolute !important;
+        }
+      }
+    }
+  }
+
+  .el-menu--collapse .el-menu .el-sub-menu {
+    min-width: vars.$base-sidebar-width !important;
+  }
+
+  // mobile responsive
+  .mobile {
+    .main-container {
+      margin-left: 0px;
+    }
+
+    .sidebar-container {
+      transition: transform .28s;
+      width: vars.$base-sidebar-width !important;
+    }
+
+    &.hideSidebar {
+      .sidebar-container {
+        pointer-events: none;
+        transition-duration: 0.3s;
+        transform: translate3d(-(vars.$base-sidebar-width), 0, 0);
+      }
+    }
+  }
+
+  .withoutAnimation {
+
+    .main-container,
+    .sidebar-container {
+      transition: none;
+    }
+  }
+}
+
+// 垂直菜单（弹出）
+.el-menu--vertical {
+  &>.el-menu {
+    .svg-icon {
+      margin-right: 16px;
+    }
+  }
+
+  .nest-menu .el-sub-menu>.el-sub-menu__title,
+  .el-menu-item {
+    &:hover {
+      background-color: var(--sidebar-hover-bg) !important;
+      color: var(--sidebar-hover-text);
+    }
+  }
+
+  // 弹出菜单样式
+  >.el-menu--popup {
+    max-height: 100vh;
+    overflow-y: auto;
+    background-color: var(--sidebar-popup-bg, var(--sidebar-bg));
+    border: 1px solid var(--sidebar-border, var(--bs-border));
+    border-radius: var(--bs-radius-card);
+    box-shadow: var(--sidebar-popup-shadow, var(--bs-shadow-lg));
+    padding: 8px 0;
+
+    &::-webkit-scrollbar-track-piece {
+      background: var(--sidebar-popup-bg, var(--sidebar-bg));
+    }
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--bs-border);
+      border-radius: 20px;
+    }
+    
+    .el-menu-item {
+      color: var(--sidebar-text);
+      
+      &:hover {
+        background-color: var(--sidebar-hover-bg);
+        color: var(--sidebar-hover-text);
+      }
+      
+      &.is-active {
+        color: var(--sidebar-active-text) !important;
+        background-color: var(--sidebar-active-bg) !important;
+      }
+    }
+  }
+}

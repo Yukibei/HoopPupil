@@ -1,0 +1,59 @@
+@mixin surface-card(
+  $background: var(--surface-card-strong, rgba(255, 255, 255, 0.94)),
+  $radius: var(--radius-card, 28rpx),
+  $border: var(--surface-card-border, rgba(15, 23, 42, 0.08)),
+  $shadow: var(--surface-card-shadow, 0 12rpx 32rpx rgba(15, 23, 42, 0.06))
+) {
+  border-radius: $radius;
+  border: 2rpx solid $border;
+  background: $background;
+  box-shadow: $shadow;
+  backdrop-filter: blur(28rpx);
+}
+
+@mixin pill(
+  $background: var(--shell-pill-background, rgba(52, 120, 246, 0.08)),
+  $color: var(--shell-accent, #3478f6),
+  $border: var(--shell-pill-border, rgba(52, 120, 246, 0.12))
+) {
+  width: fit-content;
+  padding: 10rpx 18rpx;
+  border-radius: var(--radius-pill, 999rpx);
+  border: 2rpx solid $border;
+  background: $background;
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: $color;
+}
+
+@mixin press-feedback() {
+  transition:
+    transform 120ms ease,
+    opacity 120ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+
+  &:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+}
+
+@mixin heading($size: 34rpx) {
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: $size;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.4rpx;
+  color: var(--shell-text-strong, #111827);
+}
+
+@mixin body($size: 24rpx, $color: var(--shell-text-body, #475569)) {
+  font-family: var(--app-body-font, 'PingFang SC', sans-serif);
+  font-size: $size;
+  line-height: 1.64;
+  color: $color;
+}

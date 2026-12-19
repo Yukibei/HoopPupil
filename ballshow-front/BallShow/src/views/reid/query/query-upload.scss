@@ -1,0 +1,122 @@
+.upload-section {
+  margin-bottom: var(--bs-spacing-lg);
+  position: relative;
+}
+
+.reid-uploader :deep(.el-upload-dragger) {
+  padding: 20px 16px;
+  border-radius: var(--bs-radius-card);
+  border: 2px dashed var(--bs-border);
+  background: var(--bs-bg-dark-hover);
+  transition: all var(--bs-transition-base);
+  width: 100%;
+  height: 200px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 有预览时：动态高度方框，根据图片比例适配减少留白 */
+.upload-dragger-wrap {
+  width: 100%;
+  min-height: 160px;
+}
+
+.upload-dragger-wrap .reid-uploader :deep(.el-upload-dragger) {
+  padding: 8px;
+  height: 100% !important;
+  min-height: 160px;
+}
+
+.upload-dragger-wrap .preview-wrapper {
+  width: 100%;
+  height: 100%;
+}
+
+.upload-dragger-wrap .preview-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.reid-uploader :deep(.el-upload-dragger:hover) {
+  border-color: var(--bs-primary);
+  background: color-mix(in srgb, var(--bs-primary) 8%, transparent);
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bs-spacing-xs);
+  color: var(--bs-text-tertiary);
+  width: 100%;
+}
+
+.upload-text {
+  font-size: var(--bs-font-sm);
+  font-weight: 500;
+  color: var(--bs-text-secondary);
+}
+
+.upload-hint {
+  font-size: var(--bs-font-xs);
+  color: var(--bs-text-tertiary);
+}
+
+.preview-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: var(--bs-radius-button);
+  overflow: hidden;
+}
+
+.preview-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--bs-radius-button);
+}
+
+.preview-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: var(--bs-radius-button);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: var(--bs-font-xs);
+  opacity: 0;
+  transition: opacity var(--bs-transition-base);
+}
+
+.reid-uploader:hover .preview-mask {
+  opacity: 1;
+}
+
+.clear-btn {
+  margin-top: var(--bs-spacing-md);
+  min-width: 124px;
+  width: auto;
+}
+
+.replace-input {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 参数区域 */

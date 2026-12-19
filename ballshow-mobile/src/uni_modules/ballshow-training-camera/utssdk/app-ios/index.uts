@@ -1,0 +1,118 @@
+import {
+  NativeCaptureModule,
+  NativeCaptureErrorCallback,
+  NativeCaptureEventResult,
+  NativeCaptureFacing,
+  NativeFrameStatCallback,
+  NativePoseResultCallback,
+  NativeCapturePhotoOptions,
+  NativeCapturePhotoResult,
+  NativeCapturePreviewSurfaceResult,
+  NativeCaptureStartOptions,
+  NativeCaptureStartResult,
+  NativeCaptureStopResult,
+  NativeCaptureSwitchResult
+} from '../interface.uts'
+
+const NOT_IMPLEMENTED = 'ballshow-training-camera iOS UTS 实现尚未接入，请补充 utssdk/app-ios/index.uts。'
+
+export async function startPreview(options: NativeCaptureStartOptions | null = null): Promise<NativeCaptureStartResult> {
+  console.log('[NATIVE-CAM] ios:startPreview:stub', options)
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function start(options: NativeCaptureStartOptions | null = null): Promise<NativeCaptureStartResult> {
+  console.log('[NATIVE-CAM] ios:start:stub', options)
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function stopPreview(): Promise<NativeCaptureStopResult> {
+  console.log('[NATIVE-CAM] ios:stopPreview:stub')
+  return stop()
+}
+
+export async function stop(): Promise<NativeCaptureStopResult> {
+  console.log('[NATIVE-CAM] ios:stop:stub')
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function reset(reason: string | null = null): Promise<NativeCaptureStopResult> {
+  console.log('[NATIVE-CAM] ios:reset:stub', reason)
+  return stop()
+}
+
+export async function takePhoto(options: NativeCapturePhotoOptions | null = null): Promise<NativeCapturePhotoResult> {
+  console.log('[NATIVE-CAM] ios:takePhoto:stub', options)
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function switchCamera(_facing: NativeCaptureFacing | null = null): Promise<NativeCaptureSwitchResult> {
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function setPreviewSurface(viewId: string): Promise<NativeCapturePreviewSurfaceResult> {
+  return {
+    ok: false,
+    viewId,
+    attached: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export function onFrameStat(_callback: NativeFrameStatCallback): NativeCaptureEventResult {
+  return { ok: false, errorMessage: NOT_IMPLEMENTED }
+}
+
+export function offFrameStat(_callback: NativeFrameStatCallback | null = null): NativeCaptureEventResult {
+  return { ok: true }
+}
+
+export function onPoseResult(_callback: NativePoseResultCallback): NativeCaptureEventResult {
+  return { ok: false, errorMessage: NOT_IMPLEMENTED }
+}
+
+export function offPoseResult(_callback: NativePoseResultCallback | null = null): NativeCaptureEventResult {
+  return { ok: true }
+}
+
+export function onError(_callback: NativeCaptureErrorCallback): NativeCaptureEventResult {
+  return { ok: false, errorMessage: NOT_IMPLEMENTED }
+}
+
+export function offError(_callback: NativeCaptureErrorCallback | null = null): NativeCaptureEventResult {
+  return { ok: true }
+}
+
+const UniNativeCapture: NativeCaptureModule = {
+  start: (options: NativeCaptureStartOptions | null): Promise<NativeCaptureStartResult> => start(options),
+  stop: (): Promise<NativeCaptureStopResult> => stop(),
+  setPreviewSurface: (viewId: string): Promise<NativeCapturePreviewSurfaceResult> => setPreviewSurface(viewId),
+  reset: (reason: string | null): Promise<NativeCaptureStopResult> => reset(reason),
+  onFrameStat: (callback: NativeFrameStatCallback): NativeCaptureEventResult => onFrameStat(callback),
+  offFrameStat: (callback: NativeFrameStatCallback | null): NativeCaptureEventResult => offFrameStat(callback),
+  onPoseResult: (callback: NativePoseResultCallback): NativeCaptureEventResult => onPoseResult(callback),
+  offPoseResult: (callback: NativePoseResultCallback | null): NativeCaptureEventResult => offPoseResult(callback),
+  onError: (callback: NativeCaptureErrorCallback): NativeCaptureEventResult => onError(callback),
+  offError: (callback: NativeCaptureErrorCallback | null): NativeCaptureEventResult => offError(callback),
+  startPreview: (options: NativeCaptureStartOptions | null): Promise<NativeCaptureStartResult> => startPreview(options),
+  stopPreview: (): Promise<NativeCaptureStopResult> => stopPreview(),
+  takePhoto: (options: NativeCapturePhotoOptions | null): Promise<NativeCapturePhotoResult> => takePhoto(options),
+  switchCamera: (facing: NativeCaptureFacing | null): Promise<NativeCaptureSwitchResult> => switchCamera(facing)
+}
+
+export default UniNativeCapture

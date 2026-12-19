@@ -1,0 +1,451 @@
+import ImageFormat from 'android.graphics.ImageFormat'
+import SystemClock from 'android.os.SystemClock'
+import CameraCaptureSession from 'android.hardware.camera2.CameraCaptureSession'
+import CameraDevice from 'android.hardware.camera2.CameraDevice'
+import CameraMetadata from 'android.hardware.camera2.CameraMetadata'
+import CaptureRequest from 'android.hardware.camera2.CaptureRequest'
+import CameraManager from 'android.hardware.camera2.CameraManager'
+import Image from 'android.media.Image'
+import ImageReader from 'android.media.ImageReader'
+import Handler from 'android.os.Handler'
+import Surface from 'android.view.Surface'
+import ArrayList from 'java.util.ArrayList'
+import { NativeCaptureBackend, NativeCaptureFacing, NativeCaptureStartOptions, NativeCaptureStartResult, NativeCaptureStopResult, NativeCaptureSwitchResult } from '../interface.uts'
+import { chooseOutputSize, findCameraId, resolveCameraManager, resolveImageRotationDegrees, resolvePreviewRotationDegrees } from './camera2CameraSelector.uts'
+import { DEFAULT_FPS, DEFAULT_HEIGHT, DEFAULT_WIDTH, MAX_FPS, MIN_FPS, MIN_HEIGHT, MIN_WIDTH, normalizeInt, resolveFacing, resolveOptionNumber } from './camera2FrameSourceOptions.uts'
+import { configureCamera2FrameEvents, emitFrameStat, emitNativeError, NativeErrorEmitter, NativeFrameStatEmitter } from './camera2FrameEvents.uts'
+import { ensureCameraThread, getCameraHandler, releaseCameraThread } from './camera2Thread.uts'
+import { startCamera2PoseLandmarker, stopCamera2PoseLandmarker, submitCamera2PoseImage, yuv420ImageToBitmap } from './camera2PoseLandmarker.uts'
+import { startCamera2BallDetector, stopCamera2BallDetector, shouldSubmitCamera2BallFrame, submitCamera2BallBitmap } from './camera2BallDetector.uts'
+import { configurePoseDownscaleRequester } from './camera2PosePerformance.uts'
+import {
+  configureCamera2PreviewSurface,
+  configureCamera2PreviewSurfaceDestroyed,
+  getCamera2PreviewSurface,
+  updateCamera2PreviewOutput
+} from './camera2PreviewSurface.uts'
+
+const BACKEND: NativeCaptureBackend = 'camera2'
+const IMAGE_READER_MAX_IMAGES: Int = 4
+
+let imageReader: ImageReader | null = null
+let cameraDevice: CameraDevice | null = null
+let captureSession: CameraCaptureSession | null = null
+let activeCameraId = ''
+let activeFacing: NativeCaptureFacing = 'front'
+let activeWidth: Int = DEFAULT_WIDTH
+let activeHeight: Int = DEFAULT_HEIGHT
+let activeFps: Int = DEFAULT_FPS
+let activeRotationDegrees: Int = 0
+let frameSeq: Int = 0
+let running = false
+let lastFrameAt: number = 0
+let poseDownscalePending = false
+let activeStartOptions: NativeCaptureStartOptions | null = null
+let sourceGeneration: Int = 0
+let sessionConfiguring = false
+
+export const configureCamera2FrameSource = (nextFrameStatEmitter: NativeFrameStatEmitter, nextErrorEmitter: NativeErrorEmitter) => {
+  configureCamera2FrameEvents(nextFrameStatEmitter, nextErrorEmitter)
+}
+
+configurePoseDownscaleRequester(() => {
+  poseDownscalePending = true
+})
+
+configureCamera2PreviewSurface(() => {
+  if (!running || cameraDevice == null || imageReader == null) return
+  if (sessionConfiguring) {
+    console.log('[NATIVE-CAM] camera2:preview-surface-ready:skip-session-configuring')
+    return
+  }
+  createCamera2CaptureSession('preview-surface-ready')
+})
+
+configureCamera2PreviewSurfaceDestroyed(() => {
+  if (!running) return
+  console.warn('[NATIVE-CAM] camera2:preview:surface-destroyed-stop', {
+    cameraId: activeCameraId,
+    facing: activeFacing
+  })
+  stopCamera2FrameSource()
+})
+
+const isActiveGeneration = (generation: Int): boolean => {
+  return running && generation == sourceGeneration
+}
+
+const resetCamera2FrameSource = (reason: string): NativeCaptureStopResult => {
+  sourceGeneration += 1
+  running = false
+  sessionConfiguring = false
+  activeStartOptions = null
+  poseDownscalePending = false
+  stopCamera2PoseLandmarker()
+  stopCamera2BallDetector()
+  releaseCameraResources()
+  releaseCameraThread()
+  console.log('[NATIVE-CAM] camera2:reset', {
+    reason,
+    generation: sourceGeneration,
+    frameSeq,
+    lastFrameAt
+  })
+  return { ok: true }
+}
+
+const closeImage = (image: Image | null) => {
+  if (image == null) return
+  try { image.close() } catch (_error) {}
+}
+
+const releaseCameraResources = () => {
+  if (captureSession != null) {
+    try { captureSession!.stopRepeating() } catch (_error) {}
+    try { captureSession!.close() } catch (_error) {}
+    captureSession = null
+  }
+  if (cameraDevice != null) {
+    try { cameraDevice!.close() } catch (_error) {}
+    cameraDevice = null
+  }
+  if (imageReader != null) {
+    try { imageReader!.close() } catch (_error) {}
+    imageReader = null
+  }
+}
+
+const buildCaptureSurfaces = (): ArrayList<Surface> => {
+  const surfaces = new ArrayList<Surface>()
+  surfaces.add(imageReader!.getSurface())
+  const previewSurface = getCamera2PreviewSurface()
+  if (previewSurface != null) surfaces.add(previewSurface)
+  return surfaces
+}
+
+const addCaptureTargets = (builder: CaptureRequest.Builder): Int => {
+  builder.addTarget(imageReader!.getSurface())
+  const previewSurface = getCamera2PreviewSurface()
+  if (previewSurface == null) return 1
+  builder.addTarget(previewSurface)
+  return 2
+}
+
+const createCamera2CaptureSession = (reason: string) => {
+  if (!running || cameraDevice == null || imageReader == null) return
+  try {
+    if (captureSession != null) {
+      try { captureSession!.stopRepeating() } catch (_error) {}
+      try { captureSession!.close() } catch (_error) {}
+      captureSession = null
+    }
+    sessionConfiguring = true
+    cameraDevice!.createCaptureSession(buildCaptureSurfaces(), new BallshowCaptureSessionCallback(sourceGeneration), getCameraHandler())
+    console.log('[NATIVE-CAM] camera2:create-capture-session', {
+      reason,
+      hasPreviewSurface: getCamera2PreviewSurface() != null
+    })
+  } catch (error) {
+    sessionConfiguring = false
+    emitNativeError('CREATE_CAPTURE_SESSION_FAILED', error != null ? error.toString() : '创建 Camera2 会话失败')
+  }
+}
+
+const buildPoseDownscaleOptions = (): NativeCaptureStartOptions => {
+  return {
+    cameraFacing: activeFacing,
+    width: 640,
+    height: 360,
+    fps: activeFps,
+    poseEnabled: activeStartOptions?.poseEnabled,
+    poseTargetFps: activeStartOptions?.poseTargetFps,
+    poseModelAssetPath: activeStartOptions?.poseModelAssetPath,
+    poseMinDetectionConfidence: activeStartOptions?.poseMinDetectionConfidence,
+    poseMinTrackingConfidence: activeStartOptions?.poseMinTrackingConfidence,
+    poseMinPresenceConfidence: activeStartOptions?.poseMinPresenceConfidence,
+    ballEnabled: activeStartOptions?.ballEnabled,
+    ballTargetFps: activeStartOptions?.ballTargetFps,
+    ballMinDetectionConfidence: activeStartOptions?.ballMinDetectionConfidence
+  }
+}
+
+const restartForPoseDownscale = () => {
+  if (!poseDownscalePending || !running) return
+  poseDownscalePending = false
+  if (activeWidth <= 640 && activeHeight <= 480) return
+  console.warn('[NATIVE-POSE] camera2:restart-lowres-16x9', { fromWidth: activeWidth, fromHeight: activeHeight, toWidth: 640, toHeight: 360, facing: activeFacing, ballEnabled: activeStartOptions?.ballEnabled })
+  startCamera2FrameSource(buildPoseDownscaleOptions())
+}
+
+class BallshowImageAvailableListener implements ImageReader.OnImageAvailableListener {
+  private generation: Int
+
+  constructor(generation: Int) {
+    this.generation = generation
+  }
+
+  override onImageAvailable(reader: ImageReader): void {
+    if (!isActiveGeneration(this.generation)) return
+    const captureStartedAt: number = Date.now()
+    let image: Image | null = null
+    let imageSubmittedToPose = false
+    try {
+      image = reader.acquireLatestImage()
+      if (image == null) return
+      frameSeq += 1
+      lastFrameAt = captureStartedAt
+      const imgWidth = image.getWidth()
+      const imgHeight = image.getHeight()
+      emitFrameStat({
+        frameId: frameSeq,
+        width: imgWidth,
+        height: imgHeight,
+        ts: captureStartedAt,
+        captureCostMs: Math.max(0, Date.now() - captureStartedAt),
+        cameraFacing: activeFacing,
+        mirrored: activeFacing == 'front',
+        backend: BACKEND
+      })
+      const frameTimestampMs = SystemClock.uptimeMillis()
+      try {
+        if (shouldSubmitCamera2BallFrame(frameTimestampMs)) {
+          submitCamera2BallBitmap(yuv420ImageToBitmap(image), frameSeq, frameTimestampMs)
+        }
+      } catch (_ballError) {}
+      imageSubmittedToPose = submitCamera2PoseImage(
+        image,
+        frameSeq,
+        captureStartedAt,
+        imgWidth,
+        imgHeight,
+        activeFacing,
+        BACKEND
+      )
+    } catch (error) {
+      emitNativeError('IMAGE_READER_FRAME_FAILED', error != null ? error.toString() : '读取 Camera2 帧失败')
+    } finally {
+      if (!imageSubmittedToPose) closeImage(image)
+      restartForPoseDownscale()
+    }
+  }
+}
+
+class BallshowCaptureSessionCallback extends CameraCaptureSession.StateCallback {
+  private generation: Int
+
+  constructor(generation: Int) {
+    super()
+    this.generation = generation
+  }
+
+  override onConfigured(session: CameraCaptureSession): void {
+    sessionConfiguring = false
+    if (!isActiveGeneration(this.generation) || cameraDevice == null || imageReader == null) {
+      try {
+        session.close()
+      } catch (_error) {
+      }
+      return
+    }
+    captureSession = session
+    try {
+      const builder = cameraDevice!.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
+      const targetCount = addCaptureTargets(builder)
+      builder.set(CaptureRequest.CONTROL_MODE, CameraMetadata.CONTROL_MODE_AUTO)
+      session.setRepeatingRequest(builder.build(), null, getCameraHandler())
+      console.log('[NATIVE-CAM] camera2:capture-session-ready', {
+        cameraId: activeCameraId,
+        width: activeWidth,
+        height: activeHeight,
+        fps: activeFps,
+        facing: activeFacing,
+        targetCount,
+        hasPreviewSurface: getCamera2PreviewSurface() != null
+      })
+    } catch (error) {
+      emitNativeError(
+        'CAPTURE_SESSION_START_FAILED',
+        error != null ? error.toString() : '启动 Camera2 重复采集失败'
+      )
+    }
+  }
+
+  override onConfigureFailed(_session: CameraCaptureSession): void {
+    sessionConfiguring = false
+    emitNativeError('CAPTURE_SESSION_CONFIG_FAILED', 'Camera2 capture session 配置失败')
+  }
+}
+
+class BallshowCameraStateCallback extends CameraDevice.StateCallback {
+  private generation: Int
+
+  constructor(generation: Int) {
+    super()
+    this.generation = generation
+  }
+
+  override onOpened(camera: CameraDevice): void {
+    if (!isActiveGeneration(this.generation)) {
+      try {
+        camera.close()
+      } catch (_error) {
+      }
+      return
+    }
+    cameraDevice = camera
+    if (!running || imageReader == null) {
+      try {
+        camera.close()
+      } catch (_error) {
+      }
+      return
+    }
+    try {
+      createCamera2CaptureSession('camera-opened')
+      console.log('[NATIVE-CAM] camera2:opened', { cameraId: activeCameraId })
+    } catch (error) {
+      emitNativeError('CREATE_CAPTURE_SESSION_FAILED', error != null ? error.toString() : '创建 Camera2 会话失败')
+    }
+  }
+
+  override onDisconnected(camera: CameraDevice): void {
+    try {
+      camera.close()
+    } catch (_error) {
+    }
+    if (cameraDevice == camera) cameraDevice = null
+    emitNativeError('CAMERA_DISCONNECTED', 'Camera2 摄像头连接已断开')
+  }
+
+  override onError(camera: CameraDevice, error: Int): void {
+    try {
+      camera.close()
+    } catch (_error) {
+    }
+    if (cameraDevice == camera) cameraDevice = null
+    emitNativeError('CAMERA_OPEN_ERROR', `Camera2 打开失败，error=${error}`)
+  }
+}
+
+const openCamera2 = (manager: CameraManager, cameraId: string, handler: Handler) => {
+  try {
+    manager.openCamera(cameraId, new BallshowCameraStateCallback(sourceGeneration), handler)
+  } catch (error) {
+    emitNativeError('CAMERA_OPEN_FAILED', error != null ? error.toString() : '打开 Camera2 失败')
+  }
+}
+
+export const startCamera2FrameSource = (
+  options: NativeCaptureStartOptions | null
+): NativeCaptureStartResult => {
+  resetCamera2FrameSource('start:replace')
+  activeStartOptions = options
+  const manager = resolveCameraManager()
+  if (manager == null) {
+    return {
+      ok: false,
+      errorMessage: '当前无法获取 Android CameraManager。'
+    }
+  }
+  const handler = ensureCameraThread()
+  if (handler == null) {
+    return {
+      ok: false,
+      errorMessage: '当前无法启动 Camera2 采集线程。'
+    }
+  }
+
+  activeFacing = resolveFacing(options)
+  activeFps = normalizeInt(resolveOptionNumber(options?.fps, options?.frameRate), DEFAULT_FPS, MIN_FPS, MAX_FPS)
+  const requestedWidth = normalizeInt(resolveOptionNumber(options?.width, options?.previewWidth), DEFAULT_WIDTH, MIN_WIDTH, 3840)
+  const requestedHeight = normalizeInt(resolveOptionNumber(options?.height, options?.previewHeight), DEFAULT_HEIGHT, MIN_HEIGHT, 2160)
+  activeCameraId = findCameraId(manager, activeFacing)
+  if (activeCameraId.length <= 0) {
+    releaseCameraThread()
+    return {
+      ok: false,
+      errorMessage: '当前设备未找到可用摄像头。'
+    }
+  }
+
+  const outputSize = chooseOutputSize(manager, activeCameraId, requestedWidth, requestedHeight)
+  activeWidth = outputSize.getWidth()
+  activeHeight = outputSize.getHeight()
+  activeRotationDegrees = resolveImageRotationDegrees(manager, activeCameraId, activeFacing)
+  const previewRotation = resolvePreviewRotationDegrees(manager, activeCameraId)
+  frameSeq = 0
+  lastFrameAt = 0
+  running = true
+  sourceGeneration += 1
+  startCamera2PoseLandmarker(options, activeWidth, activeHeight, activeFacing, BACKEND, activeRotationDegrees)
+  startCamera2BallDetector(options, activeWidth, activeHeight, activeRotationDegrees)
+  updateCamera2PreviewOutput(activeWidth, activeHeight, activeFacing, previewRotation)
+  imageReader = ImageReader.newInstance(activeWidth, activeHeight, ImageFormat.YUV_420_888, IMAGE_READER_MAX_IMAGES)
+  imageReader!.setOnImageAvailableListener(new BallshowImageAvailableListener(sourceGeneration), handler)
+  console.log('[NATIVE-CAM] camera2:start', {
+    cameraId: activeCameraId,
+    facing: activeFacing,
+    width: activeWidth,
+    height: activeHeight,
+    fps: activeFps,
+    imageFormat: 'YUV_420_888',
+    rotationDegrees: activeRotationDegrees,
+    mirrored: activeFacing == 'front'
+  })
+  openCamera2(manager, activeCameraId, handler)
+  return {
+    ok: true,
+    backend: BACKEND,
+    cameraFacing: activeFacing,
+    width: activeWidth,
+    height: activeHeight,
+    fps: activeFps
+  }
+}
+
+export const stopCamera2FrameSource = (): NativeCaptureStopResult => {
+  const result = resetCamera2FrameSource('stop')
+  console.log('[NATIVE-CAM] camera2:stop', {
+    frameSeq,
+    lastFrameAt
+  })
+  return result
+}
+
+export const resetCamera2NativeResources = (reason: string): NativeCaptureStopResult => {
+  return resetCamera2FrameSource(reason)
+}
+
+export const switchCamera2FrameSource = (facing: NativeCaptureFacing | null): NativeCaptureSwitchResult => {
+  const nextFacing = facing == 'front' || facing == 'back'
+    ? facing
+    : activeFacing == 'front' ? 'back' : 'front'
+  const result = startCamera2FrameSource({
+    cameraFacing: nextFacing,
+    width: activeWidth,
+    height: activeHeight,
+    fps: activeFps,
+    poseEnabled: activeStartOptions?.poseEnabled,
+    poseTargetFps: activeStartOptions?.poseTargetFps,
+    poseModelAssetPath: activeStartOptions?.poseModelAssetPath,
+    poseMinDetectionConfidence: activeStartOptions?.poseMinDetectionConfidence,
+    poseMinTrackingConfidence: activeStartOptions?.poseMinTrackingConfidence,
+    poseMinPresenceConfidence: activeStartOptions?.poseMinPresenceConfidence,
+    ballEnabled: activeStartOptions?.ballEnabled,
+    ballTargetFps: activeStartOptions?.ballTargetFps,
+    ballMinDetectionConfidence: activeStartOptions?.ballMinDetectionConfidence
+  })
+  if (!result.ok) {
+    return {
+      ok: false,
+      cameraFacing: nextFacing,
+      mirrored: nextFacing == 'front',
+      errorMessage: result.errorMessage
+    }
+  }
+  return {
+    ok: true,
+    cameraFacing: nextFacing,
+    mirrored: nextFacing == 'front'
+  }
+}

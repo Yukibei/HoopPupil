@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.venue.mapper.BballCourtMapper">
+
+    <resultMap type="BballCourt" id="BballCourtResult">
+        <result property="courtId"    column="court_id"    />
+        <result property="courtName"  column="court_name"  />
+        <result property="address"    column="address"     />
+        <result property="longitude"  column="longitude"   />
+        <result property="latitude"   column="latitude"    />
+        <result property="courtCount" column="court_count" />
+        <result property="openTime"   column="open_time"   />
+        <result property="closeTime"  column="close_time"  />
+        <result property="price"      column="price"       />
+        <result property="coverImg"   column="cover_img"   />
+        <result property="phone"      column="phone"       />
+        <result property="description" column="description" />
+        <result property="status"     column="status"      />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy"   column="update_by"   />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectBballCourtVo">
+        select court_id, court_name, address, longitude, latitude, court_count,
+               open_time, close_time, price, cover_img, phone, description,
+               status, del_flag, create_by, create_time, update_by, update_time
+        from bball_court
+    </sql>
+
+    <select id="selectBballCourtList" parameterType="BballCourt" resultMap="BballCourtResult">
+        <include refid="selectBballCourtVo"/>
+        <where>
+            <if test="courtName != null and courtName != ''"> and court_name like concat('%', #{courtName}, '%')</if>
+            <if test="address != null and address != ''"> and address like concat('%', #{address}, '%')</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            <if test="minPrice != null"> and price >= #{minPrice}</if>
+            <if test="maxPrice != null"> and price &lt;= #{maxPrice}</if>
+            <if test="bookingDate != null and bookingDate != ''">
+                and status = '0'
+                and exists (
+                    select 1 from json_table('[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]', '$[*]' columns (hour_index int path '$')) as hours
+                    where hours.hour_index &gt;= cast(substring_index(open_time, ':', 1) as unsigned)
+                      and hours.hour_index &lt; cast(substring_index(close_time, ':', 1) as unsigned)
+                      and (#{bookingDate} != current_date() or hours.hour_index &gt; hour(current_time()))
+                      and (select count(*) from bball_booking b
+                           where b.court_id = bball_court.court_id and b.booking_date = #{bookingDate}
+                             and b.start_time = concat(lpad(hours.hour_index, 2, '0'), ':00')
+                             and b.status in ('0', '1') and b.del_flag = '0') &lt; court_count
+                )
+            </if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBballCourtByCourtId" parameterType="Long" resultMap="BballCourtResult">
+        <include refid="selectBballCourtVo"/>
+        where court_id = #{courtId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBballCourt" parameterType="BballCourt" useGeneratedKeys="true" keyProperty="courtId">
+        insert into bball_court
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courtName != null and courtName != ''">court_name,</if>
+            <if test="address != null and address != ''">address,</if>
+            <if test="longitude != null">longitude,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="courtCount != null">court_count,</if>
+            <if test="openTime != null">open_time,</if>
+            <if test="closeTime != null">close_time,</if>
+            <if test="price != null">price,</if>
+            <if test="coverImg != null">cover_img,</if>
+            <if test="phone != null">phone,</if>
+            <if test="description != null">description,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courtName != null and courtName != ''">#{courtName},</if>
+            <if test="address != null and address != ''">#{address},</if>
+            <if test="longitude != null">#{longitude},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="courtCount != null">#{courtCount},</if>
+            <if test="openTime != null">#{openTime},</if>
+            <if test="closeTime != null">#{closeTime},</if>
+            <if test="price != null">#{price},</if>
+            <if test="coverImg != null">#{coverImg},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="description != null">#{description},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballCourt" parameterType="BballCourt">
+        update bball_court
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="courtName != null and courtName != ''">court_name = #{courtName},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="courtCount != null">court_count = #{courtCount},</if>
+            <if test="openTime != null">open_time = #{openTime},</if>
+            <if test="closeTime != null">close_time = #{closeTime},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="coverImg != null">cover_img = #{coverImg},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where court_id = #{courtId}
+    </update>
+
+    <update id="deleteBballCourtByCourtIds" parameterType="String">
+        update bball_court set del_flag = '2' where court_id in
+        <foreach item="courtId" collection="array" open="(" separator="," close=")">
+            #{courtId}
+        </foreach>
+    </update>
+</mapper>

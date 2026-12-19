@@ -1,0 +1,274 @@
+// =====================================================
+// 星瞳篮途 (HOOP PUPIL) - 主题变量系统
+// 设计规范：白天白蓝浅亮 / 夜晚黑红醒目
+// =====================================================
+
+// ---------- 夜晚模式（黑红系）----------
+$dark-primary: #ff4d4d;        // 红色主色 - 醒目
+$dark-primary-light: #ff7070;  // 浅红
+$dark-primary-dark: #cc0000;   // 深红
+$dark-secondary: #1a1a1a;      // 深灰背景
+$dark-accent: #ff9999;         // 浅红强调
+$dark-accent-gold: #ff6b35;     // 橙红点缀
+
+// 夜晚背景 - 深黑色系
+$dark-bg-darkest: #0a0a0c;
+$dark-bg-dark: #121216;
+$dark-bg-dark-hover: #1a1a20;
+$dark-bg-darker: #08080a;
+
+// 夜晚文字
+$dark-text-primary: #f5f5f5;
+$dark-text-secondary: #a0a0a0;
+$dark-text-tertiary: #606060;
+
+// 夜晚边框
+$dark-border: #2a2a30;
+$dark-border-light: #3a3a42;
+
+// ---------- 白天模式（白蓝系）----------
+$light-primary: #2563eb;        // 蓝色主色 - 明亮
+$light-primary-light: #3b82f6;  // 浅蓝
+$light-primary-dark: #1d4ed8;   // 深蓝
+$light-secondary: #f8fafc;      // 浅灰白背景
+$light-accent: #60a5fa;         // 浅蓝强调
+$light-accent-gold: #0ea5e9;    // 天蓝点缀
+
+// 白天背景 - 浅白蓝色系
+$light-bg-darkest: #f1f5f9;
+$light-bg-dark: #ffffff;
+$light-bg-dark-hover: #e2e8f0;
+$light-bg-darker: #eef2f6;
+
+// 白天文字
+$light-text-primary: #1e293b;
+$light-text-secondary: #475569;
+$light-text-tertiary: #94a3b8;
+
+// 白天边框
+$light-border: #e2e8f0;
+$light-border-light: #cbd5e1;
+
+// ---------- 语义颜色 ----------
+$success-color: #67c23a;
+$warning-color: #e6a23c;
+$error-color: #f56c6c;
+$info-color: #909399;
+
+// ---------- 基础变量 ----------
+$base-sidebar-width: 220px;
+$sideBarWidth: 220px;
+
+// ---------- 圆角变量 ----------
+$radius-card: 12px;
+$radius-button: 8px;
+$radius-input: 6px;
+$radius-tag: 20px;
+
+// ---------- 间距变量 ----------
+$spacing-base: 8px;
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-md: 16px;
+$spacing-lg: 24px;
+$spacing-xl: 32px;
+$spacing-2xl: 48px;
+
+// ---------- 字号变量 ----------
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-md: 16px;
+$font-size-lg: 18px;
+$font-size-xl: 22px;
+$font-size-2xl: 28px;
+
+// ---------- 字体变量 ----------
+$font-family-display: 'Source Han Sans CN', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+$font-family-body: 'Source Han Sans CN', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+$font-family-mono: 'DIN Alternate', 'Roboto Mono', 'Consolas', monospace;
+
+// ---------- 阴影变量 ----------
+$shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+$shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.4);
+
+// ---------- 动画变量 ----------
+$transition-fast: 150ms ease;
+$transition-base: 200ms ease;
+$transition-slow: 300ms ease;
+
+// =====================================================
+// 夜晚主题 CSS 变量（黑红系 - 醒目）
+// =====================================================
+.dark {
+  // 核心颜色
+  --bs-primary: #{$dark-primary};
+  --bs-primary-light: #{$dark-primary-light};
+  --bs-primary-dark: #{$dark-primary-dark};
+  --bs-secondary: #{$dark-secondary};
+  --bs-accent: #{$dark-accent};
+  --bs-accent-gold: #{$dark-accent-gold};
+
+  // 背景色
+  --bs-bg-darkest: #{$dark-bg-darkest};
+  --bs-bg-dark: #{$dark-bg-dark};
+  --bs-bg-dark-hover: #{$dark-bg-dark-hover};
+  --bs-bg-darker: #{$dark-bg-darker};
+
+  // 文字颜色
+  --bs-text-primary: #{$dark-text-primary};
+  --bs-text-secondary: #{$dark-text-secondary};
+  --bs-text-tertiary: #{$dark-text-tertiary};
+
+  // 边框
+  --bs-border: #{$dark-border};
+  --bs-border-light: #{$dark-border-light};
+
+  // 语义色
+  --bs-success: #{$success-color};
+  --bs-warning: #{$warning-color};
+  --bs-error: #{$error-color};
+  --bs-info: #{$info-color};
+
+  // 菜单
+  --bs-menu-text: #{$dark-text-secondary};
+  --bs-menu-active: #{$dark-primary};
+  --bs-menu-bg: #{$dark-bg-darkest};
+  --bs-menu-hover: #{$dark-bg-dark-hover};
+
+  // 阴影
+  --bs-shadow-sm: #{$shadow-sm};
+  --bs-shadow-md: #{$shadow-md};
+  --bs-shadow-lg: #{$shadow-lg};
+  --bs-shadow-glow-primary: 0 0 20px rgba(255, 77, 77, 0.2);
+  --bs-shadow-glow-accent: 0 0 20px rgba(255, 107, 53, 0.25);
+
+  // Element Plus 覆盖
+  --el-color-primary: #{$dark-primary};
+  --el-color-danger: #{$error-color};
+  --el-color-danger-light-3: #f89898;
+  --el-color-danger-light-5: rgba(245, 108, 108, 0.7);
+  --el-color-primary-light-3: #ff7070;
+  --el-color-primary-light-5: rgba(255, 77, 77, 0.7);
+  --el-color-primary-light-7: rgba(255, 77, 77, 0.5);
+  --el-color-primary-light-8: rgba(255, 77, 77, 0.3);
+  --el-color-primary-light-9: rgba(255, 77, 77, 0.1);
+  --el-color-primary-dark-2: #cc0000;
+  --el-bg-color: #{$dark-bg-dark};
+  --el-bg-color-overlay: #{$dark-bg-dark-hover};
+  --el-text-color-primary: #{$dark-text-primary};
+  --el-text-color-regular: #{$dark-text-secondary};
+  --el-text-color-secondary: #{$dark-text-tertiary};
+  --el-border-color: #{$dark-border};
+  --el-border-color-light: #{$dark-border-light};
+  --el-fill-color-light: #{$dark-bg-dark-hover};
+  --el-fill-color-blank: #{$dark-bg-dark};
+}
+
+// =====================================================
+// 白天主题 CSS 变量（白蓝系 - 浅亮）
+// =====================================================
+.light {
+  // 核心颜色
+  --bs-primary: #{$light-primary};
+  --bs-primary-light: #{$light-primary-light};
+  --bs-primary-dark: #{$light-primary-dark};
+  --bs-secondary: #{$light-secondary};
+  --bs-accent: #{$light-accent};
+  --bs-accent-gold: #{$light-accent-gold};
+
+  // 背景色
+  --bs-bg-darkest: #{$light-bg-darkest};
+  --bs-bg-dark: #{$light-bg-dark};
+  --bs-bg-dark-hover: #{$light-bg-dark-hover};
+  --bs-bg-darker: #{$light-bg-darker};
+
+  // 文字颜色
+  --bs-text-primary: #{$light-text-primary};
+  --bs-text-secondary: #{$light-text-secondary};
+  --bs-text-tertiary: #{$light-text-tertiary};
+
+  // 边框
+  --bs-border: #{$light-border};
+  --bs-border-light: #{$light-border-light};
+
+  // 语义色
+  --bs-success: #22c55e;
+  --bs-warning: #f59e0b;
+  --bs-error: #ef4444;
+  --bs-info: #3b82f6;
+
+  // 菜单
+  --bs-menu-text: #{$light-text-secondary};
+  --bs-menu-active: #{$light-primary};
+  --bs-menu-bg: #{$light-bg-dark};
+  --bs-menu-hover: #{$light-bg-dark-hover};
+
+  // 阴影
+  --bs-shadow-sm: 0 2px 4px rgba(37, 99, 235, 0.08);
+  --bs-shadow-md: 0 4px 12px rgba(37, 99, 235, 0.12);
+  --bs-shadow-lg: 0 8px 24px rgba(37, 99, 235, 0.16);
+  --bs-shadow-glow-primary: 0 0 20px rgba(37, 99, 235, 0.15);
+  --bs-shadow-glow-accent: 0 0 20px rgba(14, 165, 233, 0.2);
+
+  // Element Plus 覆盖
+  --el-color-primary: #{$light-primary};
+  --el-color-danger: #ef4444;
+  --el-color-danger-light-3: #fca5a5;
+  --el-color-primary-light-3: #3b82f6;
+  --el-color-primary-light-5: rgba(37, 99, 235, 0.7);
+  --el-color-primary-light-7: rgba(37, 99, 235, 0.5);
+  --el-color-primary-light-8: rgba(37, 99, 235, 0.3);
+  --el-color-primary-light-9: rgba(37, 99, 235, 0.1);
+  --el-color-primary-dark-2: #1d4ed8;
+  --el-bg-color: #{$light-bg-dark};
+  --el-bg-color-overlay: #{$light-bg-dark};
+  --el-text-color-primary: #{$light-text-primary};
+  --el-text-color-regular: #{$light-text-secondary};
+  --el-text-color-secondary: #{$light-text-tertiary};
+  --el-border-color: #{$light-border};
+  --el-border-color-light: #{$light-border-light};
+  --el-fill-color-light: #{$light-bg-dark-hover};
+  --el-fill-color-blank: #{$light-bg-dark};
+}
+
+// =====================================================
+// 全局 CSS 变量（基础，theme-dark 时使用）
+// =====================================================
+:root {
+  // 布局高度（Navbar 包含 padding-bottom: 12px，实际占用 76px）
+  --bs-navbar-height: 76px;
+  --bs-tagsview-height: 34px;
+
+  // 圆角
+  --bs-radius-card: #{$radius-card};
+  --bs-radius-button: #{$radius-button};
+  --bs-radius-input: #{$radius-input};
+  --bs-radius-tag: #{$radius-tag};
+
+  // 间距
+  --bs-spacing-xs: #{$spacing-xs};
+  --bs-spacing-sm: #{$spacing-sm};
+  --bs-spacing-md: #{$spacing-md};
+  --bs-spacing-lg: #{$spacing-lg};
+  --bs-spacing-xl: #{$spacing-xl};
+  --bs-spacing-2xl: #{$spacing-2xl};
+
+  // 字体
+  --bs-font-display: #{$font-family-display};
+  --bs-font-body: #{$font-family-body};
+  --bs-font-mono: #{$font-family-mono};
+
+  // 字号
+  --bs-font-xs: #{$font-size-xs};
+  --bs-font-sm: #{$font-size-sm};
+  --bs-font-md: #{$font-size-md};
+  --bs-font-lg: #{$font-size-lg};
+  --bs-font-xl: #{$font-size-xl};
+  --bs-font-2xl: #{$font-size-2xl};
+
+  // 过渡
+  --bs-transition-fast: #{$transition-fast};
+  --bs-transition-base: #{$transition-base};
+  --bs-transition-slow: #{$transition-slow};
+}

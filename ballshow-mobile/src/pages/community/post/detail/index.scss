@@ -1,0 +1,446 @@
+.post-detail-page {
+  --page-surface: #f5f6f7;
+  --page-card: rgba(255, 255, 255, 0.96);
+  --page-ink: #132238;
+  --page-muted: #6b7a8f;
+  --page-accent: #2048d8;
+  --page-accent-soft: rgba(32, 72, 216, 0.08);
+  --page-border: rgba(115, 136, 170, 0.14);
+  --page-shadow: 0 20rpx 44rpx rgba(15, 23, 42, 0.06);
+
+  min-height: 100vh;
+  padding-top: calc(126rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at top right, rgba(32, 72, 216, 0.08), transparent 24%),
+    linear-gradient(180deg, #f8fafc 0%, var(--page-surface) 22%, var(--page-surface) 100%);
+  color: var(--page-ink);
+}
+
+/* #ifdef APP-PLUS */
+.post-detail-page {
+  padding-top: 16rpx;
+}
+/* #endif */
+
+.post-detail-page :deep(.app-page-header) {
+  background: rgba(245, 246, 247, 0.88);
+  box-shadow: 0 16rpx 34rpx rgba(15, 23, 42, 0.05);
+}
+
+/* #ifdef APP-PLUS */
+.post-detail-page :deep(.app-page-header--app) {
+  padding-top: calc(4rpx + var(--app-page-safe-top-space, var(--app-safe-top-space, 0px)));
+}
+/* #endif */
+
+.post-detail-header__share,
+.post-spotlight__author,
+.post-spotlight__author-head,
+.post-spotlight__stats,
+.post-action-row,
+.post-action-chip,
+.post-action-chip__icon-wrap,
+.post-action-chip__copy,
+.composer-card__head,
+.comment-section__head,
+.comment-card__head,
+.comment-card__author {
+  display: flex;
+  align-items: center;
+}
+
+.post-detail-header__share {
+  gap: 10rpx;
+  justify-content: center;
+  min-width: 108rpx;
+  height: 62rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.84);
+  border: 2rpx solid rgba(32, 72, 216, 0.1);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.05);
+  color: var(--page-accent);
+}
+
+.post-detail-header__share-icon {
+  font-size: 24rpx;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.post-detail-header__share-text {
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.post-detail-body {
+  padding: 0 28rpx;
+}
+
+.page-state-card,
+.post-spotlight,
+.composer-card,
+.comment-section,
+.comment-card {
+  border-radius: 34rpx;
+  background: var(--page-card);
+  box-shadow: var(--page-shadow);
+}
+
+.page-state-card {
+  margin-top: 24rpx;
+  padding: 36rpx 32rpx;
+}
+
+.page-state-card__title,
+.page-state-card__desc,
+.post-spotlight__name,
+.post-spotlight__tag,
+.post-spotlight__meta,
+.post-spotlight__title,
+.post-spotlight__content,
+.post-spotlight__stat-value,
+.post-spotlight__stat-label,
+.post-action-chip__icon,
+.post-action-chip__label,
+.post-action-chip__count,
+.composer-card__title,
+.composer-card__count,
+.comment-section__title,
+.comment-section__meta,
+.comment-card__name,
+.comment-card__time,
+.comment-card__likes,
+.comment-card__content,
+.comment-section__state text {
+  display: block;
+}
+
+.page-state-card__title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #10223d;
+}
+
+.page-state-card__desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: var(--page-muted);
+}
+
+.post-spotlight {
+  overflow: hidden;
+  margin-top: 6rpx;
+  padding: 30rpx;
+}
+
+.post-spotlight__author {
+  gap: 16rpx;
+}
+
+.post-spotlight__avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
+.post-spotlight__avatar--fallback,
+.comment-card__avatar--fallback {
+  justify-content: center;
+  background: var(--page-accent-soft);
+}
+
+.post-spotlight__avatar--fallback text,
+.comment-card__avatar--fallback text {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: var(--page-accent);
+}
+
+.post-spotlight__author-copy,
+.comment-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.post-spotlight__author-head {
+  gap: 12rpx;
+}
+
+.post-spotlight__name {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #10223d;
+}
+
+.post-spotlight__tag {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: var(--page-accent-soft);
+  font-size: 18rpx;
+  font-weight: 800;
+  color: var(--page-accent);
+}
+
+.post-spotlight__meta {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--page-muted);
+}
+
+.post-spotlight__follow {
+  flex: none;
+}
+
+.post-spotlight__title {
+  margin-top: 24rpx;
+  font-size: 44rpx;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -1.2rpx;
+  color: #101c32;
+}
+
+.post-spotlight__content {
+  margin-top: 18rpx;
+  font-size: 28rpx;
+  line-height: 1.85;
+  color: #243247;
+}
+
+.post-spotlight__media {
+  position: relative;
+  overflow: hidden;
+  margin-top: 24rpx;
+  border-radius: 30rpx;
+  background: #dbe4f4;
+}
+
+.post-spotlight__media-image {
+  width: 100%;
+  height: 440rpx;
+}
+
+.post-spotlight__media-count {
+  position: absolute;
+  right: 18rpx;
+  bottom: 18rpx;
+  min-width: 62rpx;
+  height: 52rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: rgba(12, 18, 34, 0.68);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.post-spotlight__stats {
+  gap: 14rpx;
+  margin-top: 24rpx;
+}
+
+.post-spotlight__stat-card {
+  flex: 1;
+  min-width: 0;
+  padding: 18rpx;
+  border-radius: 24rpx;
+  background: #f7f9fc;
+  border: 2rpx solid var(--page-border);
+}
+
+.post-spotlight__stat-value {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #10223d;
+}
+
+.post-spotlight__stat-label {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  letter-spacing: 2rpx;
+  color: #8a97aa;
+}
+
+.post-action-row {
+  gap: 14rpx;
+  margin-top: 22rpx;
+}
+
+.post-action-chip {
+  flex: 1;
+  gap: 14rpx;
+  min-width: 0;
+  padding: 18rpx 20rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2rpx solid rgba(115, 136, 170, 0.14);
+  box-shadow: 0 12rpx 24rpx rgba(15, 23, 42, 0.04);
+}
+
+.post-action-chip--active {
+  background: rgba(32, 72, 216, 0.08);
+  border-color: rgba(32, 72, 216, 0.18);
+}
+
+.post-action-chip--loading {
+  opacity: 0.68;
+}
+
+.post-action-chip__icon-wrap {
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background: #f4f7fc;
+  flex: none;
+}
+
+.post-action-chip--active .post-action-chip__icon-wrap {
+  background: rgba(32, 72, 216, 0.12);
+}
+
+.post-action-chip__copy {
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4rpx;
+}
+
+.post-action-chip__icon {
+  font-size: 30rpx;
+  font-weight: 900;
+  line-height: 1;
+  color: #4b5b74;
+}
+
+.post-action-chip--active .post-action-chip__icon {
+  color: var(--page-accent);
+}
+
+.post-action-chip__label {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #1f2f45;
+}
+
+.post-action-chip__count {
+  font-size: 18rpx;
+  color: #8090a4;
+}
+
+.composer-card,
+.comment-section {
+  margin-top: 22rpx;
+  padding: 28rpx;
+}
+
+.composer-card__head,
+.comment-section__head {
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.composer-card__title,
+.comment-section__title {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #10223d;
+}
+
+.composer-card__count,
+.comment-section__meta {
+  font-size: 22rpx;
+  color: #7b879a;
+}
+
+.composer-card__textarea {
+  width: 100%;
+  min-height: 190rpx;
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: #f7f9fc;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #132238;
+}
+
+.composer-card__submit {
+  margin-top: 18rpx;
+}
+
+.comment-section__state {
+  margin-top: 20rpx;
+  padding: 28rpx 24rpx;
+  border-radius: 24rpx;
+  background: #f7f9fc;
+}
+
+.comment-section__state text {
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6c7b90;
+}
+
+.comment-section__state--error text {
+  color: #c0452f;
+}
+
+.comment-card {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border: 2rpx solid var(--page-border);
+  box-shadow: none;
+}
+
+.comment-card__head {
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.comment-card__author {
+  gap: 12rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.comment-card__avatar {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
+.comment-card__name {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #10223d;
+}
+
+.comment-card__time,
+.comment-card__likes {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: #7b879a;
+}
+
+.comment-card__likes {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.comment-card__content {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: #243247;
+}

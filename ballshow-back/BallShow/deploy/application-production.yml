@@ -1,0 +1,142 @@
+ballshow:
+  profile: /data/uploads
+  reid-service-url: http://reid:8000
+  security:
+    experience-super-admin: false
+    local-permission-bypass: false
+
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 80
+      min-spare: 8
+    accept-count: 100
+    max-http-post-size: 104857600
+    max-http-form-post-size: 104857600
+    max-swallow-size: 104857600
+
+spring:
+  devtools:
+    restart:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 105MB
+  redis:
+    host: redis
+    port: 6379
+    password: ${REDIS_PASSWORD}
+    lettuce:
+      pool:
+        min-idle: 1
+        max-idle: 4
+        max-active: 8
+  datasource:
+    druid:
+      master:
+        url: jdbc:mysql://mysql:3306/ballshow?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia%2FShanghai
+        username: ballshow
+        password: ${MYSQL_APP_PASSWORD}
+      initialSize: 2
+      minIdle: 2
+      maxActive: 12
+      webStatFilter:
+        enabled: false
+      statViewServlet:
+        enabled: false
+
+token:
+  secret: ${JWT_SECRET}
+
+swagger:
+  enabled: false
+
+reid:
+  api:
+    url: http://reid:8000/reid/query
+    mock: false
+    timeout: 180000
+  gallery:
+    image-dir: /models/transreid/data/BallShow/bounding_box_test
+
+pose:
+  api:
+    url: http://reid:8000/pose
+    mock: false
+
+storage:
+  type: local
+  cdn-prefix: ""
+
+social:
+  allowed-origins:
+    - https://hooppupil.me
+    - https://www.hooppupil.me
+  providers:
+    google:
+      enabled: false
+    github:
+      enabled: false
+
+nba:
+  api:
+    mock: true
+
+dashscope:
+  api:
+    key: ""
+    mock: true
+
+deepseek:
+  api:
+    key: ""
+    mock: true
+
+ai-video:
+  mock: true
+
+ai:
+  avatar:
+    mock: true
+
+assistant:
+  demo-mode: true
+  schema:
+    auto-init: true
+
+logging:
+  file:
+    name: /app/logs/api.log
+  level:
+    hoop.ballshow: info
+    org.springframework: warn
+
+# RocketMQ（交易超时关单）：namesrv 走 compose 内网服务名
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:rocketmq-namesrv:9876}
+  producer:
+    group: ${ROCKETMQ_PRODUCER_GROUP:ballshow-trade-timeout-producer}
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+
+# 交易超时关单链路
+trade:
+  timeout:
+    topic: ballshow-trade-timeout
+    consumer-group: ballshow-trade-timeout-close
+    consumer-enabled: ${TRADE_TIMEOUT_CONSUMER_ENABLED:true}
+    # 订单超时分钟数，同时驱动订单 expire_time、MQ 延迟级别与库存 key TTL
+    order-expire-minutes: ${TRADE_ORDER_EXPIRE_MINUTES:30}
+    # 30 分钟对应 RocketMQ 4.x 固定延迟级别 16；改 order-expire-minutes 时必须同步调整
+    delay-level: ${TRADE_TIMEOUT_DELAY_LEVEL:16}
+    # 必须大于 order-expire-minutes，否则库存预扣先于订单失效导致超卖
+    stock-ttl-minutes: ${TRADE_STOCK_TTL_MINUTES:40}
+    relay-interval-ms: 30000
+    reconcile-interval-ms: 600000
+    outbox-retry-initial-seconds: 30
+    outbox-retry-max-seconds: 600
+    compensation-retry-initial-seconds: 30
+    compensation-retry-max-seconds: 600
+    manual-threshold: 10

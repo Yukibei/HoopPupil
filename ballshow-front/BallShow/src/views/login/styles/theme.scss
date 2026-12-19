@@ -1,0 +1,19 @@
+html.dark,
+html.theme-dark {
+  .login-container {
+    --bg-color: #1a1a22 !important;
+    --font-color: #e8e8e8 !important;
+    --font-color-sub: #999 !important;
+    --main-color: #444 !important;
+  }
+
+  .landing-btn.primary {
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #111 !important;
+  }
+
+  .landing-btn.ghost {
+    background: #222 !important;
+    color: #eee !important;
+  }
+}

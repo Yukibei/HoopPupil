@@ -1,0 +1,152 @@
+ .rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.rating-stars--entry {
+  margin-top: 16rpx;
+}
+
+.rating-stars--sheet {
+  margin-top: 22rpx;
+}
+
+.rating-star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 22rpx;
+  background: rgba(148, 163, 184, 0.12);
+  color: #c4cad7;
+  font-size: 36rpx;
+}
+
+.rating-star.is-active {
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+
+.player-rating-section__current {
+  display: block;
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #667085;
+}
+
+.player-rating-section__textarea {
+  width: 100%;
+  min-height: 190rpx;
+  margin-top: 18rpx;
+  padding: 22rpx;
+  box-sizing: border-box;
+  border-radius: 22rpx;
+  background: #f7f9fc;
+  font-size: 25rpx;
+  line-height: 1.76;
+  color: #101828;
+}
+
+.player-rating-section__uploader {
+  margin-top: 18rpx;
+}
+
+.player-rating-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 84rpx;
+  margin-top: 18rpx;
+  border: none;
+  border-radius: 999rpx;
+  background: #4c68df;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 800;
+  box-shadow: 0 14rpx 26rpx rgba(76, 104, 223, 0.24);
+}
+
+.player-rating-submit--secondary {
+  background: rgba(76, 104, 223, 0.08);
+  color: #4c68df;
+  box-shadow: none;
+}
+
+.player-rating-submit::after,
+.player-rating-review-sheet__close::after {
+  border: none;
+}
+
+.player-rating-submit[disabled] {
+  opacity: 0.42;
+  box-shadow: none;
+}
+
+.player-rating-review-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(15, 23, 42, 0.42);
+}
+
+.player-rating-review-sheet {
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  border-radius: 32rpx 32rpx 0 0;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 -18rpx 36rpx rgba(15, 23, 42, 0.16);
+  box-sizing: border-box;
+}
+
+.player-rating-review-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.player-rating-review-sheet__eyebrow,
+.player-rating-review-sheet__title {
+  display: block;
+}
+
+.player-rating-review-sheet__eyebrow {
+  font-size: 20rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #4c68df;
+}
+
+.player-rating-review-sheet__title {
+  margin-top: 10rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #101828;
+}
+
+.player-rating-review-sheet__close {
+  flex-shrink: 0;
+  min-width: 120rpx;
+  height: 68rpx;
+  line-height: 68rpx;
+  padding: 0 18rpx;
+  border: none;
+  border-radius: 999rpx;
+  background: rgba(76, 104, 223, 0.08);
+  color: #4c68df;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.player-rating-review-sheet__actions {
+  gap: 16rpx;
+}

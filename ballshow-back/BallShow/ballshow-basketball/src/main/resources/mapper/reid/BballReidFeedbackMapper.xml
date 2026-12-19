@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.reid.mapper.BballReidFeedbackMapper">
+
+    <resultMap id="BballReidFeedbackResult" type="hoop.ballshow.reid.domain.BballReidFeedback">
+        <id     property="feedbackId"      column="feedback_id"/>
+        <result property="taskId"          column="task_id"/>
+        <result property="resultIndex"     column="result_index"/>
+        <result property="imgId"           column="img_id"/>
+        <result property="originalScore"   column="original_score"/>
+        <result property="isCorrect"       column="is_correct"/>
+        <result property="correctPlayerId" column="correct_player_id"/>
+        <result property="feedbackUserId"  column="feedback_user_id"/>
+        <result property="createTime"      column="create_time"/>
+    </resultMap>
+
+    <sql id="selectVo">
+        select feedback_id, task_id, result_index, img_id, original_score,
+               is_correct, correct_player_id, feedback_user_id, create_time
+        from bball_reid_feedback
+    </sql>
+
+    <select id="selectBballReidFeedbackById" parameterType="Long" resultMap="BballReidFeedbackResult">
+        <include refid="selectVo"/>
+        where feedback_id = #{feedbackId}
+    </select>
+
+    <select id="selectBballReidFeedbackList" parameterType="hoop.ballshow.reid.domain.BballReidFeedback" resultMap="BballReidFeedbackResult">
+        <include refid="selectVo"/>
+        <where>
+            <if test="taskId != null">and task_id = #{taskId}</if>
+            <if test="isCorrect != null and isCorrect != ''">and is_correct = #{isCorrect}</if>
+            <if test="feedbackUserId != null">and feedback_user_id = #{feedbackUserId}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <insert id="insertBballReidFeedback" parameterType="hoop.ballshow.reid.domain.BballReidFeedback" useGeneratedKeys="true" keyProperty="feedbackId">
+        insert into bball_reid_feedback(task_id, result_index, img_id, original_score,
+                                        is_correct, correct_player_id, feedback_user_id, create_time)
+        values(#{taskId}, #{resultIndex}, #{imgId}, #{originalScore},
+               #{isCorrect}, #{correctPlayerId}, #{feedbackUserId}, sysdate())
+    </insert>
+
+    <delete id="deleteBballReidFeedbackById" parameterType="Long">
+        delete from bball_reid_feedback where feedback_id = #{feedbackId}
+    </delete>
+
+    <!-- 纠偏统计：总数、正确数、错误数 -->
+    <select id="selectFeedbackStats" resultType="java.util.Map">
+        SELECT
+            COUNT(*)                                                 AS totalFeedback,
+            SUM(CASE WHEN is_correct = '1' THEN 1 ELSE 0 END)       AS correctCount,
+            SUM(CASE WHEN is_correct = '0' THEN 1 ELSE 0 END)       AS incorrectCount,
+            ROUND(SUM(CASE WHEN is_correct = '1' THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0), 4)                          AS accuracyRate
+        FROM bball_reid_feedback
+    </select>
+
+    <!-- 最近80条纠偏的正确率 -->
+    <select id="selectRecentFeedbackStats" resultType="java.util.Map">
+        SELECT
+            ROUND(SUM(CASE WHEN is_correct = '1' THEN 1 ELSE 0 END)
+                  / NULLIF(COUNT(*), 0), 4) AS recentAccuracy
+        FROM (
+            SELECT is_correct FROM bball_reid_feedback
+            ORDER BY create_time DESC LIMIT 80
+        ) recent
+    </select>
+
+    <!-- 统计纠偏总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_reid_feedback
+    </select>
+
+</mapper>

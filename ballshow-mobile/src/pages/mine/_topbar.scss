@@ -1,0 +1,91 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.mine-page {
+  min-height: 100vh;
+  padding: 112rpx 0 calc(188rpx + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at top right, rgba(8, 70, 237, 0.14), transparent 30%),
+    linear-gradient(180deg, #f8fbff 0%, #f2f6fb 34%, #edf2f8 100%);
+}
+
+.mine-page__topbar,
+.mine-topbar__brand,
+.mine-page__content {
+  display: flex;
+  align-items: center;
+}
+
+.mine-page__topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 22rpx) 30rpx 22rpx;
+  background: rgba(248, 251, 255, 0.86);
+  backdrop-filter: blur(28rpx);
+}
+
+.mine-topbar__brand {
+  gap: 12rpx;
+}
+
+.mine-topbar__logo {
+  width: 60rpx;
+  height: 60rpx;
+}
+
+.mine-topbar__title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #0846ed;
+}
+
+.mine-topbar__button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  border: 2rpx solid rgba(220, 229, 241, 0.92);
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.06);
+  color: #2958f4;
+  @include ios.press-feedback();
+}
+
+.mine-topbar__button-icon {
+  width: 40rpx;
+  height: 40rpx;
+}
+
+.mine-topbar__dot {
+  position: absolute;
+  top: -4rpx;
+  right: -6rpx;
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 6rpx;
+  border: 3rpx solid #f8fbff;
+  border-radius: 999rpx;
+  background: #f97316;
+  font-size: 14rpx;
+  font-weight: 800;
+  line-height: 26rpx;
+  text-align: center;
+  color: #ffffff;
+}
+
+.mine-page__content {
+  flex-direction: column;
+  gap: 20rpx;
+  padding: 0 22rpx;
+}
+
+.identity-panel,
+.page-state {
+  width: 100%;
+}

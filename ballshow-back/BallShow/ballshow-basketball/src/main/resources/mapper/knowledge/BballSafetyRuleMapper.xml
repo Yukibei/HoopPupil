@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.knowledge.mapper.BballSafetyRuleMapper">
+
+    <resultMap type="BballSafetyRule" id="BballSafetyRuleResult">
+        <result property="ruleId"         column="rule_id"          />
+        <result property="jointName"      column="joint_name"       />
+        <result property="actionType"     column="action_type"      />
+        <result property="safeAngleMin"   column="safe_angle_min"   />
+        <result property="safeAngleMax"   column="safe_angle_max"   />
+        <result property="dangerAngleMin" column="danger_angle_min" />
+        <result property="dangerAngleMax" column="danger_angle_max" />
+        <result property="riskLevel"      column="risk_level"       />
+        <result property="injuryType"     column="injury_type"      />
+        <result property="suggestion"     column="suggestion"       />
+        <result property="delFlag"        column="del_flag"         />
+        <result property="createBy"       column="create_by"        />
+        <result property="createTime"     column="create_time"      />
+        <result property="updateBy"       column="update_by"        />
+        <result property="updateTime"     column="update_time"      />
+        <result property="remark"         column="remark"           />
+    </resultMap>
+
+    <sql id="selectBballSafetyRuleVo">
+        select rule_id, joint_name, action_type, safe_angle_min, safe_angle_max,
+               danger_angle_min, danger_angle_max, risk_level, injury_type, suggestion,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_safety_rule
+    </sql>
+
+    <select id="selectList" parameterType="BballSafetyRule" resultMap="BballSafetyRuleResult">
+        <include refid="selectBballSafetyRuleVo"/>
+        <where>
+            <if test="jointName != null and jointName != ''"> and joint_name = #{jointName}</if>
+            <if test="actionType != null and actionType != ''"> and action_type = #{actionType}</if>
+            <if test="riskLevel != null and riskLevel != ''"> and risk_level = #{riskLevel}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="BballSafetyRuleResult">
+        <include refid="selectBballSafetyRuleVo"/>
+        where rule_id = #{ruleId} and del_flag = '0'
+    </select>
+
+    <select id="selectByJointName" parameterType="String" resultMap="BballSafetyRuleResult">
+        <include refid="selectBballSafetyRuleVo"/>
+        where joint_name = #{jointName} and del_flag = '0'
+        order by action_type asc
+    </select>
+
+    <select id="selectByActionType" parameterType="String" resultMap="BballSafetyRuleResult">
+        <include refid="selectBballSafetyRuleVo"/>
+        where action_type = #{actionType} and del_flag = '0'
+        order by joint_name asc
+    </select>
+
+</mapper>

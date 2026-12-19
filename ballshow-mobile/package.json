@@ -1,0 +1,38 @@
+{
+  "name": "ballshow-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HOOP PUPIL mobile application",
+  "scripts": {
+    "dev:h5": "uni",
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "build:app": "uni build -p app",
+    "build:h5": "uni build",
+    "build:mp-weixin": "uni build -p mp-weixin",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5000720260410001",
+    "@dcloudio/uni-app-plus": "3.0.0-5000720260410001",
+    "@dcloudio/uni-h5": "3.0.0-5000720260410001",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5000720260410001",
+    "@stomp/stompjs": "^7.5.0",
+    "pinia": "2.1.7",
+    "sockjs-client": "^1.6.1",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@dcloudio/types": "3.4.28",
+    "@dcloudio/uni-uts-v1": "3.0.0-5000720260410001",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5000720260410001",
+    "sass": "^1.86.0",
+    "typescript": "^5.8.2",
+    "vite": "5.2.8",
+    "vue-tsc": "^2.2.8"
+  },
+  "overrides": {
+    "rollup": "4.14.3"
+  }
+}

@@ -1,0 +1,152 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.service-grid,
+.service-stack {
+  display: grid;
+  width: 100%;
+}
+
+.service-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14rpx;
+}
+
+.service-stack {
+  gap: 14rpx;
+}
+
+.service-card,
+.utility-row {
+  @include ios.press-feedback();
+}
+
+.service-card {
+  @include ios.surface-card(rgba(255, 255, 255, 0.94), 30rpx, rgba(219, 228, 240, 0.88), 0 14rpx 30rpx rgba(15, 23, 42, 0.05));
+}
+
+.service-card--tall {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 282rpx;
+  padding: 24rpx;
+}
+
+.service-card--compact {
+  display: flex;
+  gap: 14rpx;
+  min-height: 134rpx;
+  padding: 20rpx;
+}
+
+.service-card--wide {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 22rpx 24rpx;
+}
+
+.service-card__wide-body,
+.utility-row,
+.utility-row__left {
+  display: flex;
+  align-items: center;
+}
+
+.service-card__wide-body,
+.utility-row__left {
+  gap: 16rpx;
+}
+
+.service-card__glyph,
+.service-card__eyebrow,
+.service-card__title,
+.service-card__desc,
+.utility-row__title {
+  display: block;
+}
+
+.service-card__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 18rpx;
+  background: rgba(8, 70, 237, 0.1);
+  color: #0846ed;
+  flex: none;
+}
+
+.service-card__glyph-icon,
+.utility-row__glyph-icon,
+.service-card__arrow,
+.utility-row__arrow {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.service-card__eyebrow {
+  margin-top: 18rpx;
+  font-size: 16rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: #94a3b8;
+}
+
+.service-card__title {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #0f172a;
+}
+
+.service-card--compact .service-card__title,
+.service-card--wide .service-card__title {
+  margin-top: 0;
+}
+
+.service-card__desc {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  line-height: 1.56;
+  color: #64748b;
+}
+
+.service-card__arrow,
+.utility-row__arrow {
+  color: #94a3b8;
+  flex: none;
+}
+
+.utility-panel {
+  @include ios.surface-card(rgba(255, 255, 255, 0.92), 30rpx, rgba(219, 228, 240, 0.88), 0 14rpx 30rpx rgba(15, 23, 42, 0.04));
+
+  width: 100%;
+  padding: 10rpx;
+}
+
+.utility-row {
+  justify-content: space-between;
+  padding: 20rpx 18rpx;
+  border-radius: 22rpx;
+}
+
+.utility-row__glyph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 50%;
+  background: rgba(8, 70, 237, 0.08);
+  color: #0846ed;
+}
+
+.utility-row__title {
+  font-size: 22rpx;
+  color: #0f172a;
+}

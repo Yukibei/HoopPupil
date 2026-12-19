@@ -1,0 +1,236 @@
+@use '../../_components/mobile-ios.scss' as ios;
+@use '../action-shared' as action;
+
+.trend-page {
+  min-height: 100vh;
+  padding-bottom: calc(164rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #f8fafd 0%, #f3f6fb 100%);
+}
+
+.trend-page__body {
+  padding: calc(132rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 24rpx 0;
+}
+
+/* #ifdef APP-PLUS */
+.trend-page__body {
+  padding-top: 22rpx;
+}
+/* #endif */
+
+.trend-header-action {
+  @include ios.press-feedback();
+
+  display: flex; align-items: center; justify-content: center; min-width: 72rpx; height: 48rpx; padding: 0 16rpx;
+  border-radius: 999rpx; background: rgba(50, 81, 197, 0.08); font-size: 22rpx; font-weight: 700; color: #3251c5;
+}
+
+.trend-hero,
+.trend-chart-card,
+.trend-signal-card,
+.trend-tip-card {
+  border-radius: 34rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.05);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 20rpx 40rpx rgba(0, 47, 167, 0.06);
+}
+
+.trend-hero {
+  position: relative; overflow: hidden; padding: 32rpx 28rpx 30rpx;
+}
+
+.trend-hero__eyebrow,
+.trend-hero__title-line,
+.trend-hero__price,
+.trend-hero__premium,
+.trend-hero__fact-label,
+.trend-hero__fact-value,
+.trend-chart-card__summary-label,
+.trend-chart-card__summary-text,
+.trend-signal-card__label,
+.trend-signal-card__value,
+.trend-tips__title,
+.trend-tip-card__title,
+.trend-tip-card__detail { display: block; position: relative; z-index: 2; }
+
+.trend-hero__eyebrow {
+  font-size: 18rpx; font-weight: 800; letter-spacing: 2rpx; color: #7a879a;
+}
+
+.trend-hero__title-group { position: relative; z-index: 2; margin-top: 12rpx; max-width: 72%; }
+
+.trend-hero__title-line {
+  font-family: var(--app-display-font, 'Space Grotesk', sans-serif); font-size: 46rpx; line-height: 1.08; font-weight: 800;
+  color: #1f2937;
+}
+
+.trend-hero__title-line + .trend-hero__title-line { margin-top: 6rpx; }
+.trend-hero__title-line--accent { color: #3251c5; }
+
+.trend-hero__price-wrap { position: relative; z-index: 2; margin-top: 28rpx; }
+
+.trend-hero__price {
+  font-family: var(--app-display-font, 'Space Grotesk', sans-serif); font-size: 72rpx; line-height: 0.92; font-weight: 900; color: #2c2f30;
+}
+
+.trend-hero__premium { margin-top: 10rpx; font-size: 20rpx; line-height: 1.5; font-weight: 700; color: #4f6ce8; }
+
+.trend-hero__facts,
+.trend-range,
+.trend-signal-grid,
+.trend-tips__head,
+.trend-tip-card,
+.trend-footer { display: flex; }
+
+.trend-hero__facts {
+  position: relative; z-index: 2; gap: 18rpx; margin-top: 28rpx; padding-top: 18rpx;
+  border-top: 2rpx solid rgba(15, 23, 42, 0.05);
+}
+
+.trend-hero__fact { flex: 1; min-width: 0; }
+.trend-hero__fact-label { font-size: 16rpx; font-weight: 800; letter-spacing: 2rpx; color: #7a879a; }
+.trend-hero__fact-value { margin-top: 8rpx; font-size: 22rpx; font-weight: 800; color: #1f2937; }
+
+.trend-hero__brand-mark {
+  position: absolute; right: 20rpx; top: 28rpx; z-index: 1; font-family: var(--app-display-font, 'Space Grotesk', sans-serif);
+  font-size: 92rpx; line-height: 0.9; font-weight: 900; color: rgba(50, 81, 197, 0.06); transform: rotate(-8deg);
+}
+
+.trend-hero__shape {
+  position: absolute; border-radius: 36rpx; transform: rotate(-18deg); pointer-events: none;
+}
+
+.trend-hero__shape--primary {
+  right: -42rpx; top: 40rpx; width: 210rpx; height: 116rpx;
+  background: linear-gradient(135deg, rgba(50, 81, 197, 0.08), rgba(132, 154, 255, 0.02));
+}
+
+.trend-hero__shape--secondary {
+  right: 40rpx; top: 118rpx; width: 132rpx; height: 72rpx;
+  background: linear-gradient(135deg, rgba(121, 223, 255, 0.18), rgba(121, 223, 255, 0.02));
+}
+
+.trend-range {
+  justify-content: center; gap: 10rpx; margin-top: 22rpx; padding: 8rpx; border-radius: 999rpx;
+  background: rgba(230, 232, 234, 0.9);
+}
+
+.trend-range__chip {
+  @include ios.press-feedback();
+
+  display: inline-flex; align-items: center; justify-content: center; min-width: 120rpx; height: 68rpx; padding: 0 24rpx;
+  border-radius: 999rpx; font-size: 20rpx; font-weight: 800; color: #6b7280;
+}
+
+.trend-range__chip--active {
+  background: linear-gradient(135deg, #3251c5 0%, #6f8cff 100%); box-shadow: 0 12rpx 24rpx rgba(50, 81, 197, 0.18); color: #ffffff;
+}
+
+.trend-chart-card { margin-top: 22rpx; padding: 26rpx 24rpx 24rpx; }
+
+.trend-chart-card__summary {
+  display: flex; flex-direction: column; align-items: center; gap: 8rpx; margin-top: 18rpx; padding-top: 10rpx;
+}
+
+.trend-chart-card__summary-label { font-size: 16rpx; font-weight: 800; letter-spacing: 3rpx; color: #9aa2af; }
+.trend-chart-card__summary-text { font-size: 22rpx; line-height: 1.5; font-weight: 800; color: #2c2f30; text-align: center; }
+.trend-chart-card__summary-source {
+  display: block; padding: 8rpx 18rpx; border-radius: 999rpx; background: rgba(50, 81, 197, 0.08);
+  font-size: 18rpx; font-weight: 800; color: #3251c5;
+}
+.trend-chart-card__summary-notice {
+  display: block; font-size: 18rpx; line-height: 1.5; font-weight: 700; color: #64748b; text-align: center;
+}
+.trend-chart-card__summary-error { display: block; font-size: 18rpx; line-height: 1.4; font-weight: 700; color: #b45309; text-align: center; }
+
+.trend-signal-grid { gap: 12rpx; margin-top: 20rpx; }
+
+.trend-signal-card {
+  position: relative; flex: 1; min-width: 0; overflow: hidden; padding: 22rpx 16rpx 18rpx; text-align: center;
+}
+
+.trend-signal-card::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 56rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  transform: translateX(-50%);
+}
+
+.trend-signal-card--blue { background: linear-gradient(165deg, rgba(239, 246, 255, 0.98) 0%, rgba(255, 255, 255, 0.96) 100%); }
+.trend-signal-card--blue::before { background: linear-gradient(90deg, #38bdf8 0%, #1d4ed8 100%); }
+.trend-signal-card--amber { background: linear-gradient(165deg, rgba(255, 247, 237, 0.98) 0%, rgba(255, 255, 255, 0.96) 100%); }
+.trend-signal-card--amber::before { background: linear-gradient(90deg, #fbbf24 0%, #f97316 100%); }
+.trend-signal-card--emerald { background: linear-gradient(165deg, rgba(236, 253, 245, 0.98) 0%, rgba(255, 255, 255, 0.96) 100%); }
+.trend-signal-card--emerald::before { background: linear-gradient(90deg, #34d399 0%, #0f766e 100%); }
+
+.trend-signal-card__label { font-size: 16rpx; font-weight: 800; line-height: 1.4; color: #7a879a; }
+.trend-signal-card__value { margin-top: 12rpx; font-size: 24rpx; line-height: 1.1; font-weight: 800; color: #1f2937; }
+
+.trend-tips { margin-top: 28rpx; }
+.trend-tips__head { align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.trend-tips__title { font-size: 34rpx; font-weight: 800; color: #1f2937; }
+
+.trend-tips__icon {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; width: 52rpx; height: 52rpx; border-radius: 18rpx;
+  background: rgba(50, 81, 197, 0.1); font-size: 20rpx; font-weight: 900; color: #3251c5;
+}
+
+.trend-tip-card {
+  align-items: center; gap: 18rpx; padding: 22rpx; margin-top: 14rpx; background: rgba(255, 255, 255, 0.98);
+}
+
+.trend-tip-card__glyph {
+  position: relative;
+  display: flex; align-items: center; justify-content: center; flex: none; width: 64rpx; height: 64rpx; border-radius: 22rpx;
+  font-size: 24rpx; font-weight: 900;
+}
+
+.trend-tips__icon::before,
+.trend-tip-card__glyph::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 8rpx;
+  width: 24rpx;
+  height: 3rpx;
+  border-radius: 999rpx;
+  transform: translateX(-50%);
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.trend-tip-card--primary .trend-tip-card__glyph { background: rgba(50, 81, 197, 0.1); color: #3251c5; }
+.trend-tip-card--secondary .trend-tip-card__glyph { background: rgba(121, 223, 255, 0.22); color: #00647a; }
+.trend-tip-card--ghost .trend-tip-card__glyph { background: rgba(247, 75, 109, 0.08); color: #b41340; }
+
+.trend-tip-card__copy { flex: 1; min-width: 0; }
+.trend-tip-card__title { font-size: 24rpx; font-weight: 800; color: #1f2937; }
+.trend-tip-card__detail { margin-top: 8rpx; font-size: 20rpx; line-height: 1.58; color: #6b7280; }
+
+.trend-footer {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; align-items: center; gap: 16rpx;
+  padding: 18rpx 24rpx calc(20rpx + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx); border-top: 2rpx solid rgba(15, 23, 42, 0.04);
+}
+
+@include action.market-button('.trend-footer__primary', 82rpx, 30rpx, 24rpx, 700);
+@include action.market-button('.trend-footer__ghost', 82rpx, 24rpx, 22rpx, 800);
+@include action.market-ghost-button('.trend-footer__ghost');
+
+.trend-footer__primary,
+.trend-footer__ghost {
+  display: flex; align-items: center; justify-content: center; margin: 0; min-width: 0;
+}
+
+.trend-footer__primary {
+  flex: 1.12;
+  background: linear-gradient(135deg, #3251c5 0%, #6f8cff 100%); box-shadow: 0 16rpx 30rpx rgba(50, 81, 197, 0.22);
+}
+
+.trend-footer__ghost {
+  flex: 0.88; background: rgba(50, 81, 197, 0.08); color: #3251c5;
+}

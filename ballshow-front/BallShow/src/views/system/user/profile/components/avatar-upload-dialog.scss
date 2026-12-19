@@ -1,0 +1,67 @@
+.el-dialog.avatar-upload-dialog {
+  margin: max(12px, 5vh) auto;
+  padding: clamp(16px, 3vw, 26px);
+  background: rgba(246, 249, 255, .94);
+  border: 1px solid rgba(255,255,255,.85);
+  border-radius: 26px;
+  box-shadow: 0 24px 80px rgba(12, 35, 75, .22);
+  backdrop-filter: blur(28px);
+  color: #192536;
+
+  .el-dialog__header { padding: 0 32px 18px 0; }
+  .el-dialog__body { padding: 0; }
+  .el-dialog__footer { padding: 18px 0 0; }
+  .el-dialog__headerbtn { top: 12px; right: 12px; }
+  .el-dialog__close { color: #47576a; }
+}
+.avatar-upload-dialog {
+  &__header h3 { margin: 0; font-size: 21px; color: #172638; }
+  &__header p { margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: #526175; }
+  &__workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #e3efff;
+    border-radius: 18px;
+  }
+  &__file-trigger { position: relative; flex: none; margin: 0; }
+  &__file-trigger input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  &__toolbar-meta { display: grid; min-width: 0; gap: 4px; color: #21364d; }
+  &__toolbar-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__toolbar-meta span { color: #526175; font-size: 13px; line-height: 1.5; }
+  &__cropper-shell { height: clamp(264px, 39vh, 360px); overflow: hidden; border-radius: 18px; }
+  &__cropper-root.vue-cropper { background: #e6edf5; }
+  &__cropper-root .cropper-view-box { outline: 2px solid white; }
+  &__actions {
+    display: flex;
+    justify-self: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 30px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(21, 54, 94, .09);
+  }
+  &__actions button {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    color: #175da9;
+    background: transparent;
+    cursor: pointer;
+    font-size: 19px;
+    &:hover { background: #eaf3ff; }
+    &:focus-visible { outline: 2px solid #0065d5; }
+    &:disabled { opacity: .45; cursor: wait; }
+  }
+  &__footer { display: flex; justify-content: flex-end; gap: 10px; }
+}
+@media (max-width: 420px) {
+  .avatar-upload-dialog__toolbar { flex-direction: column-reverse; text-align: center; }
+  .avatar-upload-dialog__toolbar-meta { max-width: 100%; }
+  .avatar-upload-dialog__footer button { flex: 1; }
+}

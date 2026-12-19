@@ -1,0 +1,41 @@
+import {
+  NativeCaptureFacing,
+  NativeCaptureStartOptions
+} from '../interface.uts'
+
+export const DEFAULT_WIDTH: Int = 1280
+export const DEFAULT_HEIGHT: Int = 720
+export const DEFAULT_FPS: Int = 30
+export const MIN_WIDTH: Int = 320
+export const MIN_HEIGHT: Int = 240
+export const MIN_FPS: Int = 10
+export const MAX_FPS: Int = 60
+
+export const normalizeInt = (
+  value: number | null,
+  fallbackValue: Int,
+  minValue: Int,
+  maxValue: Int
+): Int => {
+  const rawValue = value == null ? fallbackValue : value
+  if (!Number.isFinite(rawValue)) return fallbackValue
+  if (rawValue < minValue) return minValue
+  if (rawValue > maxValue) return maxValue
+  return Math.round(rawValue).toInt()
+}
+
+export const resolveOptionNumber = (
+  firstValue: number | null,
+  secondValue: number | null
+): number | null => {
+  if (firstValue != null) return firstValue
+  if (secondValue != null) return secondValue
+  return null
+}
+
+export const resolveFacing = (
+  options: NativeCaptureStartOptions | null
+): NativeCaptureFacing => {
+  if (options?.facing == 'back' || options?.cameraFacing == 'back') return 'back'
+  return 'front'
+}

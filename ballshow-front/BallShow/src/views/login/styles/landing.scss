@@ -1,0 +1,10 @@
+@use "./preview/transition";
+
+#landing-preview { scroll-margin-top: 84px; }
+.landing-navbar.is-light {
+  background: rgb(240 248 252 / 88%);
+  color: #3f4045;
+  backdrop-filter: blur(20px);
+  font-family: "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+.landing-navbar.is-light :is(button,a):focus-visible { outline-color: #0179da; }

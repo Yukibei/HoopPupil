@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.match.mapper.BballMatchMapper">
+
+    <resultMap type="BballMatch" id="BballMatchResult">
+        <result property="matchId"    column="match_id"    />
+        <result property="nbaGameId"  column="nba_game_id" />
+        <result property="matchName"    column="match_name"    />
+        <result property="matchDate"    column="match_date"    />
+        <result property="venue"    column="venue"    />
+        <result property="homeTeamId"    column="home_team_id"    />
+        <result property="awayTeamId"    column="away_team_id"    />
+        <result property="homeScore"    column="home_score"    />
+        <result property="awayScore"    column="away_score"    />
+        <result property="status"    column="status"    />
+        <result property="matchType"    column="match_type"    />
+        <result property="season"    column="season"    />
+        <result property="description"    column="description"    />
+        <result property="coverImg"    column="cover_img"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectBballMatchVo">
+        select match_id, nba_game_id, match_name, match_date, venue, home_team_id, away_team_id, home_score, away_score, status, match_type, season, description, cover_img, remark, create_by, create_time, update_by, update_time, del_flag from bball_match
+    </sql>
+
+    <select id="selectBballMatchList" parameterType="BballMatch" resultMap="BballMatchResult">
+        <include refid="selectBballMatchVo"/>
+        <where>
+            del_flag = '0'
+            <if test="matchName != null  and matchName != ''"> and match_name like concat('%', #{matchName}, '%')</if>
+            <if test="matchDateStr != null and matchDateStr != ''"> and DATE(match_date) = #{matchDateStr}</if>
+            <if test="venue != null  and venue != ''"> and venue = #{venue}</if>
+            <if test="homeTeamId != null "> and home_team_id = #{homeTeamId}</if>
+            <if test="awayTeamId != null "> and away_team_id = #{awayTeamId}</if>
+            <if test="homeScore != null "> and home_score = #{homeScore}</if>
+            <if test="awayScore != null "> and away_score = #{awayScore}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="matchType != null  and matchType != ''"> and match_type = #{matchType}</if>
+            <if test="season != null  and season != ''"> and season = #{season}</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="coverImg != null  and coverImg != ''"> and cover_img = #{coverImg}</if>
+            <if test="params != null and params.hasShotChart != null and params.hasShotChart != ''">
+                and exists (
+                    select 1
+                    from bball_shot_chart sc
+                    where sc.match_id = bball_match.match_id
+                      and sc.del_flag = '0'
+                )
+            </if>
+        </where>
+        order by match_date desc, match_id desc
+    </select>
+
+    <select id="selectBballMatchByMatchId" parameterType="Long" resultMap="BballMatchResult">
+        <include refid="selectBballMatchVo"/>
+        where match_id = #{matchId}
+    </select>
+
+    <select id="selectBballMatchByNbaGameId" parameterType="String" resultMap="BballMatchResult">
+        <include refid="selectBballMatchVo"/>
+        where nba_game_id = #{nbaGameId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBballMatch" parameterType="BballMatch" useGeneratedKeys="true" keyProperty="matchId">
+        insert into bball_match
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="nbaGameId != null">nba_game_id,</if>
+            <if test="matchName != null">match_name,</if>
+            <if test="matchDate != null">match_date,</if>
+            <if test="venue != null">venue,</if>
+            <if test="homeTeamId != null">home_team_id,</if>
+            <if test="awayTeamId != null">away_team_id,</if>
+            <if test="homeScore != null">home_score,</if>
+            <if test="awayScore != null">away_score,</if>
+            <if test="status != null">status,</if>
+            <if test="matchType != null">match_type,</if>
+            <if test="season != null">season,</if>
+            <if test="description != null">description,</if>
+            <if test="coverImg != null">cover_img,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="nbaGameId != null">#{nbaGameId},</if>
+            <if test="matchName != null">#{matchName},</if>
+            <if test="matchDate != null">#{matchDate},</if>
+            <if test="venue != null">#{venue},</if>
+            <if test="homeTeamId != null">#{homeTeamId},</if>
+            <if test="awayTeamId != null">#{awayTeamId},</if>
+            <if test="homeScore != null">#{homeScore},</if>
+            <if test="awayScore != null">#{awayScore},</if>
+            <if test="status != null">#{status},</if>
+            <if test="matchType != null">#{matchType},</if>
+            <if test="season != null">#{season},</if>
+            <if test="description != null">#{description},</if>
+            <if test="coverImg != null">#{coverImg},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBballMatch" parameterType="BballMatch">
+        update bball_match
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="matchName != null">match_name = #{matchName},</if>
+            <if test="matchDate != null">match_date = #{matchDate},</if>
+            <if test="venue != null">venue = #{venue},</if>
+            <if test="homeTeamId != null">home_team_id = #{homeTeamId},</if>
+            <if test="awayTeamId != null">away_team_id = #{awayTeamId},</if>
+            <if test="homeScore != null">home_score = #{homeScore},</if>
+            <if test="awayScore != null">away_score = #{awayScore},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="matchType != null">match_type = #{matchType},</if>
+            <if test="season != null">season = #{season},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="coverImg != null">cover_img = #{coverImg},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where match_id = #{matchId}
+    </update>
+
+    <delete id="deleteBballMatchByMatchId" parameterType="Long">
+        delete from bball_match where match_id = #{matchId}
+    </delete>
+
+    <delete id="deleteBballMatchByMatchIds" parameterType="String">
+        delete from bball_match where match_id in
+        <foreach item="matchId" collection="array" open="(" separator="," close=")">
+            #{matchId}
+        </foreach>
+    </delete>
+
+    <!-- 大屏：统计比赛总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_match WHERE del_flag = '0'
+    </select>
+
+    <!-- 大屏：比赛类型分布 -->
+    <select id="selectMatchTypeDist" resultType="hoop.ballshow.dashboard.vo.MatchTypeDistVO">
+        SELECT
+            match_type AS matchType,
+            COUNT(*) AS count
+        FROM bball_match
+        WHERE del_flag = '0' AND match_type IS NOT NULL
+        GROUP BY match_type
+        ORDER BY count DESC
+    </select>
+
+    <!-- 大屏：球队得分排行 -->
+    <select id="selectTeamRank" resultType="hoop.ballshow.dashboard.vo.TeamRankVO">
+        SELECT
+            t.team_id AS teamId,
+            t.team_name AS teamName,
+            t.team_color AS teamColor,
+            COALESCE(SUM(score_data.total), 0) AS totalScore,
+            COUNT(DISTINCT score_data.match_id) AS matchCount,
+            COALESCE(ROUND(AVG(score_data.total), 1), 0) AS avgScore
+        FROM bball_team t
+        LEFT JOIN (
+            SELECT home_team_id AS team_id, match_id, home_score AS total
+            FROM bball_match WHERE del_flag = '0' AND status = '2'
+            UNION ALL
+            SELECT away_team_id AS team_id, match_id, away_score AS total
+            FROM bball_match WHERE del_flag = '0' AND status = '2'
+        ) score_data ON t.team_id = score_data.team_id
+        WHERE t.del_flag = '0'
+        GROUP BY t.team_id, t.team_name, t.team_color
+        ORDER BY totalScore DESC
+    </select>
+</mapper>

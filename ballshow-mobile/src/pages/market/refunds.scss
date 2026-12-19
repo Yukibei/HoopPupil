@@ -1,0 +1,236 @@
+@use '../_components/mobile-ios.scss' as ios;
+@use '../_components/shells/_shell-base.scss' as shell;
+
+.state-wrap { margin-top: 26rpx; }
+
+.topbar-action {
+  display: flex; align-items: center; justify-content: center; min-width: 72rpx; height: 48rpx; padding: 0 16rpx;
+  border-radius: 999rpx; background: rgba(8, 70, 237, 0.06); font-size: 22rpx; font-weight: 700; color: shell.$shell-accent;
+}
+
+.filter-chip {
+  @include shell.shell-chip();
+  white-space: nowrap; padding: 14rpx 26rpx; font-size: 22rpx; font-weight: 700;
+}
+
+.filter-chip--active {
+  background: linear-gradient(135deg, rgba(50, 81, 197, 0.96) 0%, rgba(121, 223, 255, 0.92) 100%);
+  border-color: transparent; color: #ffffff; box-shadow: 0 12rpx 24rpx rgba(50, 81, 197, 0.18);
+}
+
+.refund-hero,
+.apply-card,
+.refund-timeline,
+.refund-detail-card,
+.refund-card,
+.refund-faq__item { @include shell.shell-card(); }
+
+.refund-hero {
+  position: relative; overflow: hidden; padding: 34rpx 30rpx; margin-bottom: 20rpx;
+  background: linear-gradient(180deg, rgba(244, 247, 255, 0.98) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+
+.refund-hero::before {
+  content: ''; position: absolute; top: -54rpx; right: -34rpx; width: 220rpx; height: 220rpx; border-radius: 50%;
+  background: rgba(50, 81, 197, 0.1); filter: blur(30rpx);
+}
+
+.refund-hero--success::before { background: rgba(34, 197, 94, 0.14); }
+.refund-hero--danger::before { background: rgba(247, 75, 109, 0.14); }
+
+.refund-hero__title,
+.refund-hero__desc,
+.refund-hero__amount-label,
+.refund-hero__amount-value,
+.refund-hero__status,
+.refund-hero__shoe,
+.refund-hero__stat-label,
+.refund-hero__stat-value,
+.apply-card__title,
+.apply-card__shoe,
+.refund-timeline__title,
+.refund-timeline__detail,
+.refund-detail-card__title,
+.refund-detail-card__label,
+.refund-detail-card__value,
+.refund-detail-card__remark-label,
+.refund-detail-card__remark-text,
+.refund-guard-card__text,
+.refund-records__title,
+.refund-records__meta,
+.refund-card__name,
+.refund-line,
+.refund-faq__title,
+.refund-faq__action,
+.refund-faq__item-title,
+.refund-faq__item-arrow { display: block; position: relative; z-index: 1; }
+
+.refund-hero__title { font-size: 46rpx; line-height: 1.12; font-weight: 900; color: shell.$shell-accent; }
+.refund-hero__desc { margin-top: 10rpx; font-size: 22rpx; line-height: 1.65; color: shell.$shell-text-body; }
+
+.refund-hero__amount-block { position: relative; z-index: 1; margin-top: 28rpx; }
+.refund-hero__amount-label { font-size: 18rpx; font-weight: 800; letter-spacing: 2rpx; color: shell.$shell-text-muted; }
+
+.refund-hero__amount-value {
+  margin-top: 8rpx; font-family: var(--app-display-font, 'Space Grotesk', sans-serif); font-size: 58rpx; line-height: 1;
+  font-weight: 900; color: shell.$shell-text-strong;
+}
+
+.refund-hero__meta,
+.refund-hero__stats,
+.apply-card__head,
+.apply-card__actions,
+.refund-detail-card__row,
+.refund-guard-card,
+.refund-records__head,
+.refund-card__head,
+.refund-card__actions,
+.refund-faq__head,
+.refund-faq__item,
+.refund-footer,
+.refund-timeline__item { display: flex; }
+
+.refund-hero__meta { align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 18rpx; }
+
+.refund-hero__status {
+  width: fit-content; padding: 8rpx 16rpx; border-radius: 999rpx; background: rgba(50, 81, 197, 0.08);
+  font-size: 18rpx; font-weight: 800; color: shell.$shell-accent;
+}
+
+.refund-hero__shoe { flex: 1; min-width: 0; text-align: right; font-size: 20rpx; line-height: 1.5; color: shell.$shell-text-muted; }
+.refund-hero__stats { gap: 12rpx; margin-top: 24rpx; }
+
+.refund-hero__stat {
+  flex: 1; min-width: 0; padding: 18rpx 16rpx; border-radius: 22rpx; background: rgba(255, 255, 255, 0.9);
+  border: 2rpx solid rgba(15, 23, 42, 0.04);
+}
+
+.refund-hero__stat-label { font-size: 18rpx; color: shell.$shell-text-muted; }
+.refund-hero__stat-value { margin-top: 8rpx; font-size: 28rpx; font-weight: 800; color: shell.$shell-text-strong; }
+
+.apply-card { padding: 28rpx; margin-bottom: 20rpx; background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%); }
+.apply-card__head { align-items: center; justify-content: space-between; gap: 16rpx; }
+.apply-card__title { font-size: 28rpx; font-weight: 800; color: shell.$shell-text-strong; }
+
+.apply-card__shoe {
+  width: fit-content; padding: 8rpx 16rpx; border-radius: 999rpx; background: rgba(50, 81, 197, 0.08);
+  font-size: 18rpx; font-weight: 700; color: shell.$shell-accent;
+}
+
+.apply-card__textarea {
+  width: 100%; min-height: 180rpx; margin-top: 18rpx; padding: 22rpx; box-sizing: border-box; border-radius: 24rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.06); background: rgba(241, 245, 249, 0.82); font-size: 24rpx; line-height: 1.72;
+  color: shell.$shell-text-strong;
+}
+
+.apply-card__actions { gap: 16rpx; margin-top: 18rpx; }
+
+.refund-timeline { padding: 28rpx 24rpx 8rpx; margin-bottom: 18rpx; }
+.refund-timeline__item { gap: 18rpx; }
+.refund-timeline__rail { display: flex; flex-direction: column; align-items: center; flex: none; width: 28rpx; }
+
+.refund-timeline__dot {
+  width: 18rpx; height: 18rpx; border-radius: 50%; background: #dadddf; border: 4rpx solid rgba(218, 221, 223, 0.54);
+}
+
+.refund-timeline__dot--done { background: #3251c5; border-color: rgba(50, 81, 197, 0.16); }
+.refund-timeline__dot--active { background: #3251c5; border: 8rpx solid rgba(50, 81, 197, 0.08); }
+
+.refund-timeline__line { width: 4rpx; flex: 1; min-height: 64rpx; background: #dadddf; }
+.refund-timeline__line--done,
+.refund-timeline__line--active { background: #3251c5; }
+
+.refund-timeline__body { flex: 1; padding-bottom: 32rpx; }
+.refund-timeline__title { font-size: 24rpx; font-weight: 800; color: #a3acb9; }
+.refund-timeline__title--done,
+.refund-timeline__title--active { color: shell.$shell-text-strong; }
+.refund-timeline__detail { margin-top: 6rpx; font-size: 20rpx; line-height: 1.55; color: shell.$shell-text-muted; }
+.refund-timeline__detail--active { color: shell.$shell-accent; }
+
+.refund-detail-card { padding: 28rpx; margin-bottom: 18rpx; }
+.refund-detail-card__title { font-size: 30rpx; font-weight: 800; color: shell.$shell-text-strong; }
+
+.refund-detail-card__row { align-items: flex-start; justify-content: space-between; gap: 20rpx; margin-top: 22rpx; }
+.refund-detail-card__label { flex: none; font-size: 22rpx; color: shell.$shell-text-muted; }
+.refund-detail-card__value { flex: 1; min-width: 0; text-align: right; font-size: 22rpx; line-height: 1.55; font-weight: 700; color: shell.$shell-text-strong; }
+.refund-detail-card__value--mono { font-family: 'SFMono-Regular', 'Consolas', monospace; }
+
+.refund-detail-card__remark {
+  margin-top: 22rpx; padding: 20rpx; border-radius: 24rpx; background: rgba(241, 245, 249, 0.82);
+  border: 2rpx solid rgba(15, 23, 42, 0.04);
+}
+
+.refund-detail-card__remark-label { font-size: 18rpx; font-weight: 800; letter-spacing: 2rpx; color: shell.$shell-accent; }
+.refund-detail-card__remark-text { margin-top: 10rpx; font-size: 22rpx; line-height: 1.6; color: shell.$shell-text-body; }
+
+.refund-guard-card {
+  align-items: center; gap: 14rpx; padding: 20rpx; margin-bottom: 24rpx; border-radius: 26rpx;
+  background: rgba(50, 81, 197, 0.06);
+}
+
+.refund-guard-card__icon {
+  display: flex; align-items: center; justify-content: center; flex: none; width: 52rpx; height: 52rpx; border-radius: 16rpx;
+  background: rgba(50, 81, 197, 0.12); font-size: 24rpx; font-weight: 900; color: shell.$shell-accent;
+}
+
+.refund-guard-card__text { flex: 1; min-width: 0; font-size: 20rpx; line-height: 1.6; color: #4b5b72; }
+
+.refund-records__head { align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.refund-records__title { font-size: 28rpx; font-weight: 800; color: shell.$shell-text-strong; }
+.refund-records__meta { font-size: 20rpx; font-weight: 700; color: shell.$shell-text-muted; }
+
+.refund-card { padding: 24rpx; margin-bottom: 14rpx; background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%); }
+.refund-card__head { align-items: center; justify-content: space-between; gap: 16rpx; }
+.refund-card__name { flex: 1; min-width: 0; font-size: 26rpx; font-weight: 800; color: shell.$shell-text-strong; }
+
+.refund-pill {
+  width: fit-content; padding: 8rpx 16rpx; border-radius: 999rpx; background: rgba(50, 81, 197, 0.08);
+  font-size: 18rpx; font-weight: 800; color: shell.$shell-accent;
+}
+
+.refund-pill--1 { background: rgba(121, 223, 255, 0.24); color: #00576a; }
+.refund-pill--2 { background: rgba(247, 75, 109, 0.1); color: #b41340; }
+.refund-pill--3 { background: rgba(34, 197, 94, 0.1); color: #15803d; }
+
+.refund-line { margin-top: 10rpx; font-size: 22rpx; line-height: 1.58; color: shell.$shell-text-body; }
+.refund-line--muted { color: shell.$shell-text-muted; font-size: 20rpx; }
+.refund-card__actions { gap: 14rpx; margin-top: 18rpx; }
+
+.refund-faq { margin-top: 30rpx; }
+.refund-faq__head { align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.refund-faq__title { font-size: 26rpx; font-weight: 800; color: shell.$shell-text-strong; }
+.refund-faq__action { font-size: 18rpx; font-weight: 800; letter-spacing: 2rpx; color: shell.$shell-accent; }
+
+.refund-faq__item {
+  align-items: center; justify-content: space-between; gap: 20rpx; padding: 22rpx 24rpx; margin-bottom: 12rpx;
+  background: rgba(255, 255, 255, 0.98); @include ios.press-feedback();
+}
+
+.refund-faq__item-title { flex: 1; min-width: 0; font-size: 22rpx; font-weight: 700; color: shell.$shell-text-strong; }
+.refund-faq__item-arrow { flex: none; font-size: 28rpx; font-weight: 900; color: shell.$shell-text-muted; }
+
+.refund-footer { gap: 14rpx; margin-top: 26rpx; padding-bottom: calc(16rpx + env(safe-area-inset-bottom)); }
+
+.btn-primary,
+.btn-ghost,
+.refund-footer__ghost,
+.refund-footer__primary { flex: 1; border: none; }
+
+.btn-primary,
+.refund-footer__primary { @include shell.shell-button-primary(); }
+.btn-ghost,
+.refund-footer__ghost { @include shell.shell-button-ghost(); }
+
+.refund-footer__ghost {
+  height: 88rpx;
+  background: rgba(241, 245, 249, 0.92);
+  border-color: rgba(15, 23, 42, 0.06);
+  color: shell.$shell-text-strong;
+  box-shadow: 0 12rpx 24rpx rgba(15, 23, 42, 0.05);
+}
+
+.refund-footer__primary {
+  height: 88rpx;
+  background: linear-gradient(135deg, #3251c5 0%, #6f8cff 100%);
+  box-shadow: 0 16rpx 30rpx rgba(50, 81, 197, 0.22);
+}

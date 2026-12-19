@@ -1,0 +1,167 @@
+{
+    "name" : "智瞳篮途",
+    "appid" : "__UNI__6D012C0",
+    "id" : "__UNI__6D012C0",
+    "description" : "智瞳篮途移动端 App 与小程序工程",
+    "versionName" : "1.4.1",
+    "versionCode" : 141,
+    "version" : {
+        "name" : "1.0.7",
+        "code" : "107"
+    },
+    "vueVersion" : "3",
+    "transformPx" : false,
+    "app-plus" : {
+        "usingComponents" : true,
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "autoclose" : false,
+            "delay" : 0,
+            "waiting" : false
+        },
+        "distribute" : {
+            "android" : {
+                "packagename" : "com.ballshow.mobile",
+                "minSdkVersion" : 24,
+                "keystore" : "certs/ballshow-release.jks",
+                "aliasname" : "ballshow",
+                "password" : "ballshow",
+                "permissionExternalStorage" : {
+                    "request" : "none",
+                    "prompt" : ""
+                },
+                "permissionPhoneState" : {
+                    "request" : "none",
+                    "prompt" : ""
+                }
+            },
+            "icons" : {
+                "android" : {
+                    "hdpi" : "unpackage/res/icons/72x72.png",
+                    "xhdpi" : "unpackage/res/icons/96x96.png",
+                    "xxhdpi" : "unpackage/res/icons/144x144.png",
+                    "xxxhdpi" : "unpackage/res/icons/192x192.png"
+                },
+                "ios" : {
+                    "appstore" : "unpackage/res/icons/1024x1024.png",
+                    "ipad" : {
+                        "app" : "unpackage/res/icons/76x76.png",
+                        "app@2x" : "unpackage/res/icons/152x152.png",
+                        "notification" : "unpackage/res/icons/20x20.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "proapp@2x" : "unpackage/res/icons/167x167.png",
+                        "settings" : "unpackage/res/icons/29x29.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "spotlight" : "unpackage/res/icons/40x40.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png"
+                    },
+                    "iphone" : {
+                        "app@2x" : "unpackage/res/icons/120x120.png",
+                        "app@3x" : "unpackage/res/icons/180x180.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "notification@3x" : "unpackage/res/icons/60x60.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "settings@3x" : "unpackage/res/icons/87x87.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png",
+                        "spotlight@3x" : "unpackage/res/icons/120x120.png"
+                    }
+                }
+            },
+            "ios" : {
+                "privacyDescription" : {
+                    "NSCameraUsageDescription" : "用于姿态分析、头像生成、上传照片和视频通话",
+                    "NSMicrophoneUsageDescription" : "用于语音输入、语音通话和视频通话",
+                    "NSPhotoLibraryUsageDescription" : "用于从相册选择图片和视频素材",
+                    "NSPhotoLibraryAddUsageDescription" : "用于保存生成后的图片或视频内容",
+                    "NSSpeechRecognitionUsageDescription" : "用于将语音内容转换为文字"
+                },
+                "dSYMs" : false
+            },
+            "splashscreen" : {
+                "androidStyle" : "default",
+                "android" : {
+                    "hdpi" : "unpackage/res/splash/android/splash-hdpi.png",
+                    "xhdpi" : "unpackage/res/splash/android/splash-xhdpi.png",
+                    "xxhdpi" : "unpackage/res/splash/android/splash-xxhdpi.png"
+                },
+                "androidTranslucent" : false,
+                "androidNavigationBarColor" : "#f5f6f7"
+            },
+            "sdkConfigs" : {
+                "oauth" : {
+                    "univerify" : {}
+                },
+                "push" : {
+                    "unipush" : {
+                        "version" : "2",
+                        "offline" : false
+                    }
+                },
+                "speech" : {
+                    "baidu" : {
+                        "appid" : "122939120",
+                        "apikey" : "kq3gD0fjsZmHGRrIlNPZj3B4",
+                        "secretkey" : "ZT0VQ1sQuORHM0EADXNkKE2iN7EZFDDE"
+                    }
+                }
+            }
+        },
+        "modules" : {
+            "Camera" : {},
+            "VideoPlayer" : {},
+            "Record" : {},
+            "Speech" : {},
+            "LivePusher" : {},
+            "Push" : {},
+            "OAuth" : {}
+        },
+        "nativePlugins" : {
+            "zego-ZegoExpressUniAppSDK" : {
+                "__plugin_info__" : {
+                    "name" : "ZEGO 即构实时音视频 SDK",
+                    "description" : "uni-app Zego Express 音视频 SDK 是一款实时的音视频互动服务产品，是即构音视频解决方案在 uni-app 上的SDK，为开发者提供稳定可靠的实时音视频服务。",
+                    "platforms" : "Android,iOS",
+                    "url" : "https://ext.dcloud.net.cn/plugin?id=3617",
+                    "android_package_name" : "com.ballshow.mobile",
+                    "ios_bundle_id" : "",
+                    "isCloud" : true,
+                    "bought" : 1,
+                    "pid" : "3617",
+                    "parameters" : {}
+                }
+            }
+        }
+    },
+    "plus" : {
+        "distribute" : {
+            "android" : {
+                "packagename" : "com.ballshow.mobile",
+                "minSdkVersion" : 24,
+                "keystore" : "certs/ballshow-release.jks",
+                "aliasname" : "ballshow",
+                "password" : "ballshow"
+            },
+            "google" : {
+                "packagename" : "com.ballshow.mobile",
+                "keystore" : "certs/ballshow-release.jks",
+                "aliasname" : "ballshow",
+                "password" : "ballshow"
+            },
+            "ios" : {},
+            "apple" : {}
+        }
+    },
+    "h5" : {
+        "title" : "智瞳篮途",
+        "router" : {
+            "mode" : "hash"
+        }
+    },
+    "mp-weixin" : {
+        "appid" : "wxadf780c3fba6de8e",
+        "setting" : {
+            "urlCheck" : false
+        },
+        "usingComponents" : true
+    }
+}

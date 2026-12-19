@@ -1,0 +1,144 @@
+// --------------------------------------------------
+// 左侧边栏: AI 生态球 + 项目掌控台
+// --------------------------------------------------
+
+.assistant-sidebar {
+  width: 248px;
+  flex: 0 0 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px 16px 16px;
+  border-right: 1px solid var(--ws-line);
+  background: transparent;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+}
+
+.assistant-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.assistant-page--dark .assistant-sidebar { border-color: var(--ws-line); }
+
+// -- 生态球区域 --
+.sidebar-sphere-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0 4px;
+}
+
+.sphere-status-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5976aa;
+  letter-spacing: 0.04em;
+}
+
+.assistant-page--dark .sphere-status-label {
+  color: #d1a5ad;
+}
+
+.sphere-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #94a3b8;
+  transition: background 0.3s ease;
+}
+
+.sphere-status-dot--idle {
+  background: #60a5fa;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.4);
+}
+
+.sphere-status-dot--thinking {
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+  animation: statusDotPulse 1.2s ease-in-out infinite;
+}
+
+.sphere-status-dot--streaming {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+  animation: statusDotPulse 0.6s ease-in-out infinite;
+}
+
+.assistant-page--dark .sphere-status-dot--idle {
+  background: #fca5a5;
+  box-shadow: 0 0 8px rgba(252, 165, 165, 0.3);
+}
+
+.assistant-page--dark .sphere-status-dot--thinking {
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.3);
+}
+
+.assistant-page--dark .sphere-status-dot--streaming {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
+}
+
+@keyframes statusDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+
+// -- 新建对话按钮 --
+.sidebar-new-chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 16px;
+  border: 1px solid rgba(37, 99, 235, 0.12);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #eff6ff, #dbeafe);
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.sidebar-new-chat-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+  color: #fff;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.16);
+}
+
+.sidebar-new-chat-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+.assistant-page--dark .sidebar-new-chat-btn {
+  border-color: rgba(248, 113, 113, 0.14);
+  background: linear-gradient(180deg, rgba(24, 12, 16, 0.96), rgba(11, 6, 8, 0.98));
+  color: #fecaca;
+}
+
+.assistant-page--dark .sidebar-new-chat-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #c43c4e, #8d2531);
+  color: #fff5f5;
+  box-shadow: 0 12px 24px rgba(127, 29, 29, 0.22);
+}
+
+@media (max-width: 1024px) {
+  .assistant-sidebar { width: 100%; flex: 0 0 auto; max-height: 190px; padding: 12px 0; border-right: 0; border-bottom: 1px solid var(--ws-line); }
+  .sidebar-sphere-zone, .sidebar-new-chat-btn { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sphere-status-dot, .sidebar-new-chat-btn, .assistant-sidebar { animation: none; transition: none; }
+}

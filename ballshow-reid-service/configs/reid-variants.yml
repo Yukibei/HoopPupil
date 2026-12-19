@@ -1,0 +1,37 @@
+variants:
+  base:
+    config_file: configs/BallShow/vit_transreid_stride.yml
+    checkpoint: logs/BallShow_vit_transreid_stride/transformer_120.pth
+    num_classes: 3353
+    camera_num: 5
+    view_num: 1
+    extra_opts:
+      - MODEL.PRETRAIN_PATH
+      - pre_weight/jx_vit_base_p16_224-80ecf9dd.pth
+  oaa:
+    config_file: configs/BallShow/vit_transreid_stride_oaa.yml
+    checkpoint: logs/BallShow_vit_transreid_stride/transformer_160_oaa.pth
+    num_classes: 3353
+    camera_num: 5
+    view_num: 1
+    extra_opts:
+      - MODEL.PRETRAIN_PATH
+      - pre_weight/jx_vit_base_p16_224-80ecf9dd.pth
+  oaa_jersey:
+    config_file: configs/BallShow/vit_transreid_stride_oaa_jersey.yml
+    checkpoint: logs/BallShow_vit_transreid_stride/transformer_160_oaa_jersey.pth
+    num_classes: 3353
+    camera_num: 5
+    view_num: 1
+    extra_opts:
+      - MODEL.PRETRAIN_PATH
+      - pre_weight/jx_vit_base_p16_224-80ecf9dd.pth
+  final_motion:
+    config_file: configs/BallShow/vit_transreid_stride_final.yml
+    checkpoint: logs/BallShow_vit_transreid_stride/transformer_160_final.pth
+    num_classes: 3353
+    camera_num: 5
+    view_num: 1
+    extra_opts:
+      - MODEL.PRETRAIN_PATH
+      - pre_weight/jx_vit_base_p16_224-80ecf9dd.pth

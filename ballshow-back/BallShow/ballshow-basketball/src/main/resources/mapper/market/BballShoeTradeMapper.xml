@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.mapper.BballShoeTradeMapper">
+
+    <resultMap type="BballShoeTrade" id="BballShoeTradeResult">
+        <result property="tradeId"    column="trade_id"    />
+        <result property="shoeId"     column="shoe_id"     />
+        <result property="tradeType"  column="trade_type"  />
+        <result property="buyerId"    column="buyer_id"    />
+        <result property="sellerId"   column="seller_id"   />
+        <result property="price"      column="price"       />
+        <result property="status"     column="status"      />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy"   column="update_by"   />
+        <result property="updateTime" column="update_time" />
+        <result property="shoeName"   column="shoe_name"   />
+        <result property="coverImg"   column="cover_img"   />
+        <result property="brand"      column="brand"       />
+        <result property="size"       column="size"        />
+        <result property="condition"  column="condition"   />
+        <result property="orderNo"    column="order_no"    />
+        <result property="payChannel" column="pay_channel" />
+        <result property="payTime"    column="pay_time"    />
+        <result property="expireTime" column="expire_time" />
+        <result property="shipNo"     column="ship_no"     />
+        <result property="address"    column="address"     />
+        <result property="version"    column="version"     />
+    </resultMap>
+
+    <sql id="selectBballShoeTradeVo">
+        select t.trade_id, t.shoe_id, t.trade_type, t.buyer_id, t.seller_id, t.price,
+               t.status, t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time,
+               t.remark, t.order_no, t.pay_channel, t.pay_time, t.expire_time, t.ship_no,
+               t.address, t.version, s.shoe_name, s.cover_img, s.brand, s.size, s.`condition`
+        from bball_shoe_trade t
+        left join bball_shoe s on t.shoe_id = s.shoe_id
+    </sql>
+
+    <select id="selectBballShoeTradeList" parameterType="BballShoeTrade" resultMap="BballShoeTradeResult">
+        <include refid="selectBballShoeTradeVo"/>
+        <where>
+            <if test="shoeId != null"> and t.shoe_id = #{shoeId}</if>
+            <if test="buyerId != null"> and t.buyer_id = #{buyerId}</if>
+            <if test="sellerId != null"> and t.seller_id = #{sellerId}</if>
+            <if test="tradeType != null and tradeType != ''"> and t.trade_type = #{tradeType}</if>
+            <if test="status != null and status != ''"> and t.status = #{status}</if>
+            and t.del_flag = '0'
+        </where>
+        order by t.create_time desc
+    </select>
+
+    <select id="selectBballShoeTradeByTradeId" parameterType="Long" resultMap="BballShoeTradeResult">
+        <include refid="selectBballShoeTradeVo"/>
+        where t.trade_id = #{tradeId} and t.del_flag = '0'
+    </select>
+
+    <insert id="insertBballShoeTrade" parameterType="BballShoeTrade" useGeneratedKeys="true" keyProperty="tradeId">
+        insert into bball_shoe_trade
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="shoeId != null">shoe_id,</if>
+            <if test="tradeType != null">trade_type,</if>
+            <if test="buyerId != null">buyer_id,</if>
+            <if test="sellerId != null">seller_id,</if>
+            <if test="price != null">price,</if>
+            <if test="status != null">status,</if>
+            <if test="orderNo != null">order_no,</if>
+            <if test="payChannel != null">pay_channel,</if>
+            <if test="expireTime != null">expire_time,</if>
+            <if test="address != null">address,</if>
+            <if test="version != null">version,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="shoeId != null">#{shoeId},</if>
+            <if test="tradeType != null">#{tradeType},</if>
+            <if test="buyerId != null">#{buyerId},</if>
+            <if test="sellerId != null">#{sellerId},</if>
+            <if test="price != null">#{price},</if>
+            <if test="status != null">#{status},</if>
+            <if test="orderNo != null">#{orderNo},</if>
+            <if test="payChannel != null">#{payChannel},</if>
+            <if test="expireTime != null">#{expireTime},</if>
+            <if test="address != null">#{address},</if>
+            <if test="version != null">#{version},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballShoeTrade" parameterType="BballShoeTrade">
+        update bball_shoe_trade
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="status != null">status = #{status},</if>
+            <if test="orderNo != null">order_no = #{orderNo},</if>
+            <if test="payChannel != null">pay_channel = #{payChannel},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="shipNo != null">ship_no = #{shipNo},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="version != null">version = #{version},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where trade_id = #{tradeId}
+    </update>
+
+    <select id="selectMyTradeList" parameterType="Long" resultMap="BballShoeTradeResult">
+        <include refid="selectBballShoeTradeVo"/>
+        where (t.buyer_id = #{userId} or t.seller_id = #{userId})
+          and t.del_flag = '0'
+        order by t.create_time desc
+    </select>
+
+    <select id="selectByOrderNo" parameterType="String" resultMap="BballShoeTradeResult">
+        <include refid="selectBballShoeTradeVo"/>
+        where t.order_no = #{orderNo} and t.del_flag = '0'
+    </select>
+
+    <update id="updateTradeAfterPay" parameterType="BballShoeTrade">
+        update bball_shoe_trade
+        set status = '1',
+            pay_channel = #{payChannel},
+            pay_time = #{payTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime},
+            version = ifnull(version, 0) + 1
+        where trade_id = #{tradeId} and status = '0'
+    </update>
+
+    <update id="updateTradeStatusCas">
+        update bball_shoe_trade
+        set status = #{toStatus},
+            <if test="shipNo != null and shipNo != ''">ship_no = #{shipNo},</if>
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            version = ifnull(version, 0) + 1
+        where trade_id = #{tradeId} and status = #{fromStatus}
+    </update>
+
+    <!-- 超时关单专用 CAS：早到消息因 expire_time 条件不命中而不会提前关单 -->
+    <update id="updateTradeTimeoutCas">
+        update bball_shoe_trade
+        set status = '4',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            version = ifnull(version, 0) + 1
+        where trade_id = #{tradeId}
+          and status = '0'
+          and expire_time is not null
+          and expire_time &lt;= now()
+    </update>
+
+    <select id="selectExpiredTrades" resultMap="BballShoeTradeResult">
+        <include refid="selectBballShoeTradeVo"/>
+        where t.status = '0'
+          and t.expire_time is not null
+          and t.expire_time &lt;= #{now}
+          and t.del_flag = '0'
+        order by t.expire_time asc
+    </select>
+
+    <select id="countAll" resultType="int">
+        select count(*)
+        from bball_shoe_trade
+        where del_flag = '0'
+    </select>
+
+    <select id="countCompleted" resultType="int">
+        select count(*)
+        from bball_shoe_trade
+        where del_flag = '0'
+          and status = '3'
+    </select>
+
+    <select id="sumCompletedAmount" resultType="java.lang.Double">
+        select coalesce(sum(price), 0)
+        from bball_shoe_trade
+        where del_flag = '0'
+          and status = '3'
+    </select>
+
+    <select id="selectTradeTrend" resultType="java.util.Map">
+        select date(create_time) as trade_date,
+               count(*) as trade_count,
+               coalesce(sum(case when status = '3' then price else 0 end), 0) as trade_amount
+        from bball_shoe_trade
+        where del_flag = '0'
+          and create_time >= date_sub(curdate(), interval #{days} day)
+        group by date(create_time)
+        order by trade_date
+    </select>
+
+    <select id="selectShoePriceTrend" resultType="java.util.Map">
+        select date(t.create_time) as trade_date,
+               round(avg(t.price), 2) as avg_price,
+               max(t.price) as high_price,
+               min(t.price) as low_price,
+               count(*) as trade_count
+        from bball_shoe_trade t
+        left join bball_shoe s on t.shoe_id = s.shoe_id
+        where t.del_flag = '0'
+          and t.status in ('1', '2', '3')
+          and t.create_time >= date_sub(curdate(), interval #{days} day)
+          <if test="shoeId != null">and t.shoe_id = #{shoeId}</if>
+          <if test="brand != null and brand != ''">and s.brand = #{brand}</if>
+        group by date(t.create_time)
+        order by trade_date
+    </select>
+</mapper>

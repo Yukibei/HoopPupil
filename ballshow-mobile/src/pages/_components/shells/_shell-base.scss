@@ -1,0 +1,217 @@
+// ============================================================
+// Shell Base — 所有二级页面壳层的共享 tokens 和 mixins
+// ============================================================
+
+// --- Page tokens ---
+
+$shell-bg: var(--page-shell-background);
+$shell-text-strong: var(--app-ink, #10223d);
+$shell-text-body: var(--app-body, #52657f);
+$shell-text-muted: var(--app-muted, #7a879a);
+$shell-accent: var(--app-blue, #0846ed);
+$shell-accent-strong: var(--app-blue-strong, #003cd3);
+$shell-card-bg: var(--app-card-strong, #ffffff);
+$shell-card-border: var(--app-line, rgba(15, 23, 42, 0.08));
+$shell-card-shadow: var(--app-shadow-soft, 0 12rpx 32rpx rgba(44, 47, 50, 0.05));
+$shell-radius: var(--radius-card, 32rpx);
+$shell-radius-pill: var(--radius-pill, 999rpx);
+
+// --- Page base ---
+
+@mixin shell-page($padding-bottom: 120rpx) {
+  min-height: 100vh;
+  padding: 0 0 calc(#{$padding-bottom} + env(safe-area-inset-bottom));
+  background: $shell-bg;
+  font-family: var(--app-body-font, 'PingFang SC', sans-serif);
+  color: $shell-text-strong;
+}
+
+// --- Top bar ---
+
+@mixin shell-topbar() {
+  position: sticky;
+  top: var(--app-page-safe-top-space, var(--app-safe-top-space, 0px));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding:
+    calc(12rpx + var(--app-page-safe-top-space, var(--app-safe-top-space, 0px)))
+    calc(var(--app-page-edge-x, 30rpx) + var(--app-safe-topbar-right-offset))
+    16rpx
+    var(--app-page-edge-x, 30rpx);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(28rpx);
+  border-bottom: 2rpx solid rgba(15, 23, 42, 0.04);
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: var(--app-page-safe-top-space, var(--app-safe-top-space, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    pointer-events: none;
+  }
+}
+
+@mixin shell-topbar-title() {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: $shell-text-strong;
+}
+
+@mixin shell-topbar-action() {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2rpx solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.06);
+  transition: background 160ms ease, transform 160ms ease;
+
+  &:active {
+    transform: scale(0.97);
+    background: rgba(15, 23, 42, 0.08);
+  }
+}
+
+// --- Content area ---
+
+@mixin shell-content() {
+  padding: 0 var(--app-page-edge-x, 28rpx);
+}
+
+// --- Card ---
+
+@mixin shell-card($radius: $shell-radius) {
+  border-radius: $radius;
+  border: 2rpx solid $shell-card-border;
+  background: $shell-card-bg;
+  box-shadow: $shell-card-shadow;
+}
+
+// --- Section head ---
+
+@mixin shell-section-head() {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 0 16rpx;
+}
+
+@mixin shell-section-title() {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $shell-text-strong;
+}
+
+@mixin shell-section-action() {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: $shell-accent;
+}
+
+// --- Button ---
+
+@mixin shell-button-primary() {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92rpx;
+  border-radius: $shell-radius-pill;
+  background: linear-gradient(180deg, $shell-accent 0%, $shell-accent-strong 100%);
+  box-shadow: 0 12rpx 28rpx rgba(8, 70, 237, 0.22);
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ffffff;
+  transition: transform 120ms ease, opacity 120ms ease;
+
+  &:active {
+    transform: scale(0.97);
+    opacity: 0.88;
+  }
+}
+
+@mixin shell-button-ghost() {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92rpx;
+  border-radius: $shell-radius-pill;
+  border: 2rpx solid rgba(8, 70, 237, 0.14);
+  background: rgba(8, 70, 237, 0.06);
+  font-size: 30rpx;
+  font-weight: 700;
+  color: $shell-accent;
+  transition: transform 120ms ease, opacity 120ms ease;
+
+  &:active {
+    transform: scale(0.97);
+    opacity: 0.88;
+  }
+}
+
+// --- Filter chip ---
+
+@mixin shell-chip() {
+  padding: 12rpx 24rpx;
+  border-radius: $shell-radius-pill;
+  border: 2rpx solid rgba(15, 23, 42, 0.06);
+  background: rgba(241, 245, 249, 0.82);
+  font-size: 24rpx;
+  font-weight: 600;
+  color: $shell-text-muted;
+  transition: all 160ms ease;
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+@mixin shell-chip-active() {
+  border-color: rgba(8, 70, 237, 0.14);
+  background: rgba(8, 70, 237, 0.08);
+  color: $shell-accent;
+}
+
+// --- Empty / Error state ---
+
+@mixin shell-state-card() {
+  @include shell-card();
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 40rpx;
+  text-align: center;
+}
+
+// --- Pill ---
+
+@mixin shell-pill() {
+  width: fit-content;
+  padding: 8rpx 16rpx;
+  border-radius: $shell-radius-pill;
+  border: 2rpx solid rgba(8, 70, 237, 0.12);
+  background: rgba(8, 70, 237, 0.06);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: $shell-accent;
+}
+
+// --- Back icon SVG ---
+
+@mixin shell-back-icon() {
+  width: 44rpx;
+  height: 44rpx;
+  stroke: $shell-text-strong;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}

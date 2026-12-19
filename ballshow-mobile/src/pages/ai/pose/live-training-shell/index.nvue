@@ -1,0 +1,2393 @@
+<template>
+  <view
+    class="training-shell training-shell--expanded"
+    :class="{ 'training-shell--native-preview': nativePoseOnly && !nativePoseOnlyFallback }"
+    :style="stageStyle"
+  >
+    <view
+      class="training-shell__stage"
+      :class="{ 'training-shell__stage--native-preview': nativePoseOnly && !nativePoseOnlyFallback }"
+      :style="stageStyle"
+    >
+      <live-pusher
+        v-if="shouldMountLivePusher"
+        :id="componentId"
+        class="training-shell__pusher"
+        :style="stageStyle"
+        mode="SD"
+        :url="''"
+        :autopush="false"
+        :muted="true"
+        :enable-camera="livePusherEnableCamera"
+        :auto-focus="true"
+        :beauty="0"
+        :whiteness="0"
+        aspect="16:9"
+        orientation="horizontal"
+        :device-position="devicePosition"
+        @statechange="handleStateChange"
+        @error="handleError"
+      />
+
+      <view v-if="!previewReady" class="training-shell__loading" :style="loadingStyle">
+        <text class="training-shell__loading-title">正在进入训练舞台</text>
+        <text class="training-shell__loading-text">{{ statusText }}</text>
+      </view>
+
+      <view
+        v-if="skeletonVisible"
+        v-for="line in skeletonLines"
+        :key="line.key"
+        class="training-shell__skeleton-line"
+        :style="line.style"
+      ></view>
+      <view
+        v-if="skeletonVisible"
+        v-for="point in visiblePoints"
+        :key="point.name"
+        class="training-shell__skeleton-point"
+        :style="point.style"
+      ></view>
+      <view v-if="trackingPointStyle && !ballBoxStyle" class="training-shell__tracking-point" :style="trackingPointStyle"></view>
+      <view v-if="handBoxStyle && !ballBoxStyle" class="training-shell__hand-box" :style="handBoxStyle"></view>
+      <view v-if="ballBoxStyle" class="training-shell__ball-box" :style="ballBoxStyle"></view>
+
+      <view
+        v-for="target in targetViews"
+        :key="target.id"
+        class="training-shell__target"
+        :class="{
+          'training-shell__target--dribble': target.modeTone === 'dribble',
+          'training-shell__target--shooting': target.modeTone === 'shooting',
+          'training-shell__target--defense': target.modeTone === 'defense',
+          'training-shell__target--active': target.status === 'active',
+          'training-shell__target--completed': target.status === 'completed' || target.status === 'hit'
+        }"
+        :style="target.style"
+      >
+        <view class="training-shell__target-halo"></view>
+        <view class="training-shell__target-core">
+          <text class="training-shell__target-index">{{ target.id }}</text>
+        </view>
+      </view>
+      <view
+        v-for="feedback in hitFeedbackViews"
+        :key="feedback.id"
+        class="training-shell__hit-feedback"
+        :style="feedback.style"
+      >
+        <view class="training-shell__hit-ring"></view>
+        <text class="training-shell__hit-score">+{{ feedback.scoreDelta }}</text>
+      </view>
+
+      <view class="training-shell__topbar">
+        <view class="training-shell__brand-block">
+          <text class="training-shell__title">{{ modeLabel }}</text>
+        </view>
+        <view class="training-shell__status">
+          <text class="training-shell__status-dot"></text>
+          <text class="training-shell__status-text">{{ previewReady ? '训练进行中' : '连接中' }}</text>
+        </view>
+      </view>
+
+      <view class="training-shell__stats">
+        <view class="training-shell__stat">
+          <text class="training-shell__stat-label">剩余时间</text>
+          <text class="training-shell__stat-value">{{ challengeTimeText }}</text>
+          <view v-if="challengeDurationMs > 0" class="training-shell__challenge-timer">
+            <view class="training-shell__challenge-timer-bar" :style="challengeTimerBarStyle"></view>
+          </view>
+        </view>
+        <view class="training-shell__stat training-shell__stat--target">
+          <text class="training-shell__stat-label">当前目标</text>
+          <text class="training-shell__stat-value">{{ currentTargetLabel }}</text>
+          <view v-if="targetDurationMs > 0" class="training-shell__target-timer">
+            <view class="training-shell__target-timer-bar" :style="targetTimerBarStyle"></view>
+          </view>
+          <text v-if="targetDurationMs > 0" class="training-shell__target-time">{{ targetTimeLeftText }}</text>
+        </view>
+        <view class="training-shell__stat training-shell__stat--score">
+          <text class="training-shell__stat-label">得分</text>
+          <text class="training-shell__score-value">{{ scoreText }}</text>
+          <text class="training-shell__combo-text">{{ comboText }}</text>
+        </view>
+      </view>
+
+      <view class="training-shell__actions">
+        <view class="training-shell__icon-button" @click="toggleSkeleton">
+          <text class="training-shell__icon-button-text">{{ skeletonVisible ? '◎' : '○' }}</text>
+        </view>
+        <view class="training-shell__icon-button" @click="switchCamera">
+          <text class="training-shell__icon-button-text">↻</text>
+        </view>
+        <view class="training-shell__text-button training-shell__text-button--danger" @click="finishByUser">
+          <text class="training-shell__text-button-text">退出训练</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+import { buildTrainingShellTargetViews, formatElapsedSeconds, isTrainingShellPreviewReadyCode, normalizeMessage, normalizeState, normalizeTrainingShellConfig, resolveTrainingShellViewportSizePx, summarizeTrainingShellTargets } from './trainingShellSupport'
+import { buildTrainingShellRelayToken, readTrainingShellRelayMessage, writeTrainingShellRelayMessage } from './trainingShellRelay'
+import { LIVE_TRAINING_DRIBBLE_TOUCH_REV } from '../live-training/liveTrainingRevision'
+import { lockAppLandscape } from '@/utils/app/orientation'
+import {
+  offError as nativeCameraOffError,
+  offFrameStat as nativeCameraOffFrameStat,
+  offPoseResult as nativeCameraOffPoseResult,
+  onError as nativeCameraOnError,
+  onFrameStat as nativeCameraOnFrameStat,
+  onPoseResult as nativeCameraOnPoseResult,
+  setPreviewSurface as nativeCameraSetPreviewSurface,
+  start as nativeCameraStart,
+  startPreview as nativeCameraStartPreview,
+  stop as nativeCameraStop,
+  stopPreview as nativeCameraStopPreview,
+  switchCamera as nativeCameraSwitchCamera,
+  takePhoto as nativeCameraTakePhoto
+} from '@/uni_modules/ballshow-training-camera'
+
+const NativeTrainingCamera = {
+  start: nativeCameraStart,
+  stop: nativeCameraStop,
+  setPreviewSurface: nativeCameraSetPreviewSurface,
+  onFrameStat: nativeCameraOnFrameStat,
+  offFrameStat: nativeCameraOffFrameStat,
+  onPoseResult: nativeCameraOnPoseResult,
+  offPoseResult: nativeCameraOffPoseResult,
+  onError: nativeCameraOnError,
+  offError: nativeCameraOffError,
+  startPreview: nativeCameraStartPreview,
+  stopPreview: nativeCameraStopPreview,
+  takePhoto: nativeCameraTakePhoto,
+  switchCamera: nativeCameraSwitchCamera
+}
+
+const resolveSnapshotPath = (result) => {
+  if (!result) return ''
+  if (typeof result === 'string') return result.trim()
+  const nestedMessage = result.message && typeof result.message === 'object'
+    ? result.message
+    : null
+  const parsedMessage = typeof result.message === 'string' && result.message.trim().startsWith('{')
+    ? (() => {
+        try {
+          return JSON.parse(result.message)
+        } catch {
+          return null
+        }
+      })()
+    : null
+  return String(
+    result.tempImagePath ||
+    result.tempFilePath ||
+    result.filePath ||
+    result.path ||
+    result.imagePath ||
+    result.savedFilePath ||
+    (nestedMessage && (
+      nestedMessage.tempImagePath ||
+      nestedMessage.tempFilePath ||
+      nestedMessage.filePath ||
+      nestedMessage.path
+    )) ||
+    (parsedMessage && (
+      parsedMessage.tempImagePath ||
+      parsedMessage.tempFilePath ||
+      parsedMessage.filePath ||
+      parsedMessage.path
+    )) ||
+    ''
+  ).trim()
+}
+const resolveSnapshotInlineData = (result) => {
+  if (!result || typeof result !== 'object') return ''
+  const nestedMessage = result.message && typeof result.message === 'object'
+    ? result.message
+    : null
+  const parsedMessage = typeof result.message === 'string' && result.message.trim().startsWith('{')
+    ? (() => {
+        try {
+          return JSON.parse(result.message)
+        } catch {
+          return null
+        }
+      })()
+    : null
+  const raw = String(
+    result.base64 ||
+    result.data ||
+    result.imageData ||
+    (nestedMessage && (
+      nestedMessage.base64 ||
+      nestedMessage.data ||
+      nestedMessage.imageData
+    )) ||
+    (parsedMessage && (
+      parsedMessage.base64 ||
+      parsedMessage.data ||
+      parsedMessage.imageData
+    )) ||
+    ''
+  ).trim()
+  if (!raw) return ''
+  return raw.startsWith('data:image') ? raw : `data:image/jpeg;base64,${raw}`
+}
+
+const clamp01 = (value) => Math.max(0, Math.min(1, Number(value || 0)))
+const describeNativeTrainingCameraModule = (module) => {
+  if (!module) return { moduleType: typeof module, keys: [] }
+  try {
+    return {
+      moduleType: typeof module,
+      keys: Object.keys(module).slice(0, 12),
+      hasStart: typeof module.start === 'function',
+      hasOnFrameStat: typeof module.onFrameStat === 'function',
+      hasOnPoseResult: typeof module.onPoseResult === 'function'
+    }
+  } catch (error) {
+    return {
+      moduleType: typeof module,
+      keys: [],
+      inspectError: normalizeMessage(error, 'inspect-native-camera-module-failed')
+    }
+  }
+}
+const MIN_POINT_CONFIDENCE = 0.12
+const MIN_LINE_CONFIDENCE = 0.08
+const BALL_BOX_VISUAL_PADDING = 0.02
+const BALL_BOX_MIN_SIZE = 0.07
+const BALL_BOX_MAX_SIZE = 0.38
+const BALL_BOX_MIN_DIAMETER_PX = 58
+const BALL_BOX_MAX_DIAMETER_RATIO = 0.5
+const PREVIEW_ASSUME_READY_DELAY_MS = 520
+const TRAINING_SHELL_REV = LIVE_TRAINING_DRIBBLE_TOUCH_REV
+const TRAINING_SHELL_HOST_EVENT = 'live-training-shell:host-event'
+const TRAINING_SHELL_COMMAND_EVENT = 'live-training-shell:command'
+const TRAINING_SHELL_OVERLAY_EVENT = 'live-training-shell:overlay'
+const NATIVE_CAMERA_PLUGIN_ID = 'ballshow-training-camera'
+const NATIVE_CAMERA_LOAD_MODE = 'uts-platform-direct'
+const NATIVE_CAMERA_FRAME_LOG_INTERVAL = 30
+const SNAPSHOT_LOOP_INTERVAL_MS = 90
+const SNAPSHOT_BUSY_RETRY_MS = 34
+const SNAPSHOT_WATCHDOG_TIMEOUT_MS = 900
+const LATENCY_FRAME_T5_TIMEOUT_MS = 1200
+const SNAPSHOT_WAIT_FOR_OVERLAY_ACK = false
+const HIGH_FREQUENCY_RELAY_EVENTS = ['probe:snapshot-ready']
+const LATENCY_LOG_INTERVAL = 30
+const SNAPSHOT_MAX_WIDTH = 640
+const SNAPSHOT_QUALITY = 0.6
+// 原生相机启动参数：使用 16:9 请求，配合横屏 (~20:9) 容器和预览 centerCrop 仅做轻微上下裁切，
+// 避免 4:3 缓冲在横屏铺满时严重放大。selector 在 chooseOutputSize 里优先 ratio 接近、再尺寸接近。
+const NATIVE_CAMERA_REQUEST_WIDTH = 1280
+const NATIVE_CAMERA_REQUEST_HEIGHT = 720
+const NATIVE_CAMERA_REQUEST_FPS = 30
+const NATIVE_CAMERA_POSE_TARGET_FPS = 15
+const NATIVE_CAMERA_BALL_TARGET_FPS = 12
+const OVERLAY_TWEEN_ENABLED = true
+const OVERLAY_TWEEN_TICK_MS = 16
+const OVERLAY_TWEEN_STEPS = 3
+const OVERLAY_TWEEN_FIRST_RATIO = 0.78
+const OVERLAY_TWEEN_MIN_AVG_DISTANCE = 0.006
+const OVERLAY_TWEEN_MAX_AVG_DISTANCE = 0.18
+
+const applyTransparentShellWebviewStyle = (reason = 'unknown') => {
+  try {
+    const plusRuntime = (typeof globalThis !== 'undefined' ? globalThis : null)?.plus
+    const currentWebview = plusRuntime?.webview?.currentWebview?.()
+    if (!currentWebview || typeof currentWebview.setStyle !== 'function') {
+      return false
+    }
+    currentWebview.setStyle({
+      background: 'transparent',
+      cssBackgroundColor: 'transparent',
+      mask: 'none'
+    })
+    console.log('[NATIVE-CAM] shell:webview-style', {
+      reason,
+      background: 'transparent',
+      cssBackgroundColor: 'transparent',
+      mask: 'none'
+    })
+    return true
+  } catch (error) {
+    console.warn('[NATIVE-CAM] shell:webview-style:error', {
+      reason,
+      message: normalizeMessage(error, '训练壳 Webview 透明化失败')
+    })
+    return false
+  }
+}
+
+const safeSetInterval = (handler, delay) => {
+  try {
+    const runtime = typeof globalThis !== 'undefined' ? globalThis : null
+    const nativeSetInterval = runtime && typeof runtime.setInterval === 'function'
+      ? runtime.setInterval.bind(runtime)
+      : null
+    if (nativeSetInterval) {
+      return nativeSetInterval(handler, delay)
+    }
+  } catch {}
+  return null
+}
+
+const safeClearInterval = (timer) => {
+  if (!timer) return
+  try {
+    const runtime = typeof globalThis !== 'undefined' ? globalThis : null
+    const nativeClearInterval = runtime && typeof runtime.clearInterval === 'function'
+      ? runtime.clearInterval.bind(runtime)
+      : null
+    if (nativeClearInterval) {
+      nativeClearInterval(timer)
+    }
+  } catch {}
+}
+
+const SKELETON_LINES = [
+  ['left_ear', 'left_eye'],
+  ['left_eye', 'nose'],
+  ['nose', 'right_eye'],
+  ['right_eye', 'right_ear'],
+  ['left_shoulder', 'right_shoulder'],
+  ['left_shoulder', 'left_elbow'],
+  ['left_elbow', 'left_wrist'],
+  ['left_wrist', 'left_index'],
+  ['left_wrist', 'left_pinky'],
+  ['left_wrist', 'left_thumb'],
+  ['right_shoulder', 'right_elbow'],
+  ['right_elbow', 'right_wrist'],
+  ['right_wrist', 'right_index'],
+  ['right_wrist', 'right_pinky'],
+  ['right_wrist', 'right_thumb'],
+  ['left_shoulder', 'left_hip'],
+  ['right_shoulder', 'right_hip'],
+  ['left_hip', 'right_hip'],
+  ['left_hip', 'left_knee'],
+  ['left_knee', 'left_ankle'],
+  ['left_ankle', 'left_heel'],
+  ['left_heel', 'left_foot_index'],
+  ['right_hip', 'right_knee'],
+  ['right_knee', 'right_ankle'],
+  ['right_ankle', 'right_heel'],
+  ['right_heel', 'right_foot_index']
+]
+
+const clonePosePayload = (payload) => {
+  if (!payload || typeof payload !== 'object') return null
+  const keypoints = Array.isArray(payload.keypoints)
+    ? payload.keypoints.map((point) => ({ ...point }))
+    : []
+  return { ...payload, keypoints }
+}
+
+const isValidPosePoint = (point) =>
+  !!point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y))
+
+const buildPosePointMap = (keypoints) => {
+  const result = {}
+  if (!Array.isArray(keypoints)) return result
+  for (let i = 0; i < keypoints.length; i++) {
+    const point = keypoints[i]
+    if (point && point.name) result[point.name] = point
+  }
+  return result
+}
+
+const resolvePoseTweenDistance = (fromPayload, toPayload) => {
+  const fromMap = buildPosePointMap(fromPayload?.keypoints)
+  const keypoints = Array.isArray(toPayload?.keypoints) ? toPayload.keypoints : []
+  let total = 0
+  let matched = 0
+  for (let i = 0; i < keypoints.length; i++) {
+    const next = keypoints[i]
+    const prev = fromMap[next?.name]
+    if (!isValidPosePoint(prev) || !isValidPosePoint(next)) continue
+    total += Math.hypot(Number(next.x) - Number(prev.x), Number(next.y) - Number(prev.y))
+    matched += 1
+  }
+  return {
+    matched,
+    averageDistance: matched > 0 ? total / matched : 0
+  }
+}
+
+const shouldTweenPosePayload = (fromPayload, toPayload) => {
+  if (!OVERLAY_TWEEN_ENABLED) return false
+  if (!fromPayload || !toPayload) return false
+  const distance = resolvePoseTweenDistance(fromPayload, toPayload)
+  return distance.matched >= 8
+    && distance.averageDistance >= OVERLAY_TWEEN_MIN_AVG_DISTANCE
+    && distance.averageDistance <= OVERLAY_TWEEN_MAX_AVG_DISTANCE
+}
+
+const shouldLogLatencyFrame = (frameId, interval = LATENCY_LOG_INTERVAL) => {
+  const id = Number(frameId || 0)
+  return Number.isFinite(id) && id > 0 && (id <= 3 || id % interval === 0)
+}
+
+const shouldRelayShellEvent = (eventName) =>
+  HIGH_FREQUENCY_RELAY_EVENTS.indexOf(String(eventName || '')) < 0
+
+const shouldEnableNativeCamera = (query) => {
+  const value = query?.nativeCamera
+  return value === true || value === '1' || value === 'true'
+}
+
+const shouldEnableNativePoseOnly = (query) => {
+  const value = query?.nativePoseOnly
+  return value === true || value === '1' || value === 'true'
+}
+
+const interpolatePosePayload = (fromPayload, toPayload, ratio) => {
+  const safeRatio = clamp01(ratio)
+  const fromMap = buildPosePointMap(fromPayload?.keypoints)
+  const nextKeypoints = Array.isArray(toPayload?.keypoints) ? toPayload.keypoints : []
+  const keypoints = nextKeypoints.map((next) => {
+    const prev = fromMap[next?.name]
+    if (!isValidPosePoint(prev) || !isValidPosePoint(next)) return { ...next }
+    return {
+      ...next,
+      x: clamp01(Number(prev.x) + (Number(next.x) - Number(prev.x)) * safeRatio),
+      y: clamp01(Number(prev.y) + (Number(next.y) - Number(prev.y)) * safeRatio)
+    }
+  })
+  return { ...toPayload, keypoints }
+}
+
+const previewPayload = (payload) => {
+  if (!payload) return ''
+  if (typeof payload === 'string') return payload.slice(0, 220)
+  try {
+    return JSON.stringify(payload).slice(0, 220)
+  } catch {
+    return String(payload).slice(0, 220)
+  }
+}
+
+const isNativeCompileFailureMessage = (message) => {
+  const text = String(message || '')
+  return text.indexOf('uts插件') >= 0 && text.indexOf('编译失败') >= 0
+}
+
+const isNativeCompileFailure = (error) => {
+  return isNativeCompileFailureMessage(normalizeMessage(error, ''))
+}
+
+const createNativeCompileFailureInfo = (stage, error, extra = {}) => {
+  return {
+    stage,
+    message: normalizeMessage(error, `native ${stage} 异常`),
+    isCompileFailure: isNativeCompileFailure(error),
+    ...extra
+  }
+}
+
+export default {
+  data() {
+    return {
+      componentId: 'live-training-nvue-pusher',
+      context: null,
+      mounted: false,
+      previewPending: false,
+      previewCalled: false,
+      previewReady: false,
+      snapshotPending: false,
+      snapshotCount: 0,
+      loopTimer: null,
+      loopActive: false,
+      devicePosition: 'front',
+      phase: 'opening',
+      lastError: '',
+      lastStateMessage: '',
+      openerEventChannel: null,
+      shellSessionId: '',
+      closedEmitted: false,
+      relaySeq: 0,
+      relayPollTimer: null,
+      lastCommandRelayToken: '',
+      lastOverlayRelayToken: '',
+      autoStartTimer: null,
+      previewAssumeReadyTimer: null,
+      guidanceTimer: null,
+      modeKey: 'dribble_touch',
+      modeLabel: '实时训练',
+      targetHint: '保持手机稳定，按目标点顺序完成动作。',
+      targets: [],
+      activeTargetIndex: 0,
+      targetDurationMs: 0,
+      targetTimeLeftMs: 0,
+      targetProgressRatio: 0,
+      challengeDurationMs: 0,
+      challengeTimeLeftMs: 0,
+      challengeProgressRatio: 0,
+      challengeCompleted: false,
+      score: 0,
+      reps: 0,
+      streak: 0,
+      lastHitFeedbackId: 0,
+      hitFeedbacks: [],
+      elapsedSeconds: 0,
+      isClosing: false,
+      nativeClosing: false,
+      previewMirrored: true,
+      snapshotMirrored: true,
+      overlayMirrorX: false,
+      latencyFrameSeq: 0,
+      latencyActiveFrameId: 0,
+      latencyActiveFrameStartedAt: 0,
+      latencyLastAckFrameId: 0,
+      latencyDroppedCount: 0,
+      mirrored: false,
+      viewportSizePx: {
+        width: 960,
+        height: 540
+      },
+      posePayload: null,
+      displayPosePayload: null,
+      poseTweenTimer: null,
+      poseTweenFromPayload: null,
+      poseTweenToPayload: null,
+      poseTweenStep: 0,
+      overlayState: null,
+      releasePreviewTimer: null,
+      fallbackExitTimer: null,
+      nativePoseOnly: false,
+      nativePoseOnlyActive: false,
+      nativePoseOnlyFallback: false,
+      nativePoseOnlyLastResultAt: 0,
+      nativePoseOnlyWatchdogTimer: null,
+      nativePoseOnlyFallbackReason: '',
+      lastTargetDiagnosticKey: '',
+      nativeCameraEnabled: false,
+      nativeCamera: null,
+      nativeCameraStarting: false,
+      nativeCameraRunning: false,
+      nativeCameraUnavailable: false,
+      nativeCameraUnavailableReason: '',
+      nativeFrameStatHandler: null,
+      nativeErrorHandler: null,
+      nativePoseResultHandler: null,
+      skeletonVisible: true,
+      nativeErrorCount: 0,
+      nativeLastErrorKey: '',
+      nativeFatalErrorStopped: false,
+      nativeFrameStatCount: 0,
+      nativeLastFrameId: 0,
+      nativeFrameGapCount: 0,
+      nativeLastFrameTs: 0,
+      nativePoseResultCount: 0,
+      nativeLastPoseFrameId: 0,
+      nativeLastPoseTs: 0,
+      nativeLastPoseInferCostMs: 0
+    }
+  },
+  computed: {
+    shouldMountLivePusher() {
+      // nativePoseOnly 也保留 live-pusher 原生宿主，让 DCloud 按原生视频组件路径合成页面；
+      // 摄像头仍由 livePusherEnableCamera 隔离，避免和 Camera2 抢占。
+      return this.mounted
+    },
+    livePusherEnableCamera() {
+      // B0 隔离：nativePoseOnly 模式下让 live-pusher 不开相机，避免与 Camera2 抢前置；
+      // fallback 走 live-pusher 路径时再恢复为 true。
+      return !this.nativePoseOnly || this.nativePoseOnlyFallback
+    },
+    statusText() {
+      if (this.lastError) return this.lastError
+      if (this.lastStateMessage) return this.lastStateMessage
+      return '首次进入可能需要几秒钟。'
+    },
+    stageStyle() {
+      const transparent = this.nativePoseOnly && !this.nativePoseOnlyFallback
+      const styles = [
+        'left:0px',
+        'top:0px',
+        `width:${this.viewportSizePx.width}px`,
+        `height:${this.viewportSizePx.height}px`
+      ]
+      if (!transparent) {
+        styles.push('background-color:#000000')
+      }
+      return styles.join(';')
+    },
+    loadingStyle() {
+      const width = 240
+      const height = 90
+      const left = Math.max(16, Math.round((this.viewportSizePx.width - width) / 2))
+      const top = Math.max(24, Math.round((this.viewportSizePx.height - height) / 2))
+      return `left:${left}px;top:${top}px;width:${width}px;`
+    },
+    targetViews() {
+      const views = buildTrainingShellTargetViews(this.targets, this.activeTargetIndex, true, this.viewportSizePx)
+      return views.map((target) => ({
+        ...target,
+        modeTone: this.targetModeTone
+      }))
+    },
+    hitFeedbackViews() {
+      return this.hitFeedbacks.map((feedback) => {
+        const views = buildTrainingShellTargetViews([{
+          id: feedback.targetId,
+          x: feedback.x,
+          y: feedback.y,
+          label: feedback.targetLabel,
+          status: 'active'
+        }], 0, true, this.viewportSizePx)
+        return {
+          ...feedback,
+          style: views[0]?.style || `left:${Math.round(feedback.x * this.viewportSizePx.width)}px;top:${Math.round(feedback.y * this.viewportSizePx.height)}px;`
+        }
+      })
+    },
+    elapsedText() {
+      return formatElapsedSeconds(this.elapsedSeconds)
+    },
+    challengeTimeText() {
+      const timeLeftMs = Math.max(0, Number(this.challengeTimeLeftMs || 0))
+      if (this.challengeDurationMs > 0) {
+        const seconds = Math.ceil(timeLeftMs / 1000)
+        return `0:${String(seconds).padStart(2, '0')}`
+      }
+      return this.elapsedText
+    },
+    scoreText() {
+      return String(Math.max(0, Math.round(Number(this.score || 0))))
+    },
+    comboText() {
+      const streak = Math.max(0, Math.round(Number(this.streak || 0)))
+      return streak > 1 ? `${streak} 连击` : `命中 ${Math.max(0, Math.round(Number(this.reps || 0)))}`
+    },
+    targetModeTone() {
+      if (this.modeKey === 'spot_shooting' || this.modeKey === 'free_throw' || this.modeKey === 'shooting_form') {
+        return 'shooting'
+      }
+      if (this.modeKey === 'defense_slide') {
+        return 'defense'
+      }
+      return 'dribble'
+    },
+    currentTargetLabel() {
+      const activeTarget = this.targets.find((target) => target?.status === 'active') || this.targets[this.activeTargetIndex]
+      if (activeTarget?.id && (this.modeKey === 'dribble_touch' || this.modeKey === 'crossover_drill')) {
+        return `${activeTarget.id} ${activeTarget.label || '触点'}`
+      }
+      return activeTarget?.label || '保持入镜'
+    },
+    targetTimeLeftText() {
+      const timeLeftMs = Math.max(0, Number(this.targetTimeLeftMs || 0))
+      if (!timeLeftMs) return '换点'
+      return `${Math.ceil(timeLeftMs / 1000)}s`
+    },
+    targetTimerBarStyle() {
+      const ratio = Number.isFinite(Number(this.targetProgressRatio))
+        ? Number(this.targetProgressRatio)
+        : Number(this.targetDurationMs || 0) > 0
+          ? Number(this.targetTimeLeftMs || 0) / Number(this.targetDurationMs || 1)
+          : 0
+      const percent = Math.max(4, Math.min(100, Math.round(Math.max(0, ratio) * 100)))
+      return `width:${percent}%;`
+    },
+    challengeTimerBarStyle() {
+      const ratio = Number.isFinite(Number(this.challengeProgressRatio))
+        ? Number(this.challengeProgressRatio)
+        : Number(this.challengeDurationMs || 0) > 0
+          ? Number(this.challengeTimeLeftMs || 0) / Number(this.challengeDurationMs || 1)
+          : 0
+      const percent = Math.max(0, Math.min(100, Math.round(Math.max(0, ratio) * 100)))
+      return `width:${percent}%;`
+    },
+    projection() {
+      const posePayload = this.displayPosePayload || this.posePayload
+      const sourceWidth = Math.max(Number(posePayload?.frameWidth || 0), 0)
+      const sourceHeight = Math.max(Number(posePayload?.frameHeight || 0), 0)
+      const normalizedSourceWidth = sourceWidth > 0 && sourceHeight > 0 ? sourceWidth : 1280
+      const normalizedSourceHeight = sourceWidth > 0 && sourceHeight > 0 ? sourceHeight : 720
+      const stageWidth = Math.max(Number(this.viewportSizePx.width || 0), 1)
+      const stageHeight = Math.max(Number(this.viewportSizePx.height || 0), 1)
+      const scale = Math.max(stageWidth / normalizedSourceWidth, stageHeight / normalizedSourceHeight)
+      const drawWidth = normalizedSourceWidth * scale
+      const drawHeight = normalizedSourceHeight * scale
+      return {
+        drawWidth,
+        drawHeight,
+        offsetX: (stageWidth - drawWidth) / 2,
+        offsetY: (stageHeight - drawHeight) / 2
+      }
+    },
+    visiblePoints() {
+      const posePayload = this.displayPosePayload || this.posePayload
+      const keypoints = Array.isArray(posePayload?.keypoints) ? posePayload.keypoints : []
+      return keypoints
+        .filter((point) => Number(point.confidence || 0) >= MIN_POINT_CONFIDENCE)
+        .map((point) => ({
+          name: point.name,
+          style: `left:${this.projectX(point.x) - 5}px;top:${this.projectY(point.y) - 5}px;`
+        }))
+    },
+    skeletonLines() {
+      const posePayload = this.displayPosePayload || this.posePayload
+      const keypoints = Array.isArray(posePayload?.keypoints) ? posePayload.keypoints : []
+      const keypointMap = keypoints.reduce((result, point) => {
+        if (Number(point.confidence || 0) >= MIN_LINE_CONFIDENCE) {
+          result[point.name] = point
+        }
+        return result
+      }, {})
+      return SKELETON_LINES.map(([from, to]) => {
+        const start = keypointMap[from]
+        const end = keypointMap[to]
+        if (!start || !end) return null
+        const x1 = this.projectX(start.x)
+        const y1 = this.projectY(start.y)
+        const x2 = this.projectX(end.x)
+        const y2 = this.projectY(end.y)
+        const dx = x2 - x1
+        const dy = y2 - y1
+        const length = Math.sqrt(dx * dx + dy * dy)
+        if (length < 4) return null
+        const angleDeg = Math.atan2(dy, dx) * 180 / Math.PI
+        return {
+          key: `${from}-${to}`,
+          style: `left:${x1}px;top:${y1 - 1.5}px;width:${length}px;transform:rotate(${angleDeg}deg);`
+        }
+      }).filter(Boolean)
+    },
+    trackingPointStyle() {
+      const point = this.overlayState?.trackingPoint
+      if (!point) return ''
+      return `left:${this.projectX(point.x)}px;top:${this.projectY(point.y)}px;`
+    },
+    overlayBoxStyle() {
+      return (box) => {
+        if (!box) return ''
+        const left = this.projectBoxLeft(box)
+        const top = this.projectY(box.y)
+        const width = box.w * this.projection.drawWidth
+        const height = box.h * this.projection.drawHeight
+        return `left:${left}px;top:${top}px;width:${width}px;height:${height}px;`
+      }
+    },
+    handBoxStyle() {
+      const box = this.overlayState?.handBox
+      if (!box) return ''
+      return this.overlayBoxStyle(box)
+    },
+    ballBoxStyle() {
+      const box = this.overlayState?.ballBox
+      if (!box) return ''
+      const centerX = Number(box.x || 0) + Number(box.w || 0) / 2
+      const centerY = Number(box.y || 0) + Number(box.h || 0) / 2
+      const rawSize = Math.max(Number(box.w || 0), Number(box.h || 0)) * (1 + BALL_BOX_VISUAL_PADDING)
+      const size = Math.max(BALL_BOX_MIN_SIZE, Math.min(BALL_BOX_MAX_SIZE, rawSize))
+      const centerPxX = this.projectX(centerX)
+      const centerPxY = this.projectY(centerY)
+      const diameter = Math.max(
+        BALL_BOX_MIN_DIAMETER_PX,
+        Math.min(
+          Math.min(this.projection.drawWidth, this.projection.drawHeight) * BALL_BOX_MAX_DIAMETER_RATIO,
+          size * Math.min(this.projection.drawWidth, this.projection.drawHeight)
+        )
+      )
+      return `left:${Math.round(centerPxX - diameter / 2)}px;top:${Math.round(centerPxY - diameter / 2)}px;width:${Math.round(diameter)}px;height:${Math.round(diameter)}px;`
+    }
+  },
+  onLoad(query) {
+    console.log('[LIVE-TRAIN-SHELL] rev', TRAINING_SHELL_REV)
+    this.viewportSizePx = resolveTrainingShellViewportSizePx()
+    applyTransparentShellWebviewStyle('page:onLoad')
+    const shellConfig = normalizeTrainingShellConfig(query || {})
+    this.modeKey = shellConfig.modeKey
+    this.modeLabel = shellConfig.modeLabel
+    this.targetHint = shellConfig.targetHint
+    this.targets = Array.isArray(shellConfig.targets) ? shellConfig.targets : []
+    this.shellSessionId = query && query.sessionId ? String(query.sessionId) : ''
+    this.nativePoseOnly = shouldEnableNativePoseOnly(query)
+    this.nativeCameraEnabled = shouldEnableNativeCamera(query)
+    if (this.nativePoseOnly) {
+      console.log('[NATIVE-CAM] nativePoseOnly:enabled', {
+        shellSessionId: this.shellSessionId,
+        nativeCameraEnabled: this.nativeCameraEnabled
+      })
+    }
+    this.bindEventChannel()
+    this.mounted = true
+    this.emitStatus('page:onLoad')
+    this.emitStatus('shell:config-request')
+    this.autoStartTimer = setTimeout(() => {
+      this.autoStartTimer = null
+      this.startPreview('auto-load')
+    }, 180)
+  },
+  onShow() {
+    try {
+      this.viewportSizePx = resolveTrainingShellViewportSizePx()
+      lockAppLandscape('live-training-shell:onShow')
+      applyTransparentShellWebviewStyle('page:onShow')
+    } catch {}
+  },
+  onUnload() {
+    this.mounted = false
+    this.unbindEventChannel()
+    this.unbindGlobalBus()
+    this.stopRelayPoll()
+    void this.finishTraining('page:onUnload', true)
+  },
+  onBackPress() {
+    void this.finishTraining('back')
+    return true
+  },
+  methods: {
+    logPreviewHostState(reason, extra = {}) {
+      const summary = `reason=${reason};mounted=${this.mounted ? 1 : 0};mountPusher=${this.shouldMountLivePusher ? 1 : 0};enableCamera=${this.livePusherEnableCamera ? 1 : 0};nativePoseOnly=${this.nativePoseOnly ? 1 : 0};fallback=${this.nativePoseOnlyFallback ? 1 : 0};ready=${this.previewReady ? 1 : 0};size=${this.viewportSizePx.width}x${this.viewportSizePx.height}`
+      console.log('[NATIVE-CAM] shell:preview-host:summary', summary)
+      console.log('[NATIVE-CAM] shell:preview-host', {
+        reason,
+        componentId: this.componentId,
+        mounted: this.mounted,
+        shouldMountLivePusher: this.shouldMountLivePusher,
+        livePusherEnableCamera: this.livePusherEnableCamera,
+        nativePoseOnly: this.nativePoseOnly,
+        nativePoseOnlyFallback: this.nativePoseOnlyFallback,
+        previewReady: this.previewReady,
+        viewportWidth: this.viewportSizePx.width,
+        viewportHeight: this.viewportSizePx.height,
+        ...extra
+      })
+    },
+    isCurrentSessionPayload(payload) {
+      const shellSessionId = payload && typeof payload.shellSessionId === 'string' ? payload.shellSessionId : ''
+      return !this.shellSessionId || !shellSessionId || shellSessionId === this.shellSessionId
+    },
+    bindGlobalBus() {
+      try {
+        uni.$off(TRAINING_SHELL_COMMAND_EVENT, this.handleHostCommand)
+        uni.$off(TRAINING_SHELL_OVERLAY_EVENT, this.handleHostOverlay)
+        uni.$on(TRAINING_SHELL_COMMAND_EVENT, this.handleHostCommand)
+        uni.$on(TRAINING_SHELL_OVERLAY_EVENT, this.handleHostOverlay)
+      } catch {}
+      this.startRelayPoll()
+    },
+    unbindGlobalBus() {
+      try {
+        uni.$off(TRAINING_SHELL_COMMAND_EVENT, this.handleHostCommand)
+        uni.$off(TRAINING_SHELL_OVERLAY_EVENT, this.handleHostOverlay)
+      } catch {}
+    },
+    stopRelayPoll() {
+      if (this.relayPollTimer) {
+        safeClearInterval(this.relayPollTimer)
+        this.relayPollTimer = null
+      }
+    },
+    startRelayPoll() {
+      if (this.relayPollTimer || !this.shellSessionId) return
+      this.lastCommandRelayToken = ''
+      this.lastOverlayRelayToken = ''
+      this.relayPollTimer = safeSetInterval(() => this.pollRelayMessages(), 180)
+    },
+    pollRelayMessages() {
+      if (!this.shellSessionId) return
+      const commandMessage = readTrainingShellRelayMessage(this.shellSessionId, 'command')
+      const commandToken = buildTrainingShellRelayToken(commandMessage)
+      if (commandMessage && commandToken && commandToken !== this.lastCommandRelayToken) {
+        this.lastCommandRelayToken = commandToken
+        this.handleHostCommand(commandMessage.payload || {})
+      }
+
+      const overlayMessage = readTrainingShellRelayMessage(this.shellSessionId, 'overlay')
+      const overlayToken = buildTrainingShellRelayToken(overlayMessage)
+      if (overlayMessage && overlayToken && overlayToken !== this.lastOverlayRelayToken) {
+        this.lastOverlayRelayToken = overlayToken
+        this.handleHostOverlay(overlayMessage.payload || {})
+      }
+    },
+    bindEventChannel() {
+      try {
+        this.unbindEventChannel()
+        this.bindGlobalBus()
+        this.openerEventChannel = typeof this.getOpenerEventChannel === 'function'
+          ? this.getOpenerEventChannel()
+          : null
+        if (this.openerEventChannel && typeof this.openerEventChannel.on === 'function') {
+          this.openerEventChannel.on('probe:command', this.handleHostCommand)
+          this.openerEventChannel.on('probe:overlay', this.handleHostOverlay)
+        }
+      } catch (error) {
+        this.openerEventChannel = null
+        this.lastError = normalizeMessage(error, '训练壳通信初始化失败')
+      }
+    },
+    unbindEventChannel() {
+      try {
+        if (this.openerEventChannel && typeof this.openerEventChannel.off === 'function') {
+          this.openerEventChannel.off('probe:command', this.handleHostCommand)
+          this.openerEventChannel.off('probe:overlay', this.handleHostOverlay)
+        }
+      } catch (error) {
+        console.warn('[NATIVE-CAM] shell:event-channel-unbind-error', {
+          message: normalizeMessage(error, '训练壳通信解绑失败')
+        })
+      }
+      this.openerEventChannel = null
+    },
+    emitChannel(eventName, payload) {
+      let emitted = false
+      if (this.openerEventChannel && typeof this.openerEventChannel.emit === 'function') {
+        this.openerEventChannel.emit(eventName, payload)
+        emitted = true
+      }
+      if (!emitted) {
+        try {
+          uni.$emit(TRAINING_SHELL_HOST_EVENT, { eventName, payload })
+          emitted = true
+        } catch {}
+      }
+      if (this.shellSessionId && shouldRelayShellEvent(eventName)) {
+        this.relaySeq += 1
+        emitted = writeTrainingShellRelayMessage(this.shellSessionId, 'host-event', {
+          seq: this.relaySeq,
+          eventName,
+          payload,
+          ts: Date.now()
+        }) || emitted
+      }
+      return emitted
+    },
+    emitStatus(reason, extra = {}) {
+      this.emitChannel('probe:status', {
+        rev: TRAINING_SHELL_REV,
+        reason,
+        phase: this.phase,
+        detail: extra.detail || '',
+        errorMessage: this.lastError,
+        devicePosition: this.devicePosition,
+        previewPending: this.previewPending,
+        previewApiCalled: this.previewCalled,
+        previewFrameReady: this.previewReady,
+        previewMirrored: this.previewMirrored,
+        snapshotMirrored: this.snapshotMirrored,
+        overlayMirrorX: this.overlayMirrorX,
+        snapshotCount: this.snapshotCount,
+        nativePoseOnly: this.nativePoseOnly,
+        nativePoseOnlyActive: this.nativePoseOnlyActive,
+        nativePoseOnlyFallback: this.nativePoseOnlyFallback,
+        nativePoseOnlyFallbackReason: this.nativePoseOnlyFallbackReason,
+        nativeCameraEnabled: this.nativeCameraEnabled,
+        nativeCameraRunning: this.nativeCameraRunning,
+        nativeFrameStatCount: this.nativeFrameStatCount,
+        nativeLastFrameId: this.nativeLastFrameId,
+        nativeFrameGapCount: this.nativeFrameGapCount,
+        runningMode: 'training',
+        shellSessionId: this.shellSessionId,
+        modeKey: this.modeKey,
+        modeLabel: this.modeLabel,
+        ts: Date.now(),
+        ...extra
+      })
+    },
+    emitError(message, extra = {}) {
+      const normalizedMessage = normalizeMessage(message, '训练壳错误')
+      this.emitChannel('probe:error', {
+        rev: TRAINING_SHELL_REV,
+        message: normalizedMessage,
+        errorMessage: normalizedMessage,
+        phase: this.phase,
+        detail: extra.detail || '',
+        devicePosition: this.devicePosition,
+        previewPending: this.previewPending,
+        previewApiCalled: this.previewCalled,
+        previewFrameReady: this.previewReady,
+        snapshotPending: this.snapshotPending,
+        snapshotCount: this.snapshotCount,
+        nativePoseOnly: this.nativePoseOnly,
+        nativePoseOnlyActive: this.nativePoseOnlyActive,
+        nativePoseOnlyFallback: this.nativePoseOnlyFallback,
+        nativePoseOnlyFallbackReason: this.nativePoseOnlyFallbackReason,
+        nativeCameraEnabled: this.nativeCameraEnabled,
+        nativeCameraRunning: this.nativeCameraRunning,
+        nativeFrameStatCount: this.nativeFrameStatCount,
+        nativeLastFrameId: this.nativeLastFrameId,
+        nativeFrameGapCount: this.nativeFrameGapCount,
+        lastStateMessage: this.lastStateMessage,
+        runningMode: 'training',
+        shellSessionId: this.shellSessionId,
+        modeKey: this.modeKey,
+        modeLabel: this.modeLabel,
+        ts: Date.now(),
+        ...extra
+      })
+    },
+    emitClosed(detail) {
+      if (this.closedEmitted) return
+      this.closedEmitted = true
+      this.emitChannel('probe:closed', {
+        rev: TRAINING_SHELL_REV,
+        detail,
+        phase: this.phase,
+        runningMode: 'training',
+        shellSessionId: this.shellSessionId,
+        modeKey: this.modeKey,
+        modeLabel: this.modeLabel,
+        ts: Date.now()
+      })
+    },
+    emitSnapshotReady(path, source, latency = {}) {
+      this.emitChannel('probe:snapshot-ready', {
+        rev: TRAINING_SHELL_REV,
+        path,
+        tempImagePath: path,
+        source,
+        snapshotCount: this.snapshotCount,
+        frameId: latency.frameId || 0,
+        t0: latency.t0 || 0,
+        t1: latency.t1 || Date.now(),
+        devicePosition: this.devicePosition,
+        previewMirrored: this.previewMirrored,
+        snapshotMirrored: this.snapshotMirrored,
+        overlayMirrorX: this.overlayMirrorX,
+        shellSessionId: this.shellSessionId,
+        modeKey: this.modeKey,
+        modeLabel: this.modeLabel,
+        ts: Date.now()
+      })
+    },
+    handleHostCommand(payload) {
+      if (!this.isCurrentSessionPayload(payload)) return
+      const type = payload && payload.type ? String(payload.type) : ''
+      if (type === 'configure') { this.applyShellConfig(payload.config); return }
+      if (type === 'switch-camera') { this.switchCamera(); return }
+      if (type === 'stop' || type === 'close') void this.finishTraining(type)
+    },
+    handleHostOverlay(payload) {
+      if (!this.isCurrentSessionPayload(payload)) return
+      const nextConfig = normalizeTrainingShellConfig(payload || {})
+      this.targetHint = nextConfig.targetHint
+      this.targets = Array.isArray(nextConfig.targets) ? nextConfig.targets : []
+      if (typeof payload?.activeTargetIndex === 'number') {
+        this.activeTargetIndex = payload.activeTargetIndex
+      }
+      if (typeof payload?.targetDurationMs === 'number') {
+        this.targetDurationMs = Math.max(0, payload.targetDurationMs)
+      }
+      if (typeof payload?.targetTimeLeftMs === 'number') {
+        this.targetTimeLeftMs = Math.max(0, payload.targetTimeLeftMs)
+      }
+      if (typeof payload?.targetProgressRatio === 'number') {
+        this.targetProgressRatio = Math.max(0, Math.min(1, payload.targetProgressRatio))
+      }
+      if (typeof payload?.challengeDurationMs === 'number') {
+        this.challengeDurationMs = Math.max(0, payload.challengeDurationMs)
+      }
+      if (typeof payload?.challengeTimeLeftMs === 'number') {
+        this.challengeTimeLeftMs = Math.max(0, payload.challengeTimeLeftMs)
+      }
+      if (typeof payload?.challengeProgressRatio === 'number') {
+        this.challengeProgressRatio = Math.max(0, Math.min(1, payload.challengeProgressRatio))
+      }
+      if (typeof payload?.challengeCompleted === 'boolean') {
+        this.challengeCompleted = payload.challengeCompleted
+      }
+      if (typeof payload?.score === 'number') {
+        this.score = Math.max(0, payload.score)
+      }
+      if (typeof payload?.reps === 'number') {
+        this.reps = Math.max(0, payload.reps)
+      }
+      if (typeof payload?.streak === 'number') {
+        this.streak = Math.max(0, payload.streak)
+      }
+      this.applyHitFeedback(payload?.lastHitFeedback || null)
+      if (typeof payload?.overlayMirrorX === 'boolean') {
+        this.overlayMirrorX = payload.overlayMirrorX
+        this.mirrored = payload.overlayMirrorX
+      } else if (typeof payload?.mirrored === 'boolean') {
+        this.mirrored = payload.mirrored
+      }
+      if (typeof payload?.previewMirrored === 'boolean') {
+        this.previewMirrored = payload.previewMirrored
+      }
+      if (typeof payload?.snapshotMirrored === 'boolean') {
+        this.snapshotMirrored = payload.snapshotMirrored
+      }
+      if (typeof payload?.latencyCompleteFrameId === 'number') {
+        this.completeLatencyFrame(payload.latencyCompleteFrameId)
+      }
+      try {
+        this.overlayState = payload && typeof payload.overlayStateJson === 'string'
+          ? JSON.parse(payload.overlayStateJson || '{}')
+          : null
+        if (this.overlayState) {
+          this.overlayState.showSkeleton = this.skeletonVisible
+        }
+      } catch {
+        this.overlayState = null
+      }
+      this.applyPosePayload(payload?.posePayload || null)
+      this.logTargetDiagnostic('host-overlay')
+    },
+    logTargetDiagnostic(reason) {
+      const summary = summarizeTrainingShellTargets(this.targets || [], this.activeTargetIndex || 0)
+      const key = JSON.stringify(summary.map((item) => `${item.id}:${item.status}:${item.x}:${item.y}`))
+      if (!summary.length || key === this.lastTargetDiagnosticKey) return
+      this.lastTargetDiagnosticKey = key
+      console.log('[LIVE-TRAIN-SHELL] target-views', {
+        reason,
+        activeTargetIndex: this.activeTargetIndex,
+        targets: summary
+      })
+    },
+    applyHitFeedback(feedback) {
+      const feedbackId = Number(feedback?.id || 0)
+      if (!feedbackId || feedbackId === this.lastHitFeedbackId) return
+      this.lastHitFeedbackId = feedbackId
+      const nextFeedback = {
+        id: feedbackId,
+        targetId: Number(feedback.targetId || 0),
+        targetLabel: String(feedback.targetLabel || ''),
+        x: Number(feedback.x || 0.5),
+        y: Number(feedback.y || 0.5),
+        scoreDelta: Math.max(1, Math.round(Number(feedback.scoreDelta || 8))),
+        at: Date.now()
+      }
+      this.hitFeedbacks = [...this.hitFeedbacks.slice(-2), nextFeedback]
+      setTimeout(() => {
+        this.hitFeedbacks = this.hitFeedbacks.filter((item) => item.id !== feedbackId)
+      }, 720)
+    },
+    clearPoseTween() {
+      if (this.poseTweenTimer) {
+        safeClearInterval(this.poseTweenTimer)
+        this.poseTweenTimer = null
+      }
+      this.poseTweenFromPayload = null
+      this.poseTweenToPayload = null
+      this.poseTweenStep = 0
+    },
+    applyPosePayload(payload) {
+      const nextPosePayload = clonePosePayload(payload)
+      const currentPosePayload = this.displayPosePayload || this.posePayload
+      this.posePayload = nextPosePayload
+      if (!nextPosePayload) {
+        this.clearPoseTween()
+        this.displayPosePayload = null
+        return
+      }
+      if (!shouldTweenPosePayload(currentPosePayload, nextPosePayload)) {
+        this.clearPoseTween()
+        this.displayPosePayload = nextPosePayload
+        return
+      }
+      this.clearPoseTween()
+      this.poseTweenFromPayload = clonePosePayload(currentPosePayload)
+      this.poseTweenToPayload = nextPosePayload
+      this.poseTweenStep = 0
+      this.displayPosePayload = interpolatePosePayload(
+        this.poseTweenFromPayload,
+        this.poseTweenToPayload,
+        OVERLAY_TWEEN_FIRST_RATIO
+      )
+      this.poseTweenTimer = safeSetInterval(() => {
+        this.poseTweenStep += 1
+        const ratio = Math.min(
+          1,
+          OVERLAY_TWEEN_FIRST_RATIO +
+            this.poseTweenStep * ((1 - OVERLAY_TWEEN_FIRST_RATIO) / OVERLAY_TWEEN_STEPS)
+        )
+        this.displayPosePayload = interpolatePosePayload(
+          this.poseTweenFromPayload,
+          this.poseTweenToPayload,
+          ratio
+        )
+        if (ratio >= 1) {
+          this.displayPosePayload = this.poseTweenToPayload
+          this.clearPoseTween()
+        }
+      }, OVERLAY_TWEEN_TICK_MS)
+    },
+    syncMirrorState(reason) {
+      this.previewMirrored = this.devicePosition === 'front'
+      this.snapshotMirrored = this.previewMirrored
+      this.overlayMirrorX = this.previewMirrored !== this.snapshotMirrored
+      this.mirrored = this.overlayMirrorX
+      this.emitStatus('mirror:state', { detail: reason })
+    },
+    completeLatencyFrame(frameId) {
+      const normalizedFrameId = Number(frameId || 0)
+      if (!Number.isFinite(normalizedFrameId) || normalizedFrameId <= 0) return
+      const activeFrameId = Number(this.latencyActiveFrameId || 0)
+      if (activeFrameId > 0 && normalizedFrameId !== activeFrameId) return
+      if (activeFrameId <= 0 && normalizedFrameId <= Number(this.latencyLastAckFrameId || 0)) return
+      this.latencyLastAckFrameId = Math.max(Number(this.latencyLastAckFrameId || 0), normalizedFrameId)
+      const completedActiveFrame = normalizedFrameId === activeFrameId
+      if (normalizedFrameId === activeFrameId) {
+        this.latencyActiveFrameId = 0
+        this.latencyActiveFrameStartedAt = 0
+      }
+      if (shouldLogLatencyFrame(normalizedFrameId)) {
+        console.log('[LATENCY] shell:t5-ack', {
+          frameId: normalizedFrameId,
+          activeFrameId: this.latencyActiveFrameId
+        })
+      }
+      if (completedActiveFrame && this.loopActive && !this.isClosing) {
+        this.scheduleNextSnapshotLoop(0, true)
+      }
+    },
+    releaseActiveLatencyFrame(source, reason, extra = {}) {
+      const activeFrameId = Number(this.latencyActiveFrameId || 0)
+      if (activeFrameId <= 0) return false
+      this.latencyActiveFrameId = 0
+      this.latencyActiveFrameStartedAt = 0
+      this.latencyDroppedCount += 1
+      console.log('[LATENCY] dropped', {
+        frameId: activeFrameId,
+        source,
+        reason,
+        droppedCount: this.latencyDroppedCount,
+        ...extra
+      })
+      return true
+    },
+    releaseStaleLatencyFrame(source) {
+      const activeFrameId = Number(this.latencyActiveFrameId || 0)
+      if (activeFrameId <= 0) return false
+      const startedAt = Number(this.latencyActiveFrameStartedAt || 0)
+      const ageMs = startedAt > 0 ? Date.now() - startedAt : LATENCY_FRAME_T5_TIMEOUT_MS + 1
+      if (ageMs < LATENCY_FRAME_T5_TIMEOUT_MS) return false
+      return this.releaseActiveLatencyFrame(source, 'previous-frame-t5-timeout-release', {
+        ageMs: Math.max(0, ageMs)
+      })
+    },
+    applyShellConfig(config) {
+      const nextConfig = normalizeTrainingShellConfig(config)
+      this.modeKey = nextConfig.modeKey
+      this.modeLabel = nextConfig.modeLabel
+      this.targetHint = nextConfig.targetHint
+      this.targets = Array.isArray(nextConfig.targets) ? nextConfig.targets : []
+      this.activeTargetIndex = 0
+      this.targetDurationMs = 0
+      this.targetTimeLeftMs = 0
+      this.targetProgressRatio = 0
+    },
+    markNativeCameraUnavailable(reason, extra = {}) {
+      this.nativeCameraUnavailable = true
+      this.nativeCameraUnavailableReason = reason
+      this.nativeCameraEnabled = false
+      this.nativeCamera = null
+      this.nativeCameraStarting = false
+      this.nativeCameraRunning = false
+      this.nativePoseOnlyActive = false
+      this.nativeFrameStatHandler = null
+      this.nativeErrorHandler = null
+      this.nativePoseResultHandler = null
+      this.lastError = extra.message || this.lastError || '原生训练相机插件不可用'
+      console.warn('[NATIVE-CAM] shell:plugin-unavailable', {
+        reason,
+        ...extra
+      })
+      this.emitError(this.lastError, {
+        detail: `${NATIVE_CAMERA_PLUGIN_ID}:${reason}`,
+        loadMode: NATIVE_CAMERA_LOAD_MODE,
+        nativeImport: describeNativeTrainingCameraModule(NativeTrainingCamera),
+        fallbackTo: 'live-pusher',
+        ...extra
+      })
+    },
+    ensureNativeCamera() {
+      if (this.nativeCameraUnavailable) return null
+      if (this.nativeCamera) return this.nativeCamera
+      try {
+        this.nativeCamera = NativeTrainingCamera && NativeTrainingCamera.default
+          ? NativeTrainingCamera.default
+          : NativeTrainingCamera
+        if (!this.nativeCamera || typeof this.nativeCamera.start !== 'function') {
+          // 自定义基座没编进 UTS 插件最常见的场景。强制把 enabled 切回 false 让
+          // startPreview 自然回退到 live-pusher 路径，不让用户看到白屏 / 训练彻底起不来。
+          this.nativeCameraEnabled = false
+          this.lastError = '原生训练相机插件未正确加载，已自动回退到 live-pusher'
+          this.emitError(this.lastError, {
+            detail: `${NATIVE_CAMERA_PLUGIN_ID}:uts-import-invalid`,
+            loadMode: NATIVE_CAMERA_LOAD_MODE,
+            nativeImport: describeNativeTrainingCameraModule(NativeTrainingCamera),
+            nativeModule: describeNativeTrainingCameraModule(this.nativeCamera),
+            fallbackTo: 'live-pusher',
+            hint: '请确认自定义基座制作时勾选了 ballshow-training-camera UTS 插件，或走云打包出正式 APK'
+          })
+          this.nativeCamera = null
+          return null
+        }
+        console.log('[NATIVE-CAM] shell:plugin-ready', {
+          pluginId: NATIVE_CAMERA_PLUGIN_ID,
+          loadMode: NATIVE_CAMERA_LOAD_MODE,
+          nativeImport: describeNativeTrainingCameraModule(NativeTrainingCamera),
+          nativeModule: describeNativeTrainingCameraModule(this.nativeCamera)
+        })
+        return this.nativeCamera
+      } catch (error) {
+        // import / 取属性 throw 也走 fallback。比命名 import 失败更罕见，但仍要兜住。
+        this.nativeCamera = null
+        this.nativeCameraEnabled = false
+        this.lastError = normalizeMessage(error, '加载原生训练相机插件失败，已自动回退到 live-pusher')
+        this.emitError(this.lastError, {
+          detail: `${NATIVE_CAMERA_PLUGIN_ID}:uts-import-exception`,
+          loadMode: NATIVE_CAMERA_LOAD_MODE,
+          nativeImport: describeNativeTrainingCameraModule(NativeTrainingCamera),
+          fallbackTo: 'live-pusher'
+        })
+        return null
+      }
+    },
+    bindNativeCameraEvents(camera) {
+      if (!camera) return { ok: false, reason: 'camera-missing' }
+      if (!this.nativeFrameStatHandler) {
+        this.nativeFrameStatHandler = (payload) => this.handleNativeFrameStat(payload)
+      }
+      if (!this.nativeErrorHandler) {
+        this.nativeErrorHandler = (payload) => this.handleNativeCameraError(payload)
+      }
+      if (!this.nativePoseResultHandler) {
+        this.nativePoseResultHandler = (payload) => this.handleNativePoseResult(payload)
+      }
+      const frameStatBound = typeof camera.onFrameStat === 'function'
+      const errorBound = typeof camera.onError === 'function'
+      const poseResultBound = typeof camera.onPoseResult === 'function'
+      console.log('[NATIVE-CAM] shell:event-bind:begin', {
+        frameStatBound,
+        errorBound,
+        poseResultBound
+      })
+      try {
+        if (frameStatBound) camera.onFrameStat(this.nativeFrameStatHandler)
+        if (errorBound) camera.onError(this.nativeErrorHandler)
+        if (poseResultBound) camera.onPoseResult(this.nativePoseResultHandler)
+        console.log('[NATIVE-CAM] shell:event-bound', {
+          frameStatBound,
+          errorBound,
+          poseResultBound
+        })
+        return { ok: true, frameStatBound, errorBound, poseResultBound }
+      } catch (error) {
+        const info = createNativeCompileFailureInfo('event-bind', error, {
+          frameStatBound,
+          errorBound,
+          poseResultBound
+        })
+        console.warn('[NATIVE-CAM] shell:event-bind:error', info)
+        this.lastError = normalizeMessage(error, '订阅原生相机事件失败')
+        this.emitError(this.lastError, { detail: 'native-event-bind' })
+        return {
+          ok: false,
+          message: info.message,
+          isCompileFailure: info.isCompileFailure,
+          frameStatBound,
+          errorBound,
+          poseResultBound
+        }
+      }
+    },
+    async attachNativePreviewSurface(camera, source) {
+      if (!camera || typeof camera.setPreviewSurface !== 'function') {
+        console.warn('[NATIVE-CAM] nativePoseOnly:preview-surface:skip', {
+          source,
+          reason: 'setPreviewSurface-missing'
+        })
+        this.emitStatus('nativePoseOnly:preview-surface:skip', {
+          detail: source,
+          reason: 'setPreviewSurface-missing'
+        })
+        return { ok: true, skipped: true, reason: 'setPreviewSurface-missing' }
+      }
+      console.log('[NATIVE-CAM] nativePoseOnly:preview-surface:begin', {
+        source,
+        componentId: this.componentId
+      })
+      this.logPreviewHostState('before-set-preview-surface', { source })
+      try {
+        const surfaceResult = await camera.setPreviewSurface(this.componentId)
+        console.log('[NATIVE-CAM] nativePoseOnly:preview-surface', surfaceResult)
+        this.logPreviewHostState('after-set-preview-surface', {
+          source,
+          surfaceAttached: surfaceResult?.attached === true,
+          surfaceOk: surfaceResult?.ok !== false,
+          surfaceViewId: surfaceResult?.viewId || ''
+        })
+        this.emitStatus('nativePoseOnly:preview-surface', { nativeResult: surfaceResult || null })
+        if (!surfaceResult || surfaceResult.ok !== false) {
+          return { ok: true, nativeResult: surfaceResult || null }
+        }
+        return {
+          ok: false,
+          nativeResult: surfaceResult,
+          message: surfaceResult.errorMessage || 'setPreviewSurface failed'
+        }
+      } catch (error) {
+        const info = createNativeCompileFailureInfo('set-preview-surface', error, {
+          source,
+          componentId: this.componentId
+        })
+        console.warn('[NATIVE-CAM] nativePoseOnly:preview-surface:error', info)
+        this.emitStatus('nativePoseOnly:preview-surface:error', {
+          detail: source,
+          message: info.message,
+          isCompileFailure: info.isCompileFailure
+        })
+        return {
+          ok: false,
+          error,
+          message: info.message,
+          isCompileFailure: info.isCompileFailure
+        }
+      }
+    },
+    async startNativePoseOnlyCamera(camera, source) {
+      console.log('[NATIVE-CAM] nativePoseOnly:start-call:begin', {
+        source,
+        cameraFacing: this.devicePosition,
+        width: NATIVE_CAMERA_REQUEST_WIDTH,
+        height: NATIVE_CAMERA_REQUEST_HEIGHT,
+        fps: NATIVE_CAMERA_REQUEST_FPS,
+        poseTargetFps: NATIVE_CAMERA_POSE_TARGET_FPS
+      })
+      try {
+        const result = await camera.start({
+          cameraFacing: this.devicePosition,
+          width: NATIVE_CAMERA_REQUEST_WIDTH,
+          height: NATIVE_CAMERA_REQUEST_HEIGHT,
+          fps: NATIVE_CAMERA_REQUEST_FPS,
+          poseTargetFps: NATIVE_CAMERA_POSE_TARGET_FPS,
+          ballEnabled: true,
+          ballTargetFps: NATIVE_CAMERA_BALL_TARGET_FPS,
+          ballMinDetectionConfidence: 0.22
+        })
+        console.log('[NATIVE-CAM] nativePoseOnly:start-call:result', result)
+        return { ok: true, nativeResult: result || null }
+      } catch (error) {
+        const info = createNativeCompileFailureInfo('start-call', error, { source })
+        console.warn('[NATIVE-CAM] nativePoseOnly:start-call:error', info)
+        this.emitStatus('nativePoseOnly:start-call:error', {
+          detail: source,
+          message: info.message,
+          isCompileFailure: info.isCompileFailure
+        })
+        return {
+          ok: false,
+          error,
+          message: info.message,
+          isCompileFailure: info.isCompileFailure
+        }
+      }
+    },
+    unbindNativeCameraEvents() {
+      const camera = this.nativeCamera
+      if (!camera) return
+      try {
+        if (this.nativeFrameStatHandler && typeof camera.offFrameStat === 'function') {
+          camera.offFrameStat(this.nativeFrameStatHandler)
+        }
+        if (this.nativeErrorHandler && typeof camera.offError === 'function') {
+          camera.offError(this.nativeErrorHandler)
+        }
+        if (this.nativePoseResultHandler && typeof camera.offPoseResult === 'function') {
+          camera.offPoseResult(this.nativePoseResultHandler)
+        }
+        console.log('[NATIVE-CAM] shell:event-unbound')
+      } catch (error) {
+        const message = normalizeMessage(error, '解绑原生相机事件失败')
+        console.warn('[NATIVE-CAM] shell:event-unbind-error', { message })
+        if (isNativeCompileFailureMessage(message)) {
+          this.markNativeCameraUnavailable('compile-failed:event-unbind', { message })
+        }
+      }
+    },
+    clearNativePoseOnlyWatchdog() {
+      if (this.nativePoseOnlyWatchdogTimer) {
+        clearTimeout(this.nativePoseOnlyWatchdogTimer)
+        this.nativePoseOnlyWatchdogTimer = null
+      }
+    },
+    startNativePoseOnlyWatchdog(source) {
+      this.clearNativePoseOnlyWatchdog()
+      this.nativePoseOnlyWatchdogTimer = setTimeout(() => {
+        this.nativePoseOnlyWatchdogTimer = null
+        if (!this.nativePoseOnly || this.nativePoseOnlyFallback || this.nativePoseOnlyLastResultAt > 0) return
+        void this.fallbackNativePoseOnly('native-pose-timeout', { source, timeoutMs: 3000 })
+      }, 3000)
+    },
+    async fallbackNativePoseOnly(reason, extra = {}) {
+      if (!this.nativePoseOnly || this.nativePoseOnlyFallback) return
+      this.clearNativePoseOnlyWatchdog()
+      this.nativePoseOnlyFallback = true
+      this.nativePoseOnlyActive = false
+      this.nativePoseOnlyFallbackReason = reason
+      console.warn('[NATIVE-CAM] nativePoseOnly:fallback', {
+        reason,
+        ...extra
+      })
+      if (reason === 'camera-conflict' || String(reason || '').indexOf('CAMERA') >= 0) {
+        console.warn('[NATIVE-CAM] nativePoseOnly:camera-conflict', {
+          reason,
+          ...extra
+        })
+      }
+      this.emitChannel('probe:native-pose-fallback', {
+        rev: TRAINING_SHELL_REV,
+        reason,
+        ...extra,
+        shellSessionId: this.shellSessionId,
+        ts: Date.now()
+      })
+      await this.stopNativeCamera()
+      if (!this.isClosing) {
+        void this.finishTraining(`nativePoseOnly:fallback:${reason}`)
+      }
+    },
+    async startNativePoseOnly(source) {
+      if (!this.nativePoseOnly || this.nativePoseOnlyFallback) return
+      if (this.nativeCameraStarting || this.nativeCameraRunning) return
+      console.log('[NATIVE-CAM] nativePoseOnly:start', { source })
+      const camera = this.ensureNativeCamera()
+      if (!camera) {
+        this.previewPending = false
+        await this.fallbackNativePoseOnly('native-module-unavailable', { source })
+        return
+      }
+      this.unbindNativeCameraEvents()
+      this.nativeClosing = false
+      this.nativePoseOnlyActive = true
+      this.nativeCameraStarting = true
+      this.nativeFrameStatCount = 0
+      this.nativeLastFrameId = 0
+      this.nativeFrameGapCount = 0
+      this.nativeLastFrameTs = 0
+      this.nativePoseResultCount = 0
+      this.nativeLastPoseFrameId = 0
+      this.nativeLastPoseTs = 0
+      this.nativeLastPoseInferCostMs = 0
+      this.nativeErrorCount = 0
+      this.nativeLastErrorKey = ''
+      this.nativeFatalErrorStopped = false
+      const eventBindOutcome = this.bindNativeCameraEvents(camera)
+      if (!eventBindOutcome.ok && eventBindOutcome.isCompileFailure) {
+        console.warn('[NATIVE-CAM] shell:plugin-unavailable', {
+          reason: 'compile-failed:event-bind',
+          source,
+          message: eventBindOutcome.message,
+          action: 'continue-start-for-legacy-base-diagnosis'
+        })
+      }
+      const surfaceOutcome = await this.attachNativePreviewSurface(camera, source)
+      if (!surfaceOutcome.ok && surfaceOutcome.isCompileFailure) {
+        console.warn('[NATIVE-CAM] shell:plugin-unavailable', {
+          reason: 'compile-failed:set-preview-surface',
+          source,
+          message: surfaceOutcome.message,
+          action: 'continue-start-for-legacy-base-diagnosis'
+        })
+      }
+      const startOutcome = await this.startNativePoseOnlyCamera(camera, source)
+      if (!startOutcome.ok) {
+        this.previewPending = false
+        this.nativeCameraStarting = false
+        this.nativeCameraRunning = false
+        if (startOutcome.isCompileFailure) {
+          const message = startOutcome.message || 'native pose only 启动异常'
+          this.markNativeCameraUnavailable('compile-failed:start-call', {
+            source,
+            message,
+            eventBindCompileFailed: eventBindOutcome.isCompileFailure === true,
+            surfaceCompileFailed: surfaceOutcome.isCompileFailure === true
+          })
+          await this.fallbackNativePoseOnly('native-module-compile-failed', { source, message })
+          return
+        }
+        await this.fallbackNativePoseOnly('native-start-exception', {
+          source,
+          message: startOutcome.message || 'native pose only 启动异常'
+        })
+        return
+      }
+      const result = startOutcome.nativeResult
+      this.nativeCameraStarting = false
+      if (!result || !result.ok) {
+        this.previewPending = false
+        this.nativeCameraRunning = false
+        await this.fallbackNativePoseOnly('native-start-failed', {
+          source,
+          nativeResult: result || null,
+          eventBindErrorMessage: eventBindOutcome.message || '',
+          surfaceResult: surfaceOutcome.nativeResult || null,
+          surfaceErrorMessage: surfaceOutcome.message || ''
+        })
+        return
+      }
+      this.nativeCameraRunning = true
+      this.previewPending = false
+      this.previewCalled = true
+      this.previewReady = true
+      this.phase = 'native-pose-started'
+      this.previewMirrored = this.devicePosition === 'front'
+      this.snapshotMirrored = this.previewMirrored
+      this.overlayMirrorX = false
+      this.startGuidanceTimer()
+      console.log('[NATIVE-CAM] nativePoseOnly:started', result)
+      this.startNativePoseOnlyWatchdog(source)
+      this.emitChannel('probe:native-pose-status', {
+        rev: TRAINING_SHELL_REV,
+        reason: 'nativePoseOnly:started',
+        nativeResult: result,
+        eventBindResult: eventBindOutcome || null,
+        surfaceResult: surfaceOutcome.nativeResult || null,
+        shellSessionId: this.shellSessionId,
+        ts: Date.now()
+      })
+      this.emitStatus('nativePoseOnly:started', {
+        detail: source,
+        nativeResult: result,
+        eventBindResult: eventBindOutcome || null,
+        surfaceResult: surfaceOutcome.nativeResult || null
+      })
+    },
+    async startNativeCamera(source) {
+      if (this.nativeCameraStarting || this.nativeCameraRunning) {
+        this.emitStatus('native:start:skip', { detail: source })
+        return
+      }
+      const camera = this.ensureNativeCamera()
+      if (!camera) {
+        // ensureNativeCamera 已经把 nativeCameraEnabled 改成 false（fallback 模式），
+        // 这里立即重新走 startPreview，让 live-pusher 兜底接手；source 加 fallback 标
+        // 让宿主页能从 emitStatus 看到这次启动是从 native 回退过来的。
+        console.warn('[NATIVE-CAM] shell:start:fallback-to-live-pusher', { source })
+        this.emitStatus('native:fallback', {
+          detail: `${source}:fallback-live-pusher`,
+          fallbackTo: 'live-pusher'
+        })
+        // 重置 startPreview 的 guard，让它能再次进入
+        this.previewPending = false
+        this.previewCalled = false
+        this.startPreview(`${source}:native-fallback`)
+        return
+      }
+      this.unbindNativeCameraEvents()
+      this.nativeClosing = false
+      this.nativeCameraStarting = true
+      this.previewPending = true
+      this.previewCalled = false
+      this.phase = 'native-camera-starting'
+      this.nativeFrameStatCount = 0
+      this.nativeLastFrameId = 0
+      this.nativeFrameGapCount = 0
+      this.nativeLastFrameTs = 0
+      this.nativeErrorCount = 0
+      this.nativeLastErrorKey = ''
+      this.nativeFatalErrorStopped = false
+      this.emitStatus('native:start', { detail: source })
+      this.bindNativeCameraEvents(camera)
+      try {
+        if (typeof camera.setPreviewSurface === 'function') {
+          await camera.setPreviewSurface(this.componentId)
+        }
+        const result = await camera.start({
+          cameraFacing: this.devicePosition,
+          width: NATIVE_CAMERA_REQUEST_WIDTH,
+          height: NATIVE_CAMERA_REQUEST_HEIGHT,
+          fps: NATIVE_CAMERA_REQUEST_FPS,
+          poseTargetFps: NATIVE_CAMERA_POSE_TARGET_FPS,
+          ballEnabled: true,
+          ballTargetFps: NATIVE_CAMERA_BALL_TARGET_FPS,
+          ballMinDetectionConfidence: 0.22
+        })
+        this.previewPending = false
+        this.previewCalled = true
+        this.nativeCameraStarting = false
+        if (!result || !result.ok) {
+          this.nativeCameraRunning = false
+          this.phase = 'native-camera-failed'
+          this.lastError = result?.errorMessage || '原生训练相机启动失败'
+          this.emitError(this.lastError, { detail: source, nativeResult: result || null })
+          return
+        }
+        this.nativeCameraRunning = true
+        this.phase = 'native-camera-started'
+        this.previewMirrored = this.devicePosition === 'front'
+        this.snapshotMirrored = this.previewMirrored
+        this.overlayMirrorX = false
+        this.mirrored = false
+        console.log('[NATIVE-CAM] shell:start:ok', result)
+        this.emitStatus('native:started', { detail: source, nativeResult: result })
+      } catch (error) {
+        this.previewPending = false
+        this.previewCalled = false
+        this.nativeCameraStarting = false
+        this.nativeCameraRunning = false
+        this.phase = 'native-camera-exception'
+        this.lastError = normalizeMessage(error, '启动原生训练相机异常')
+        this.emitError(this.lastError, { detail: source })
+      }
+    },
+    handleNativeFrameStat(payload) {
+      if (this.nativeClosing || this.isClosing) return
+      const frameId = Number(payload?.frameId || 0)
+      if (frameId > 0 && this.nativeLastFrameId > 0 && frameId !== this.nativeLastFrameId + 1) {
+        this.nativeFrameGapCount += 1
+        console.warn('[NATIVE-CAM] shell:frame-gap', {
+          prevFrameId: this.nativeLastFrameId,
+          frameId,
+          gapCount: this.nativeFrameGapCount
+        })
+      }
+      this.nativeFrameStatCount += 1
+      this.nativeLastFrameId = Math.max(this.nativeLastFrameId, frameId)
+      this.nativeLastFrameTs = Number(payload?.ts || Date.now())
+      if (!this.previewReady) {
+        this.markPreviewReady('native:first-frame', {
+          nativeFrameId: frameId,
+          nativeFrameWidth: Number(payload?.width || 0),
+          nativeFrameHeight: Number(payload?.height || 0)
+        })
+      }
+      if (this.nativeFrameStatCount === 1 || this.nativeFrameStatCount % NATIVE_CAMERA_FRAME_LOG_INTERVAL === 0) {
+        console.log('[NATIVE-CAM] shell:frame-stat', {
+          frameId,
+          count: this.nativeFrameStatCount,
+          width: Number(payload?.width || 0),
+          height: Number(payload?.height || 0),
+          captureCostMs: Number(payload?.captureCostMs || 0),
+          ts: this.nativeLastFrameTs
+        })
+        this.emitStatus('native:frame-stat', {
+          detail: `frame=${frameId}`,
+          nativeFrame: payload
+        })
+        this.emitChannel('probe:native-frame-stat', {
+          rev: TRAINING_SHELL_REV,
+          frameId,
+          count: this.nativeFrameStatCount,
+          width: Number(payload?.width || 0),
+          height: Number(payload?.height || 0),
+          captureCostMs: Number(payload?.captureCostMs || 0),
+          ts: this.nativeLastFrameTs,
+          shellSessionId: this.shellSessionId
+        })
+      }
+    },
+    handleNativePoseResult(payload) {
+      if (this.nativeClosing || this.isClosing) return
+      const frameId = Number(payload?.frameId || 0)
+      const keypoints = Array.isArray(payload?.keypoints) ? payload.keypoints : []
+      const visibleCount = keypoints.filter((point) =>
+        point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.y)) && Number(point.confidence || 0) >= MIN_POINT_CONFIDENCE
+      ).length
+      this.clearNativePoseOnlyWatchdog()
+      this.nativePoseResultCount += 1
+      this.nativePoseOnlyLastResultAt = Date.now()
+      this.nativeLastPoseFrameId = Math.max(this.nativeLastPoseFrameId || 0, frameId)
+      this.nativeLastPoseTs = Number(payload?.ts || Date.now())
+      this.nativeLastPoseInferCostMs = Number(payload?.inferCostMs || 0)
+      if (this.nativePoseOnly && (this.nativePoseResultCount === 1 || this.nativePoseResultCount % 15 === 0)) {
+        console.log('[NATIVE-CAM] nativePoseOnly:pose-result', {
+          frameId,
+          keypointCount: keypoints.length,
+          inferCostMs: this.nativeLastPoseInferCostMs
+        })
+      }
+      if (this.nativePoseResultCount === 1 || this.nativePoseResultCount % NATIVE_CAMERA_FRAME_LOG_INTERVAL === 0) {
+        console.log('[NATIVE-CAM] shell:pose-result', {
+          frameId,
+          count: this.nativePoseResultCount,
+          keypointCount: keypoints.length,
+          visibleKeypointCount: visibleCount,
+          avgConfidence: Number(payload?.avgConfidence || 0),
+          inferCostMs: this.nativeLastPoseInferCostMs,
+          width: Number(payload?.width || 0),
+          height: Number(payload?.height || 0),
+          rotationDegrees: Number(payload?.rotationDegrees || 0),
+          ts: this.nativeLastPoseTs
+        })
+      }
+      this.emitChannel('probe:native-pose-result', {
+        rev: TRAINING_SHELL_REV,
+        frameId,
+        count: this.nativePoseResultCount,
+        keypointCount: keypoints.length,
+        visibleKeypointCount: visibleCount,
+        avgConfidence: Number(payload?.avgConfidence || 0),
+        inferCostMs: this.nativeLastPoseInferCostMs,
+        width: Number(payload?.width || 0),
+        height: Number(payload?.height || 0),
+        cameraFacing: payload?.cameraFacing || this.devicePosition,
+        mirrored: payload?.mirrored === true,
+        rotationDegrees: Number(payload?.rotationDegrees || 0),
+        keypoints,
+        ballDetected: Boolean(payload?.ballDetected),
+        ballBox: payload?.ballBox || null,
+        nativePoseOnly: this.nativePoseOnly,
+        ts: this.nativeLastPoseTs,
+        shellSessionId: this.shellSessionId
+      })
+    },
+    handleNativeCameraError(payload) {
+      if (this.nativeClosing || this.isClosing) return
+      const code = payload?.code ? String(payload.code) : 'NATIVE_CAMERA_ERROR'
+      const msg = payload?.msg ? String(payload.msg) : '原生训练相机错误'
+      const errorKey = `${code}:${msg}`
+      this.nativeErrorCount = errorKey === this.nativeLastErrorKey ? this.nativeErrorCount + 1 : 1
+      this.nativeLastErrorKey = errorKey
+      this.phase = `native-error:${code}`
+      this.lastError = msg
+      if (this.nativeErrorCount === 1 || this.nativeErrorCount === 5 || this.nativeErrorCount % 30 === 0) {
+        console.error('[NATIVE-CAM] shell:error', {
+          ...(payload || {}),
+          repeatCount: this.nativeErrorCount
+        })
+        this.emitError(msg, { detail: code, nativeError: payload || null, repeatCount: this.nativeErrorCount })
+      }
+      if (this.nativePoseOnly) {
+        void this.fallbackNativePoseOnly(
+          code.indexOf('CAMERA') >= 0 || code.indexOf('OPEN') >= 0 ? 'camera-conflict' : code,
+          { msg, nativeError: payload || null, repeatCount: this.nativeErrorCount }
+        )
+        return
+      }
+      if (!this.nativeFatalErrorStopped && (code === 'POSE_SUBMIT_FAILED' || this.nativeErrorCount >= 5)) {
+        this.nativeFatalErrorStopped = true
+        console.warn('[NATIVE-CAM] shell:error:fatal-stop', {
+          code,
+          repeatCount: this.nativeErrorCount,
+          reason: 'stop-native-camera-to-avoid-log-flood'
+        })
+        void this.stopNativeCamera()
+      }
+    },
+    async stopNativeCamera() {
+      const camera = this.nativeCamera
+      if (!camera) return
+      this.nativeClosing = true
+      this.clearNativePoseOnlyWatchdog()
+      if (this.nativePoseOnly && this.nativePoseOnlyActive) {
+        console.log('[NATIVE-CAM] nativePoseOnly:disabled', {
+          reason: 'stopNativeCamera'
+        })
+      }
+      this.nativePoseOnlyActive = false
+      this.nativeCameraStarting = false
+      this.nativeCameraRunning = false
+      this.unbindNativeCameraEvents()
+      try {
+        if (typeof camera.stop === 'function') {
+          const result = camera.stop()
+          if (result && typeof result.then === 'function') {
+            await result.catch((error) => {
+              console.warn('[NATIVE-CAM] shell:stop:error', {
+                message: normalizeMessage(error, '停止原生相机失败')
+              })
+            })
+          }
+        }
+      } catch (error) {
+        const message = normalizeMessage(error, '停止原生相机异常')
+        console.warn('[NATIVE-CAM] shell:stop:exception', { message })
+        if (isNativeCompileFailure(error)) {
+          this.markNativeCameraUnavailable('compile-failed:stop', { message })
+          this.nativeClosing = false
+          return
+        }
+      }
+      this.nativeCamera = null
+      this.nativeFrameStatHandler = null
+      this.nativeErrorHandler = null
+      this.nativePoseResultHandler = null
+      this.nativeClosing = false
+    },
+    ensureContext() {
+      if (this.context) return this.context
+      try {
+        this.context = uni.createLivePusherContext(this.componentId, this)
+        return this.context
+      } catch (error) {
+        this.lastError = normalizeMessage(error, '创建摄像头上下文失败')
+        this.emitError(this.lastError)
+        return null
+      }
+    },
+    projectX(value) {
+      const unitX = clamp01(value)
+      return this.projection.offsetX + (this.mirrored ? 1 - unitX : unitX) * this.projection.drawWidth
+    },
+    projectY(value) {
+      return this.projection.offsetY + clamp01(value) * this.projection.drawHeight
+    },
+    projectBoxLeft(box) {
+      const x = clamp01(box.x)
+      const width = clamp01(box.w)
+      const projectedX = this.mirrored ? 1 - x - width : x
+      return this.projection.offsetX + clamp01(projectedX) * this.projection.drawWidth
+    },
+    clearPreviewAssumeReadyTimer() {
+      if (this.previewAssumeReadyTimer) {
+        clearTimeout(this.previewAssumeReadyTimer)
+        this.previewAssumeReadyTimer = null
+      }
+    },
+    markPreviewReady(reason, extra = {}) {
+      if (this.previewReady) return
+      this.clearPreviewAssumeReadyTimer()
+      this.previewReady = true
+      this.previewPending = false
+      this.phase = 'preview-ready'
+      this.startGuidanceTimer()
+      this.emitStatus('preview:ready', { detail: reason, ...extra })
+      if (!this.nativeCameraEnabled && !(this.nativePoseOnly && !this.nativePoseOnlyFallback)) {
+        setTimeout(() => this.startLowFreqLoop(), 120)
+      }
+    },
+    schedulePreviewAssumeReady(source) {
+      this.clearPreviewAssumeReadyTimer()
+      this.previewAssumeReadyTimer = setTimeout(() => {
+        this.previewAssumeReadyTimer = null
+        if (this.previewReady || this.lastError || !this.previewCalled) return
+        this.emitStatus('preview:wait-frame', {
+          detail: `assume-wait:${source}`,
+          stateMessage: this.lastStateMessage,
+          stateCode: null
+        })
+      }, PREVIEW_ASSUME_READY_DELAY_MS)
+    },
+    logPreviewCallback(stage, source, extra = {}) {
+      console.log(`[NATIVE-CAM] startPreview:${stage}`, {
+        source,
+        componentId: this.componentId,
+        previewPending: this.previewPending,
+        previewCalled: this.previewCalled,
+        previewReady: this.previewReady,
+        phase: this.phase,
+        nativeCameraEnabled: this.nativeCameraEnabled,
+        nativePoseOnly: this.nativePoseOnly,
+        ...extra
+      })
+    },
+    startNativePoseOnlyPreview(source) {
+      if (this.previewPending || this.previewCalled || this.nativeCameraStarting || this.nativeCameraRunning) return
+      this.previewPending = true
+      this.previewCalled = false
+      this.phase = 'native-pose-starting'
+      this.previewMirrored = this.devicePosition === 'front'
+      this.snapshotMirrored = this.previewMirrored
+      this.overlayMirrorX = false
+      this.emitStatus('nativePoseOnly:start-preview', { detail: source })
+      this.startNativePoseOnly(`${source}:nativePoseOnly`)
+    },
+    startPreview(source) {
+      if (this.previewPending || this.previewCalled) return
+      if (this.nativePoseOnly && !this.nativePoseOnlyFallback) {
+        this.startNativePoseOnlyPreview(source)
+        return
+      }
+      if (this.nativeCameraEnabled && !this.nativePoseOnly) {
+        this.startNativeCamera(source)
+        return
+      }
+      const context = this.ensureContext()
+      if (!context || !context.startPreview) {
+        this.lastError = '当前基座不支持 live-pusher 预览'
+        this.emitError(this.lastError, { detail: source })
+        return
+      }
+      this.previewPending = true
+      this.phase = 'preview-starting'
+      this.emitStatus('preview:start', { detail: source })
+      try {
+        this.logPreviewCallback('call-issued', source)
+        context.startPreview({
+          success: () => {
+            this.logPreviewCallback('success-callback-fired', source)
+            this.previewPending = false
+            this.previewCalled = true
+            this.phase = 'preview-called'
+            this.emitStatus('preview:called', { detail: source })
+            this.schedulePreviewAssumeReady(source)
+            if (this.nativePoseOnly) {
+              this.startNativePoseOnly(`${source}:nativePoseOnly`)
+            }
+          },
+          fail: (error) => {
+            this.logPreviewCallback('fail-callback-fired', source, {
+              errorPayloadPreview: previewPayload(error)
+            })
+            this.clearPreviewAssumeReadyTimer()
+            this.previewPending = false
+            this.phase = 'preview-failed'
+            this.lastError = normalizeMessage(error, '启动摄像头预览失败')
+            this.emitError(this.lastError, { detail: source, errorPayloadPreview: previewPayload(error) })
+          }
+        })
+      } catch (error) {
+        this.logPreviewCallback('exception-thrown', source, {
+          errorPayloadPreview: previewPayload(error)
+        })
+        this.clearPreviewAssumeReadyTimer()
+        this.previewPending = false
+        this.phase = 'preview-exception'
+        this.lastError = normalizeMessage(error, '调用摄像头预览异常')
+        this.emitError(this.lastError, { detail: source, errorPayloadPreview: previewPayload(error) })
+      }
+    },
+    scheduleNextSnapshotLoop(delayMs = SNAPSHOT_LOOP_INTERVAL_MS, replace = false) {
+      if (!this.loopActive) return
+      if (this.loopTimer) {
+        if (!replace) return
+        clearTimeout(this.loopTimer)
+        this.loopTimer = null
+      }
+      this.loopTimer = setTimeout(() => {
+        this.loopTimer = null
+        this.snapshotOnce('loop', true)
+      }, Math.max(0, Number(delayMs || 0)))
+    },
+    snapshotOnce(source = 'loop', continueLoop = false) {
+      const finishLoopTick = () => {
+        if (continueLoop) this.scheduleNextSnapshotLoop()
+      }
+      if (this.snapshotPending) {
+        if (shouldLogLatencyFrame(this.snapshotCount + 1)) {
+          this.emitStatus('snapshot:skip', { detail: source })
+        }
+        finishLoopTick()
+        return
+      }
+      if (this.isClosing) {
+        finishLoopTick()
+        return
+      }
+      if (SNAPSHOT_WAIT_FOR_OVERLAY_ACK && this.latencyActiveFrameId > 0) {
+        const released = this.releaseStaleLatencyFrame(source)
+        if (!released) {
+          this.scheduleNextSnapshotLoop(SNAPSHOT_BUSY_RETRY_MS, true)
+          return
+        }
+      }
+      if (!this.previewReady) {
+        this.emitStatus('snapshot:blocked', {
+          detail: source,
+          guard: 'frame-not-ready',
+          previewApiCalled: this.previewCalled,
+          stateMessage: this.lastStateMessage
+        })
+        finishLoopTick()
+        return
+      }
+      const context = this.ensureContext()
+      if (!context || !context.snapshot) {
+        this.lastError = '当前训练壳不支持 snapshot'
+        this.emitError(this.lastError, { detail: source })
+        finishLoopTick()
+        return
+      }
+      this.snapshotPending = true
+      const frameId = this.latencyFrameSeq + 1
+      this.latencyFrameSeq = frameId
+      const t0 = Date.now()
+      if (SNAPSHOT_WAIT_FOR_OVERLAY_ACK) {
+        this.latencyActiveFrameId = frameId
+        this.latencyActiveFrameStartedAt = t0
+      } else {
+        this.latencyActiveFrameId = 0
+        this.latencyActiveFrameStartedAt = 0
+      }
+      if (shouldLogLatencyFrame(frameId)) {
+        console.log('[LATENCY] t0:snapshot-request', {
+          frameId,
+          source
+        })
+        this.emitStatus('snapshot:request', { detail: source })
+      }
+      let settled = false
+      const done = () => {
+        settled = true
+        this.snapshotPending = false
+      }
+      const timer = setTimeout(() => {
+        if (settled) return
+        done()
+        if (this.latencyActiveFrameId === frameId) {
+          this.latencyActiveFrameId = 0
+          this.latencyActiveFrameStartedAt = 0
+        }
+        console.log('[LATENCY] dropped', {
+          frameId,
+          source,
+          reason: 'snapshot-timeout'
+        })
+        this.emitStatus('snapshot:watchdog-release', { detail: source })
+        finishLoopTick()
+      }, SNAPSHOT_WATCHDOG_TIMEOUT_MS)
+      try {
+        context.snapshot({
+          format: 'base64',
+          quality: SNAPSHOT_QUALITY,
+          maxWidth: SNAPSHOT_MAX_WIDTH,
+          success: (result) => {
+            if (settled) return
+            clearTimeout(timer)
+            done()
+            const path = resolveSnapshotInlineData(result) || resolveSnapshotPath(result)
+            if (!path) {
+              if (this.latencyActiveFrameId === frameId) {
+                this.latencyActiveFrameId = 0
+                this.latencyActiveFrameStartedAt = 0
+              }
+              console.log('[LATENCY] dropped', {
+                frameId,
+                source,
+                reason: 'snapshot-empty-path'
+              })
+              this.lastError = 'snapshot 未返回图片路径'
+              this.emitError(this.lastError, { detail: source, errorPayloadPreview: previewPayload(result) })
+              finishLoopTick()
+              return
+            }
+            this.snapshotCount += 1
+            const t1 = Date.now()
+            if (shouldLogLatencyFrame(frameId)) {
+              console.log('[LATENCY] t1:snapshot-path', {
+                frameId,
+                source,
+                dt: Math.max(0, t1 - t0)
+              })
+            }
+            this.emitSnapshotReady(path, source, { frameId, t0, t1 })
+            if (shouldLogLatencyFrame(frameId)) {
+              this.emitStatus('snapshot:success', {
+                detail: source,
+                lastSnapshotPath: path,
+                snapshotCount: this.snapshotCount
+              })
+            }
+            finishLoopTick()
+          },
+          fail: (error) => {
+            if (settled) return
+            clearTimeout(timer)
+            done()
+            if (this.latencyActiveFrameId === frameId) {
+              this.latencyActiveFrameId = 0
+              this.latencyActiveFrameStartedAt = 0
+            }
+            console.log('[LATENCY] dropped', {
+              frameId,
+              source,
+              reason: 'snapshot-fail'
+            })
+            this.lastError = normalizeMessage(error, 'snapshot 失败')
+            this.emitError(this.lastError, { detail: source, errorPayloadPreview: previewPayload(error) })
+            finishLoopTick()
+          }
+        })
+      } catch (error) {
+        clearTimeout(timer)
+        done()
+        if (this.latencyActiveFrameId === frameId) {
+          this.latencyActiveFrameId = 0
+          this.latencyActiveFrameStartedAt = 0
+        }
+        console.log('[LATENCY] dropped', {
+          frameId,
+          source,
+          reason: 'snapshot-exception'
+        })
+        this.lastError = normalizeMessage(error, 'snapshot 调用异常')
+        this.emitError(this.lastError, { detail: source, errorPayloadPreview: previewPayload(error) })
+        finishLoopTick()
+      }
+    },
+    startLowFreqLoop() {
+      if (this.loopActive) {
+        this.emitStatus('loop:skip', { detail: 'already-running' })
+        return
+      }
+      if (!this.previewReady) {
+        this.emitStatus('loop:blocked', { detail: 'preview-not-ready' })
+        return
+      }
+      this.emitStatus('loop:start', {
+        detail: `interval=${SNAPSHOT_LOOP_INTERVAL_MS};waitAck=${SNAPSHOT_WAIT_FOR_OVERLAY_ACK ? 1 : 0}`
+      })
+      this.loopActive = true
+      this.snapshotOnce('loop#1', true)
+    },
+    stopLowFreqLoop() {
+      this.loopActive = false
+      if (this.loopTimer) {
+        clearTimeout(this.loopTimer)
+        this.loopTimer = null
+      }
+    },
+    handleStateChange(event) {
+      const state = normalizeState(event)
+      this.lastStateMessage = state.message
+      this.phase = state.code === null ? 'preview-state' : `state:${String(state.code)}`
+      this.emitStatus('statechange', {
+        detail: state.message || String(state.code || ''),
+        stateCode: state.code
+      })
+      if (isTrainingShellPreviewReadyCode(state.code) && !this.previewReady) {
+        this.markPreviewReady(`state:${String(state.code)}`, { stateCode: state.code })
+      }
+    },
+    handleError(event) {
+      const state = normalizeState(event)
+      this.lastError = state.message || 'live-pusher error'
+      this.phase = 'preview-error'
+      this.emitError(this.lastError, { stateCode: state.code, errorPayloadPreview: previewPayload(event) })
+    },
+    toggleSkeleton() {
+      this.skeletonVisible = !this.skeletonVisible
+      if (this.overlayState) {
+        this.overlayState = {
+          ...this.overlayState,
+          showSkeleton: this.skeletonVisible
+        }
+      }
+    },
+    async switchCamera() {
+      if (this.nativeCameraEnabled || this.nativePoseOnlyActive) {
+        const camera = this.ensureNativeCamera()
+        if (!camera || typeof camera.switchCamera !== 'function') {
+          this.lastError = '当前基座不支持原生相机切换镜头'
+          this.emitError(this.lastError)
+          return
+        }
+        const nextPosition = this.devicePosition === 'front' ? 'back' : 'front'
+        try {
+          const result = await camera.switchCamera(nextPosition)
+          if (!result || !result.ok) {
+            this.lastError = result?.errorMessage || '原生相机切换镜头失败'
+            this.emitError(this.lastError, { nativeResult: result || null })
+            return
+          }
+          this.devicePosition = result.cameraFacing || nextPosition
+          this.previewMirrored = this.devicePosition === 'front'
+          this.snapshotMirrored = this.previewMirrored
+          this.overlayMirrorX = false
+          this.mirrored = false
+          this.nativeLastFrameId = 0
+          this.emitStatus('native:camera:switch', { detail: this.devicePosition, nativeResult: result })
+        } catch (error) {
+          this.lastError = normalizeMessage(error, '原生相机切换镜头异常')
+          this.emitError(this.lastError, { detail: nextPosition })
+        }
+        return
+      }
+      const context = this.ensureContext()
+      if (!context || !context.switchCamera) {
+        this.lastError = '当前基座不支持切换镜头'
+        this.emitError(this.lastError)
+        return
+      }
+      context.switchCamera({
+        success: () => {
+          this.devicePosition = this.devicePosition === 'front' ? 'back' : 'front'
+          this.syncMirrorState('camera:switch')
+          this.emitStatus('camera:switch', { detail: this.devicePosition })
+        },
+        fail: (error) => {
+          this.lastError = normalizeMessage(error, '切换镜头失败')
+          this.emitError(this.lastError, { errorPayloadPreview: previewPayload(error) })
+        }
+      })
+    },
+    clearGuidanceTimer() {
+      if (this.guidanceTimer) { safeClearInterval(this.guidanceTimer); this.guidanceTimer = null }
+    },
+    startGuidanceTimer() {
+      this.clearGuidanceTimer()
+      this.elapsedSeconds = 0
+      this.guidanceTimer = safeSetInterval(() => {
+        this.elapsedSeconds += 1
+      }, 1000)
+    },
+    async stopPreview() {
+      this.mounted = false
+      if (this.autoStartTimer) {
+        clearTimeout(this.autoStartTimer)
+        this.autoStartTimer = null
+      }
+      this.clearPreviewAssumeReadyTimer()
+      if (this.releasePreviewTimer) {
+        clearTimeout(this.releasePreviewTimer)
+        this.releasePreviewTimer = null
+      }
+      if (this.fallbackExitTimer) {
+        clearTimeout(this.fallbackExitTimer)
+        this.fallbackExitTimer = null
+      }
+      this.stopLowFreqLoop()
+      this.clearGuidanceTimer()
+      this.clearPoseTween()
+      if (this.nativeCameraEnabled || this.nativePoseOnlyActive || this.nativeCameraRunning || this.nativeCameraStarting || this.nativeCamera) {
+        await this.stopNativeCamera()
+      }
+      if (!this.nativeCameraEnabled && this.context && this.context.stopPreview) {
+        try {
+          this.context.stopPreview({})
+        } catch {}
+      }
+      this.previewPending = false
+      this.previewCalled = false
+      this.previewReady = false
+      this.snapshotPending = false
+      this.latencyActiveFrameId = 0
+      this.latencyActiveFrameStartedAt = 0
+      this.latencyLastAckFrameId = 0
+      this.nativeCameraStarting = false
+      this.nativeCameraRunning = false
+      this.posePayload = null
+      this.displayPosePayload = null
+      this.overlayState = null
+      this.phase = 'stopped'
+    },
+    finishByUser() { void this.finishTraining('user-close') },
+    redirectToHost(detail) {
+      try {
+        uni.redirectTo({
+          url: '/pages/ai/pose/live-training/index',
+          fail: (error) => this.emitError(normalizeMessage(error, '返回训练页失败'), { detail })
+        })
+      } catch (error) {
+        this.emitError(normalizeMessage(error, '返回训练页异常'), { detail })
+      }
+    },
+    requestExit(detail) {
+      try {
+        uni.navigateBack({ delta: 1, fail: () => this.redirectToHost(detail) })
+      } catch {
+        this.redirectToHost(detail)
+      }
+      this.fallbackExitTimer = setTimeout(() => {
+        this.fallbackExitTimer = null
+        this.redirectToHost(`${detail}:fallback`)
+      }, 480)
+    },
+    async finishTraining(detail = 'user-close', fromUnload = false) {
+      const closeDetail = typeof detail === 'string' ? detail : 'user-close'
+      this.emitClosed(closeDetail)
+      if (fromUnload) {
+        await this.stopPreview()
+        this.stopRelayPoll()
+        return
+      }
+      if (this.isClosing) return
+      this.isClosing = true
+      this.emitStatus('shell:exit-request', { detail: closeDetail })
+      await this.stopPreview()
+      this.requestExit(closeDetail)
+    }
+  }
+}
+</script>
+
+<style src="./index.css"></style>

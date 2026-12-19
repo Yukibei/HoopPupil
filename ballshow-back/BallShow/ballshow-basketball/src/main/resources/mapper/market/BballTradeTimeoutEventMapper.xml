@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.mapper.BballTradeTimeoutEventMapper">
+
+    <resultMap type="hoop.ballshow.market.domain.BballTradeTimeoutEvent" id="TradeTimeoutEventResult">
+        <result property="eventId"       column="event_id"        />
+        <result property="eventVersion"  column="event_version"   />
+        <result property="tradeId"       column="trade_id"        />
+        <result property="orderNo"       column="order_no"        />
+        <result property="shoeId"        column="shoe_id"         />
+        <result property="expireTime"    column="expire_time"     />
+        <result property="sendStatus"    column="send_status"     />
+        <result property="retryCount"    column="retry_count"     />
+        <result property="nextRetryTime" column="next_retry_time" />
+        <result property="lastError"     column="last_error"      />
+        <result property="sentTime"      column="sent_time"       />
+        <result property="createTime"    column="create_time"     />
+        <result property="updateTime"    column="update_time"     />
+    </resultMap>
+
+    <sql id="selectTradeTimeoutEventVo">
+        select event_id, event_version, trade_id, order_no, shoe_id, expire_time,
+               send_status, retry_count, next_retry_time, last_error, sent_time,
+               create_time, update_time
+        from bball_trade_timeout_event
+    </sql>
+
+    <insert id="insertEvent" parameterType="hoop.ballshow.market.domain.BballTradeTimeoutEvent">
+        insert into bball_trade_timeout_event
+            (event_id, event_version, trade_id, order_no, shoe_id, expire_time,
+             send_status, retry_count, next_retry_time, create_time, update_time)
+        values
+            (#{eventId}, #{eventVersion}, #{tradeId}, #{orderNo}, #{shoeId}, #{expireTime},
+             #{sendStatus}, #{retryCount}, #{nextRetryTime}, sysdate(), sysdate())
+    </insert>
+
+    <select id="selectByEventId" parameterType="String" resultMap="TradeTimeoutEventResult">
+        <include refid="selectTradeTimeoutEventVo"/>
+        where event_id = #{eventId}
+    </select>
+
+    <select id="selectByTradeIdAndVersion" resultMap="TradeTimeoutEventResult">
+        <include refid="selectTradeTimeoutEventVo"/>
+        where trade_id = #{tradeId} and event_version = #{eventVersion}
+    </select>
+
+    <select id="selectPendingEvents" resultMap="TradeTimeoutEventResult">
+        <include refid="selectTradeTimeoutEventVo"/>
+        where send_status = 'PENDING'
+          and (next_retry_time is null or next_retry_time &lt;= #{now})
+        order by create_time asc
+        limit #{limit}
+    </select>
+
+    <update id="markSent">
+        update bball_trade_timeout_event
+        set send_status = 'SENT',
+            sent_time = #{sentTime},
+            update_time = sysdate()
+        where event_id = #{eventId} and send_status = 'PENDING'
+    </update>
+
+    <update id="markSendFailed">
+        update bball_trade_timeout_event
+        set retry_count = retry_count + 1,
+            last_error = #{lastError},
+            next_retry_time = #{nextRetryTime},
+            update_time = sysdate()
+        where event_id = #{eventId} and send_status = 'PENDING'
+    </update>
+
+    <update id="markManual">
+        update bball_trade_timeout_event
+        set send_status = 'MANUAL',
+            last_error = #{lastError},
+            update_time = sysdate()
+        where event_id = #{eventId} and send_status = 'PENDING'
+    </update>
+
+    <select id="selectExpiredTradeIdsWithoutEvent" resultType="java.lang.Long">
+        select t.trade_id
+        from bball_shoe_trade t
+        left join bball_trade_timeout_event e on e.trade_id = t.trade_id
+        where t.status = '0'
+          and t.del_flag = '0'
+          and t.expire_time is not null
+          and t.expire_time &lt;= #{now}
+          and e.event_id is null
+        order by t.expire_time asc
+        limit #{limit}
+    </select>
+</mapper>

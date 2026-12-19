@@ -1,0 +1,227 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.match-preview-card,
+.match-empty-card,
+.match-run-card {
+  @include ios.surface-card(var(--surface-card-strong, rgba(255, 255, 255, 0.94)), 28rpx);
+}
+
+.match-preview-card,
+.match-empty-card,
+.match-action-row,
+.match-run-card,
+.match-submit-row {
+  margin-top: 18rpx;
+}
+
+.match-preview-card,
+.match-empty-card,
+.match-run-card {
+  padding: 24rpx;
+}
+
+.match-preview-card__media,
+.match-run-card__head,
+.match-action-row {
+  display: flex;
+}
+
+.match-run-card__head,
+.match-action-row {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.match-preview-card__overlay-text,
+.match-run-card__eyebrow,
+.match-run-card__badge,
+.match-run-card__title,
+.match-run-card__desc,
+.match-preview-card__placeholder-text {
+  display: block;
+}
+
+.match-preview-card {
+  padding: 0;
+  background: rgba(255, 255, 255, 0.96);
+  overflow: hidden;
+}
+
+.match-preview-card--compact {
+  box-shadow: 0 12rpx 30rpx rgba(50, 81, 197, 0.08);
+}
+
+.match-preview-card__media {
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  background: #e6e8ea;
+}
+
+.match-preview-card__media--compact {
+  min-height: 440rpx;
+  aspect-ratio: 4 / 3;
+}
+
+.match-preview-card__media--placeholder {
+  flex-direction: column;
+  gap: 18rpx;
+  background: linear-gradient(180deg, rgba(239, 241, 242, 0.96), rgba(230, 232, 234, 0.96));
+}
+
+.match-preview-card__image,
+.match-preview-card__placeholder-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.match-preview-card__mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(50, 81, 197, 0.04), rgba(50, 81, 197, 0.28));
+}
+
+.match-preview-card__placeholder-image {
+  position: absolute;
+  inset: 0;
+}
+
+.match-preview-card__overlay-card {
+  position: absolute;
+  left: 24rpx;
+  bottom: 24rpx;
+  padding: 14rpx 18rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2rpx solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16rpx);
+}
+
+.match-preview-card__overlay-text {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.match-preview-card__placeholder-icon {
+  font-size: 40rpx;
+  color: #3251c5;
+}
+
+.match-preview-card__placeholder-text {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #595c5d;
+}
+
+.match-empty-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(239, 241, 242, 0.96));
+}
+
+.match-run-card {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.match-run-card__title {
+  margin-top: 12rpx;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #2c2f30;
+}
+
+.match-run-card__desc {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #595c5d;
+}
+
+.match-run-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #7d8ba5;
+}
+
+.match-run-card__badge {
+  min-width: 112rpx;
+  padding: 10rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(224, 227, 228, 0.9);
+  font-size: 22rpx;
+  font-weight: 700;
+  text-align: center;
+  color: #2c2f30;
+}
+
+.match-action-row {
+  justify-content: center;
+  align-items: stretch;
+  width: 100%;
+  max-width: 620rpx;
+  gap: 14rpx;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.match-action-row--stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.match-submit-row {
+  display: flex;
+  justify-content: center;
+}
+
+.match-action {
+  @include ios.press-feedback();
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72rpx;
+  padding: 0 20rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid transparent;
+  background: linear-gradient(135deg, #3251c5 0%, #5c79e6 100%);
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 12rpx 24rpx rgba(50, 81, 197, 0.16);
+}
+
+.match-action::after {
+  border: none;
+}
+
+.match-action--ghost {
+  border-color: rgba(171, 173, 174, 0.4);
+  background: rgba(255, 255, 255, 0.92);
+  color: #595c5d;
+  box-shadow: none;
+}
+
+.match-action--neutral {
+  background: #e0e3e4;
+  color: #2c2f30;
+  box-shadow: none;
+}
+
+.match-action--inline {
+  flex: 1 1 0;
+}
+
+.match-hero__cta--inline {
+  flex: 0 0 56%;
+}
+
+.match-action--ghost.match-action--inline {
+  flex: 0 0 44%;
+}

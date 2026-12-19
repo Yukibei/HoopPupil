@@ -1,0 +1,131 @@
+.basketball-court-booking-page {
+  min-height: 100vh;
+  padding-bottom: calc(44rpx + env(safe-area-inset-bottom));
+  background: #f5f6f7;
+}
+
+.basketball-court-booking-hero {
+  position: relative;
+  height: 388rpx;
+  margin: calc(118rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 24rpx 0;
+  border-radius: 34rpx;
+  overflow: hidden;
+  box-shadow: 0 18rpx 34rpx rgba(15, 23, 42, 0.08);
+}
+
+.basketball-court-booking-hero__image,
+.basketball-court-booking-hero__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.basketball-court-booking-hero__image {
+  width: 100%;
+  height: 100%;
+}
+
+.basketball-court-booking-hero__shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.basketball-court-booking-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 28rpx 28rpx 28rpx;
+}
+
+.basketball-court-booking-hero__badge,
+.basketball-court-booking-hero__title,
+.basketball-court-booking-hero__meta {
+  display: block;
+}
+
+.basketball-court-booking-hero__badge {
+  align-self: flex-start;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(121, 223, 255, 0.92);
+  font-size: 14rpx;
+  font-weight: 900;
+  color: #004e60;
+}
+
+.basketball-court-booking-hero__title {
+  margin-top: 16rpx;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 48rpx;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.basketball-court-booking-hero__meta {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 10rpx;
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.basketball-court-booking-hero__meta-icon {
+  font-size: 22rpx;
+}
+
+.basketball-court-booking-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 34rpx;
+  padding: 28rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.basketball-court-booking-page__state {
+  padding: calc(160rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 24rpx 24rpx;
+}
+
+.basketball-court-booking-sticky {
+  display: flex;
+  gap: 16rpx;
+  margin-top: -6rpx;
+}
+
+.basketball-court-booking-sticky__ghost,
+.basketball-court-booking-sticky__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 84rpx;
+  padding: 0 24rpx;
+  line-height: 84rpx;
+  border-radius: 22rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.basketball-court-booking-sticky__ghost {
+  flex: 0 0 220rpx;
+  background: rgba(255, 255, 255, 0.94);
+  color: #3251c5;
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.08);
+}
+
+.basketball-court-booking-sticky__submit {
+  flex: 1;
+  background: linear-gradient(180deg, #6d8eff 0%, #4667df 100%);
+  color: #ffffff;
+  box-shadow: 0 18rpx 32rpx rgba(50, 81, 197, 0.26);
+}
+
+.basketball-court-booking-sticky__ghost::after,
+.basketball-court-booking-sticky__submit::after {
+  border: none;
+}
+
+.basketball-court-booking-sticky__submit[disabled] {
+  opacity: 0.55;
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballTrendingMapper">
+
+    <!-- 24h内按 view + like*3 + comment*5 加权排序的热门帖子（实时动态） -->
+    <select id="selectTrendingList" resultType="java.util.HashMap">
+        SELECT p.post_id AS postId,
+               LEFT(p.content, 30) AS keyword,
+               (IFNULL(p.view_count, 0) + IFNULL(p.like_count, 0) * 3 + IFNULL(p.comment_count, 0) * 5) AS heat,
+               u.nick_name AS authorName,
+               'realtime' AS category
+        FROM bball_post p
+        LEFT JOIN sys_user u ON p.user_id = u.user_id
+        WHERE p.del_flag = '0'
+          AND p.create_time >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+          AND (p.post_category = 'realtime' OR p.post_category IS NULL OR p.post_category = '')
+        ORDER BY heat DESC
+        LIMIT 10
+    </select>
+
+    <!-- 24h内按 view + like*3 + comment*5 加权排序的热门帖子（深度专栏） -->
+    <select id="selectDeepTrendingList" resultType="java.util.HashMap">
+        SELECT p.post_id AS postId,
+               LEFT(p.content, 30) AS keyword,
+               (IFNULL(p.view_count, 0) + IFNULL(p.like_count, 0) * 3 + IFNULL(p.comment_count, 0) * 5) AS heat,
+               u.nick_name AS authorName,
+               'deep' AS category
+        FROM bball_post p
+        LEFT JOIN sys_user u ON p.user_id = u.user_id
+        WHERE p.del_flag = '0'
+          AND p.post_category = 'deep'
+        ORDER BY heat DESC
+        LIMIT 10
+    </select>
+
+</mapper>

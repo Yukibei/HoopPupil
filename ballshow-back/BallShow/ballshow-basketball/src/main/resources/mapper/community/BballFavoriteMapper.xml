@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballFavoriteMapper">
+
+    <resultMap type="hoop.ballshow.community.domain.BballFavorite" id="FavoriteResult">
+        <result property="id"            column="id"             />
+        <result property="userId"        column="user_id"        />
+        <result property="targetType"    column="target_type"    />
+        <result property="targetId"      column="target_id"      />
+        <result property="targetContent" column="target_content" />
+        <result property="targetUserId"    column="target_user_id"    />
+        <result property="targetUserName"  column="target_user_name"  />
+        <result property="targetUserAvatar" column="target_user_avatar" />
+        <result property="extraData"     column="extra_data"     />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <!-- 查询收藏 -->
+    <select id="selectFavorite" resultMap="FavoriteResult">
+        select id, user_id, target_type, target_id, target_content, target_user_id, target_user_name, target_user_avatar, extra_data, create_time
+        from bball_favorite
+        where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+    <!-- 查询用户收藏列表 -->
+    <select id="selectFavoriteList" resultMap="FavoriteResult">
+        select id, user_id, target_type, target_id, target_content, target_user_id, target_user_name, target_user_avatar, extra_data, create_time
+        from bball_favorite
+        where user_id = #{userId}
+        <if test="targetType != null and targetType != ''">
+            and target_type = #{targetType}
+        </if>
+        order by create_time desc
+    </select>
+
+    <!-- 新增收藏 -->
+    <insert id="insertFavorite" parameterType="hoop.ballshow.community.domain.BballFavorite" useGeneratedKeys="true" keyProperty="id">
+        insert into bball_favorite (user_id, target_type, target_id, target_content, target_user_id, target_user_name, target_user_avatar, extra_data, create_time)
+        values (#{userId}, #{targetType}, #{targetId}, #{targetContent}, #{targetUserId}, #{targetUserName}, #{targetUserAvatar}, #{extraData}, #{createTime})
+    </insert>
+
+    <!-- 删除收藏 -->
+    <delete id="deleteFavorite">
+        delete from bball_favorite
+        where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </delete>
+
+    <!-- 检查是否已收藏 -->
+    <select id="checkFavorite" resultType="int">
+        select count(*) from bball_favorite
+        where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+</mapper>

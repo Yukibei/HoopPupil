@@ -1,0 +1,14 @@
+.runway-frame {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 749px) {
+  .runway-frame {
+    height: calc(109dvh + 68px);
+  }
+}

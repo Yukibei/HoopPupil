@@ -1,0 +1,378 @@
+// =====================================================
+// BallShow 篮球管理系统 - 过渡动画
+// 设计规范：运动激情 + 科技智能的现代篮球体育风格
+// =====================================================
+
+// 全局过渡样式
+
+/* 淡入淡出 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+/* 淡入淡出 + 上移 */
+.fade-transform--move,
+.fade-transform-leave-active,
+.fade-transform-enter-active {
+  transition: all 0.3s ease;
+}
+
+.fade-transform-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.fade-transform-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* 淡入淡出 + 左移 */
+.fade-transform-left-enter-from {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.fade-transform-left-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+/* 面包屑过渡 */
+.breadcrumb-enter-active,
+.breadcrumb-leave-active {
+  transition: all 0.3s ease;
+}
+
+.breadcrumb-enter-from,
+.breadcrumb-leave-active {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+.breadcrumb-move {
+  transition: all 0.3s ease;
+}
+
+.breadcrumb-leave-active {
+  position: absolute;
+}
+
+/* 列表动画 */
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.3s ease;
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.list-move {
+  transition: transform 0.3s ease;
+}
+
+.list-leave-active {
+  position: absolute;
+}
+
+// 交错动画 - 用于卡片加载
+@keyframes staggerFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  animation: staggerFadeIn 0.4s ease forwards;
+  opacity: 0;
+}
+
+// 交错延迟
+@for $i from 1 through 20 {
+  .stagger-item:nth-child(#{$i}) {
+    animation-delay: #{$i * 0.05}s;
+  }
+}
+
+/* 缩放过渡 */
+.zoom-enter-active,
+.zoom-leave-active {
+  transition: all 0.3s ease;
+}
+
+.zoom-enter-from,
+.zoom-leave-to {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+/* 下滑进入 */
+.slide-down-enter-active {
+  transition: all 0.3s ease-out;
+}
+
+.slide-down-enter-from {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.slide-down-leave-active {
+  transition: all 0.2s ease-in;
+}
+
+.slide-down-leave-to {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* 上滑进入 */
+.slide-up-enter-active {
+  transition: all 0.3s ease-out;
+}
+
+.slide-up-enter-from {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.slide-up-leave-active {
+  transition: all 0.2s ease-in;
+}
+
+.slide-up-leave-to {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* 左滑进入 */
+.slide-left-enter-active {
+  transition: all 0.3s ease-out;
+}
+
+.slide-left-enter-from {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.slide-left-leave-active {
+  transition: all 0.2s ease-in;
+}
+
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+/* 右滑进入 */
+.slide-right-enter-active {
+  transition: all 0.3s ease-out;
+}
+
+.slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.slide-right-leave-active {
+  transition: all 0.2s ease-in;
+}
+
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+/* 脉冲动画 */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* 闪烁动画 */
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.blink {
+  animation: blink 1s ease-in-out infinite;
+}
+
+/* 旋转动画 */
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* 骨架屏动画 */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--bs-bg-dark) 25%, var(--bs-bg-dark-hover) 50%, var(--bs-bg-dark) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* 数字滚动动画 */
+@keyframes countUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.count-up {
+  animation: countUp 0.5s ease-out;
+}
+
+/* 边框流动动画 */
+@keyframes borderFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.border-flow {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--bs-primary), var(--bs-accent), var(--bs-primary));
+    background-size: 200% 200%;
+    animation: borderFlow 3s ease infinite;
+    z-index: -1;
+  }
+}
+
+/* 暗色模式过渡 */
+html.dark {
+  /* 页面切换淡入淡出 */
+  .page-enter-active,
+  .page-leave-active {
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  
+  .page-enter-from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  
+  .page-leave-to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* 视口过渡 - 暗色模式 */
+::view-transition-group(root),
+::view-transition-image-pair(root) {
+  animation: none !important;
+  isolation: isolate;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none !important;
+  backface-visibility: hidden;
+  mix-blend-mode: normal !important;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+html[data-theme-transition='expand-new']::view-transition-old(root) {
+  z-index: 1;
+}
+
+html[data-theme-transition='expand-new']::view-transition-new(root) {
+  z-index: 2147483646;
+  clip-path: circle(0px at var(--theme-transition-x, 50vw) var(--theme-transition-y, 50vh));
+}
+
+html[data-theme-transition='shrink-old']::view-transition-old(root) {
+  z-index: 2147483646;
+}
+
+html[data-theme-transition='shrink-old']::view-transition-new(root) {
+  z-index: 1;
+}
+
+.dark::view-transition-old(root) {
+  z-index: 1;
+  background: transparent;
+}
+
+.dark::view-transition-new(root) {
+  z-index: 2147483646;
+  background: transparent;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+  background: transparent;
+}
+
+::view-transition-new(root) {
+  z-index: 2147483646;
+  background: transparent;
+}

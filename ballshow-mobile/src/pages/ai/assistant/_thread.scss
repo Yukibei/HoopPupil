@@ -1,0 +1,30 @@
+.assistant-thread {
+  min-height: 720rpx;
+}
+
+.assistant-thread--conversation {
+  height: calc(100vh - 620rpx - env(safe-area-inset-bottom));
+  min-height: 520rpx;
+}
+
+.assistant-thread--conversation .assistant-thread__content {
+  min-height: 100%;
+  padding: 0 24rpx calc(144rpx + env(safe-area-inset-bottom));
+  border-radius: 32rpx;
+  background-color: #f5f6f7;
+  background-image:
+    radial-gradient(#d1d5d7 0.5px, transparent 0.5px),
+    radial-gradient(#d1d5d7 0.5px, #f5f6f7 0.5px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+.assistant-thread__content {
+  display: grid;
+  gap: 18rpx;
+  padding: 0 24rpx calc(196rpx + env(safe-area-inset-bottom));
+}
+
+.assistant-state--loading {
+  padding-top: 80rpx;
+}

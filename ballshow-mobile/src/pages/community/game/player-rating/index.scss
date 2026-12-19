@@ -1,0 +1,24 @@
+@use './_hero.scss';
+@use './_content.scss';
+@use './_interaction.scss';
+
+.community-player-rating-page {
+  min-height: 100vh;
+  padding-bottom: calc(96rpx + env(safe-area-inset-bottom));
+  background: #f5f6f8;
+}
+
+.community-player-rating-page__state {
+  padding: calc(160rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 24rpx 24rpx;
+}
+
+.community-player-rating-page__body {
+  position: relative;
+  z-index: 2;
+  margin-top: -86rpx;
+  padding: 0 20rpx 20rpx;
+}
+
+.player-rating-match-hero {}
+
+.rating-snapshot-card__chart {}

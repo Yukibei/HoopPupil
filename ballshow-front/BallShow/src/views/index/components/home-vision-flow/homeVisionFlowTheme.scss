@@ -1,0 +1,32 @@
+html.dark .vision-flow,
+html.theme-dark .vision-flow,
+body.dark .vision-flow,
+body.theme-dark .vision-flow,
+.dark .vision-flow,
+.theme-dark .vision-flow {
+  --vision-shell-bg: linear-gradient(180deg, #1b1f26, #13161b);
+  --vision-shell-border: color-mix(in srgb, var(--ws-accent, #8baeff) 18%, transparent);
+  --vision-shell-shadow: 0 28px 54px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .04);
+  --vision-grid: rgba(139, 174, 255, .045);
+  --vision-eyebrow: color-mix(in srgb, var(--ws-accent, #8baeff) 78%, #fff);
+  --vision-title: var(--ws-ink, #eef0f5);
+  --vision-subtitle: var(--ws-muted, #959eac);
+  --vision-metric-bg: rgba(255, 255, 255, .04);
+  --vision-metric-border: color-mix(in srgb, var(--ws-accent, #8baeff) 16%, transparent);
+  --vision-metric-value: var(--ws-ink, #eef0f5);
+  --vision-screen-bg: rgba(255, 255, 255, .03);
+  --vision-screen-border: color-mix(in srgb, var(--ws-accent, #8baeff) 14%, transparent);
+  --vision-screen-scrim: linear-gradient(180deg, rgba(4, 5, 8, .08), rgba(4, 5, 8, .72));
+  --vision-screen-glass: linear-gradient(180deg, rgba(18, 20, 25, .84), rgba(18, 20, 25, .68));
+  --vision-screen-text: #f2f5fb;
+  --vision-screen-box: rgba(255, 255, 255, .12);
+  --vision-step-bg: rgba(255, 255, 255, .04);
+  --vision-step-border: color-mix(in srgb, var(--ws-accent, #8baeff) 14%, transparent);
+  --vision-step-active: rgba(255, 255, 255, .07);
+  --vision-step-text: #f2f5fb;
+  --vision-step-muted: var(--ws-muted, #959eac);
+  --vision-output-bg: rgba(255, 255, 255, .03);
+  --vision-output-border: color-mix(in srgb, var(--ws-accent, #8baeff) 14%, transparent);
+  --vision-output-card: rgba(255, 255, 255, .04);
+  --vision-output-card-border: color-mix(in srgb, var(--ws-accent, #8baeff) 14%, transparent);
+}

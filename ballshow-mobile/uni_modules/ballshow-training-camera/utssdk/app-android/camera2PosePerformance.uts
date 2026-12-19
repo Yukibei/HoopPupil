@@ -1,0 +1,48 @@
+export type NativePoseDownscaleRequester = () => void
+
+const WINDOW_SIZE: Int = 12
+const SLOW_COST_MS: Int = 80
+const AVG_COST_MS: Int = 70
+
+let windowCount = 0
+let windowSlowCount = 0
+let windowCostSum = 0
+let downscaleRequested = false
+let downscaleRequester: NativePoseDownscaleRequester | null = null
+
+export const configurePoseDownscaleRequester = (
+  requester: NativePoseDownscaleRequester
+) => {
+  downscaleRequester = requester
+}
+
+export const resetPosePerformanceWindow = () => {
+  windowCount = 0
+  windowSlowCount = 0
+  windowCostSum = 0
+  downscaleRequested = false
+}
+
+export const recordPoseInferCost = (frameId: Int, inferCostMs: number) => {
+  if (downscaleRequested) return
+  windowCount += 1
+  windowCostSum += inferCostMs
+  if (inferCostMs >= SLOW_COST_MS) windowSlowCount += 1
+  if (windowCount < WINDOW_SIZE) return
+  const avgCostMs = windowCostSum / windowCount
+  if (avgCostMs >= AVG_COST_MS || windowSlowCount >= Math.round(WINDOW_SIZE / 2)) {
+    downscaleRequested = true
+    console.warn('[NATIVE-POSE] downscale-request', {
+      frameId,
+      avgCostMs,
+      slowCount: windowSlowCount,
+      windowSize: windowCount
+    })
+    const requester = downscaleRequester
+    if (requester != null) requester()
+    return
+  }
+  windowCount = 0
+  windowSlowCount = 0
+  windowCostSum = 0
+}

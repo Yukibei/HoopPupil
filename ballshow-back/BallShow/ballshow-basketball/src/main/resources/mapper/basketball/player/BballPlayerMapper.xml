@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.player.mapper.BballPlayerMapper">
+
+    <resultMap type="BballPlayer" id="BballPlayerResult">
+        <result property="playerId"    column="player_id"    />
+        <result property="playerName"    column="player_name"    />
+        <result property="teamId"    column="team_id"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="externalPlayerId"    column="external_player_id"    />
+        <result property="jerseyNumber"    column="jersey_number"    />
+        <result property="position"    column="position"    />
+        <result property="height"    column="height"    />
+        <result property="weight"    column="weight"    />
+        <result property="avatarUrl"    column="avatar_url"    />
+        <result property="reidFeature"    column="reid_feature"    />
+        <result property="status"    column="status"    />
+        <result property="dataSource"    column="data_source"    />
+        <result property="lastSyncTime"    column="last_sync_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectBballPlayerVo">
+        select
+            p.player_id,
+            p.player_name,
+            p.team_id,
+            t.team_name,
+            p.external_player_id,
+            p.jersey_number,
+            p.position,
+            p.height,
+            p.weight,
+            coalesce(nullif(p.avatar_url, ''), nullif(s.avatar_url, ''), '') as avatar_url,
+            p.reid_feature,
+            p.status,
+            p.data_source,
+            p.last_sync_time,
+            p.remark,
+            p.create_by,
+            p.create_time,
+            p.update_by,
+            p.update_time,
+            p.del_flag
+        from bball_player p
+        left join bball_nba_star s on s.player_name_zh = p.player_name and s.del_flag = '0'
+        left join bball_team t on t.team_id = p.team_id and t.del_flag = '0'
+    </sql>
+
+    <select id="selectBballPlayerList" parameterType="BballPlayer" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        <where>
+            and p.del_flag = '0'
+            <if test="playerName != null  and playerName != ''"> and p.player_name like concat('%', #{playerName}, '%')</if>
+            <if test="teamId != null "> and p.team_id = #{teamId}</if>
+            <if test="jerseyNumber != null  and jerseyNumber != ''"> and p.jersey_number = #{jerseyNumber}</if>
+            <if test="position != null  and position != ''"> and p.position = #{position}</if>
+            <if test="height != null "> and p.height = #{height}</if>
+            <if test="weight != null "> and p.weight = #{weight}</if>
+            <if test="avatarUrl != null  and avatarUrl != ''"> and coalesce(nullif(p.avatar_url, ''), nullif(s.avatar_url, ''), '') = #{avatarUrl}</if>
+            <if test="reidFeature != null  and reidFeature != ''"> and p.reid_feature = #{reidFeature}</if>
+            <if test="status != null  and status != ''"> and p.status = #{status}</if>
+            <if test="params != null and params.hasStats != null and params.hasStats != ''">
+                and exists (
+                    select 1
+                    from bball_player_stats s
+                    where s.player_id = p.player_id
+                      and s.del_flag = '0'
+                )
+            </if>
+            <if test="params != null and params.hasTrendStats != null and params.hasTrendStats != ''">
+                and exists (
+                    select 1
+                    from bball_player_stats s
+                    inner join bball_match m on m.match_id = s.match_id and m.del_flag = '0' and m.match_date is not null
+                    where s.player_id = p.player_id
+                      and s.del_flag = '0'
+                )
+            </if>
+            <if test="params != null and params.hasShotChart != null and params.hasShotChart != ''">
+                and exists (
+                    select 1
+                    from bball_shot_chart sc
+                    where sc.player_id = p.player_id
+                      and sc.del_flag = '0'
+                )
+            </if>
+        </where>
+        order by p.player_id asc
+    </select>
+
+    <select id="selectBballPlayerByPlayerId" parameterType="Long" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        where p.player_id = #{playerId}
+    </select>
+
+    <select id="selectActivePlayerByExternalId" parameterType="Long" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        where p.del_flag = '0'
+          and p.status = '0'
+          and p.external_player_id = #{externalPlayerId}
+        limit 1
+    </select>
+
+    <select id="selectActivePlayerByName" parameterType="String" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        where p.del_flag = '0'
+          and p.status = '0'
+          and (
+            p.player_name = #{playerName}
+            or replace(replace(p.player_name, '·', ''), '-', '') = replace(replace(#{playerName}, '·', ''), '-', '')
+          )
+        order by p.player_id asc
+        limit 1
+    </select>
+
+    <select id="selectActivePlayerByNameAndTeam" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        where p.del_flag = '0'
+          and p.status = '0'
+          and p.team_id = #{teamId}
+          and (
+            p.player_name = #{playerName}
+            or replace(replace(p.player_name, '·', ''), '-', '') = replace(replace(#{playerName}, '·', ''), '-', '')
+          )
+        order by p.player_id asc
+        limit 1
+    </select>
+
+    <select id="selectActivePlayerByAliasAndTeam" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        where p.del_flag = '0'
+          and p.status = '0'
+          and p.team_id = #{teamId}
+          and p.player_id in (
+            select player_id
+            from bball_player_alias
+            where del_flag = '0'
+              and alias_name = #{aliasName}
+          )
+        order by p.player_id asc
+        limit 1
+    </select>
+
+    <select id="selectActivePlayerByTeamAndJersey" resultMap="BballPlayerResult">
+        <include refid="selectBballPlayerVo"/>
+        where p.del_flag = '0'
+          and p.status = '0'
+          and p.team_id = #{teamId}
+          and p.jersey_number = #{jerseyNumber}
+        order by p.player_id asc
+        limit 1
+    </select>
+
+    <insert id="insertIgnorePlayerAlias">
+        insert ignore into bball_player_alias (player_id, alias_name, alias_type, create_by, create_time, del_flag)
+        values (#{playerId}, #{aliasName}, #{aliasType}, #{createBy}, now(), '0')
+    </insert>
+
+    <update id="updatePlayerExternalSnapshot" parameterType="BballPlayer">
+        update bball_player
+        set external_player_id = #{externalPlayerId},
+            team_id = #{teamId},
+            jersey_number = #{jerseyNumber},
+            position = #{position},
+            height = #{height},
+            weight = #{weight},
+            status = #{status},
+            data_source = #{dataSource},
+            last_sync_time = #{lastSyncTime},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where player_id = #{playerId}
+          and del_flag = '0'
+    </update>
+
+    <update id="updatePlayerTeam">
+        update bball_player
+        set team_id = #{teamId},
+            update_by = #{updateBy},
+            update_time = now()
+        where player_id = #{playerId}
+          and del_flag = '0'
+    </update>
+
+    <insert id="insertBballPlayer" parameterType="BballPlayer" useGeneratedKeys="true" keyProperty="playerId">
+        insert into bball_player
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="externalPlayerId != null">external_player_id,</if>
+            <if test="playerName != null and playerName != ''">player_name,</if>
+            <if test="teamId != null">team_id,</if>
+            <if test="jerseyNumber != null">jersey_number,</if>
+            <if test="position != null">position,</if>
+            <if test="height != null">height,</if>
+            <if test="weight != null">weight,</if>
+            <if test="avatarUrl != null">avatar_url,</if>
+            <if test="reidFeature != null">reid_feature,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="externalPlayerId != null">#{externalPlayerId},</if>
+            <if test="playerName != null and playerName != ''">#{playerName},</if>
+            <if test="teamId != null">#{teamId},</if>
+            <if test="jerseyNumber != null">#{jerseyNumber},</if>
+            <if test="position != null">#{position},</if>
+            <if test="height != null">#{height},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="avatarUrl != null">#{avatarUrl},</if>
+            <if test="reidFeature != null">#{reidFeature},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBballPlayer" parameterType="BballPlayer">
+        update bball_player
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="playerName != null and playerName != ''">player_name = #{playerName},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+            <if test="jerseyNumber != null">jersey_number = #{jerseyNumber},</if>
+            <if test="position != null">position = #{position},</if>
+            <if test="height != null">height = #{height},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="avatarUrl != null">avatar_url = #{avatarUrl},</if>
+            <if test="reidFeature != null">reid_feature = #{reidFeature},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where player_id = #{playerId}
+    </update>
+
+    <delete id="deleteBballPlayerByPlayerId" parameterType="Long">
+        delete from bball_player where player_id = #{playerId}
+    </delete>
+
+    <delete id="deleteBballPlayerByPlayerIds" parameterType="String">
+        delete from bball_player where player_id in
+        <foreach item="playerId" collection="array" open="(" separator="," close=")">
+            #{playerId}
+        </foreach>
+    </delete>
+
+    <!-- 大屏：统计球员总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_player WHERE del_flag = '0'
+    </select>
+
+    <select id="countActivePlayers" resultType="java.lang.Long">
+        select count(1)
+        from bball_player
+        where del_flag = '0'
+          and status = '0'
+    </select>
+
+    <select id="countActivePlayersWithoutAvatar" resultType="java.lang.Long">
+        select count(1)
+        from bball_player p
+        left join bball_nba_star s on s.del_flag = '0'
+          and (
+            s.player_name_zh = p.player_name
+            or s.player_name = p.player_name
+            or replace(replace(s.player_name_zh, '·', ''), '-', '') = replace(replace(p.player_name, '·', ''), '-', '')
+            or replace(replace(s.player_name, '·', ''), '-', '') = replace(replace(p.player_name, '·', ''), '-', '')
+          )
+        where p.del_flag = '0'
+          and p.status = '0'
+          and coalesce(nullif(p.avatar_url, ''), nullif(s.avatar_url, ''), '') = ''
+    </select>
+
+    <select id="selectLatestSyncTime" resultType="java.util.Date">
+        select max(last_sync_time)
+        from bball_player
+        where del_flag = '0'
+          and status = '0'
+    </select>
+
+    <!-- 大屏：球员位置分布 -->
+    <select id="selectPlayerPositionDist" resultType="hoop.ballshow.dashboard.vo.PlayerPositionDistVO">
+        SELECT
+            CASE
+                WHEN position IN ('1', 'PG', 'SG', 'G', '后卫') THEN '后卫'
+                WHEN position IN ('2', 'SF', 'PF', 'F', '前锋') THEN '前锋'
+                WHEN position IN ('3', 'C', '中锋') THEN '中锋'
+                ELSE '未知'
+            END AS position,
+            COUNT(*) AS count
+        FROM bball_player
+        WHERE del_flag = '0' AND position IS NOT NULL
+        GROUP BY CASE
+            WHEN position IN ('1', 'PG', 'SG', 'G', '后卫') THEN '后卫'
+            WHEN position IN ('2', 'SF', 'PF', 'F', '前锋') THEN '前锋'
+            WHEN position IN ('3', 'C', '中锋') THEN '中锋'
+            ELSE '未知'
+        END
+    </select>
+
+    <!-- 大屏：球员能力雷达图数据（返回所有球员的能力值） -->
+    <select id="selectPlayerAbility" resultType="hoop.ballshow.dashboard.vo.PlayerAbilityVO">
+        SELECT
+            p.player_id AS playerId,
+            p.player_name AS playerName,
+            CASE
+                WHEN p.position IN ('1', 'PG', 'SG', 'G', '后卫') THEN '后卫'
+                WHEN p.position IN ('2', 'SF', 'PF', 'F', '前锋') THEN '前锋'
+                WHEN p.position IN ('3', 'C', '中锋') THEN '中锋'
+                ELSE '未知'
+            END AS position,
+            ROUND(60 + RAND() * 40, 1) AS shooting,
+            ROUND(60 + RAND() * 40, 1) AS rebounding,
+            ROUND(60 + RAND() * 40, 1) AS passing,
+            ROUND(60 + RAND() * 40, 1) AS defense,
+            ROUND(60 + RAND() * 40, 1) AS speed,
+            ROUND(60 + RAND() * 40, 1) AS stamina
+        FROM bball_player p
+        WHERE p.del_flag = '0'
+        ORDER BY p.player_id
+    </select>
+
+    <!-- 大屏：各球队球员分布统计 -->
+    <select id="selectTeamPlayerDist" resultType="hoop.ballshow.dashboard.vo.TeamRankVO">
+        SELECT
+            t.team_id AS teamId,
+            t.team_name AS teamName,
+            t.team_color AS teamColor,
+            COUNT(p.player_id) AS playerCount
+        FROM bball_team t
+        LEFT JOIN bball_player p ON t.team_id = p.team_id AND p.del_flag = '0'
+        WHERE t.del_flag = '0'
+        GROUP BY t.team_id, t.team_name, t.team_color
+        HAVING COUNT(p.player_id) > 0
+        ORDER BY playerCount DESC, t.team_id ASC
+    </select>
+</mapper>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.ai.mapper.BballAiAvatarMapper">
+
+    <resultMap type="BballAiAvatar" id="BballAiAvatarResult">
+        <result property="avatarId"       column="avatar_id"        />
+        <result property="userId"         column="user_id"          />
+        <result property="sourceImg"      column="source_img"       />
+        <result property="resultImg"      column="result_img"       />
+        <result property="style"          column="style"            />
+        <result property="status"         column="status"           />
+        <result property="provider"       column="provider"         />
+        <result property="providerTaskId" column="provider_task_id" />
+        <result property="costMs"         column="cost_ms"          />
+        <result property="errorMsg"       column="error_msg"        />
+        <result property="delFlag"        column="del_flag"         />
+        <result property="createBy"       column="create_by"        />
+        <result property="createTime"     column="create_time"      />
+        <result property="updateBy"       column="update_by"        />
+        <result property="updateTime"     column="update_time"      />
+    </resultMap>
+
+    <sql id="selectBballAiAvatarVo">
+        select avatar_id, user_id, source_img, result_img, style, status,
+               provider, provider_task_id, cost_ms, error_msg,
+               del_flag, create_by, create_time, update_by, update_time
+        from bball_ai_avatar
+    </sql>
+
+    <select id="selectBballAiAvatarList" parameterType="BballAiAvatar" resultMap="BballAiAvatarResult">
+        <include refid="selectBballAiAvatarVo"/>
+        <where>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="style != null and style != ''"> and style = #{style}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBballAiAvatarByAvatarId" parameterType="Long" resultMap="BballAiAvatarResult">
+        <include refid="selectBballAiAvatarVo"/>
+        where avatar_id = #{avatarId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBballAiAvatar" parameterType="BballAiAvatar" useGeneratedKeys="true" keyProperty="avatarId">
+        insert into bball_ai_avatar
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="sourceImg != null">source_img,</if>
+            <if test="resultImg != null">result_img,</if>
+            <if test="style != null">style,</if>
+            <if test="status != null">status,</if>
+            <if test="provider != null">provider,</if>
+            <if test="providerTaskId != null">provider_task_id,</if>
+            <if test="costMs != null">cost_ms,</if>
+            <if test="errorMsg != null">error_msg,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="sourceImg != null">#{sourceImg},</if>
+            <if test="resultImg != null">#{resultImg},</if>
+            <if test="style != null">#{style},</if>
+            <if test="status != null">#{status},</if>
+            <if test="provider != null">#{provider},</if>
+            <if test="providerTaskId != null">#{providerTaskId},</if>
+            <if test="costMs != null">#{costMs},</if>
+            <if test="errorMsg != null">#{errorMsg},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballAiAvatar" parameterType="BballAiAvatar">
+        update bball_ai_avatar
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="resultImg != null">result_img = #{resultImg},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="providerTaskId != null">provider_task_id = #{providerTaskId},</if>
+            <if test="costMs != null">cost_ms = #{costMs},</if>
+            <if test="errorMsg != null">error_msg = #{errorMsg},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where avatar_id = #{avatarId}
+    </update>
+
+    <update id="deleteBballAiAvatarByAvatarIds" parameterType="String">
+        update bball_ai_avatar set del_flag = '2' where avatar_id in
+        <foreach item="avatarId" collection="array" open="(" separator="," close=")">
+            #{avatarId}
+        </foreach>
+    </update>
+</mapper>

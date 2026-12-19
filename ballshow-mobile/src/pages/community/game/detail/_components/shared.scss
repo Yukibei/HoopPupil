@@ -1,0 +1,26 @@
+@mixin surface-card(
+  $background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.92) 100%)
+) {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(148, 163, 184, 0.12);
+  background: $background;
+  box-shadow: 0 14rpx 30rpx rgba(15, 23, 42, 0.06);
+}
+
+@mixin pill($background, $color) {
+  width: fit-content;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: $background;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: $color;
+}
+
+@mixin body-copy($size: 24rpx) {
+  font-size: $size;
+  line-height: 1.72;
+  color: #475569;
+}

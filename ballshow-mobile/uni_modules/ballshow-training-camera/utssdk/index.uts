@@ -1,0 +1,217 @@
+import {
+  NativeCaptureErrorCallback,
+  NativeCaptureEventResult,
+  NativeCaptureFacing,
+  NativeFrameStatCallback,
+  NativePoseResultCallback,
+  NativeCapturePhotoOptions,
+  NativeCapturePhotoResult,
+  NativeCapturePreviewSurfaceResult,
+  NativeCaptureStartOptions,
+  NativeCaptureStartResult,
+  NativeCaptureStopResult,
+  NativeCaptureSwitchResult
+} from './interface.uts'
+
+// #ifdef APP-ANDROID
+import {
+  offError as androidOffError,
+  offFrameStat as androidOffFrameStat,
+  offPoseResult as androidOffPoseResult,
+  onError as androidOnError,
+  onFrameStat as androidOnFrameStat,
+  onPoseResult as androidOnPoseResult,
+  setPreviewSurface as androidSetPreviewSurface,
+  start as androidStart,
+  startPreview as androidStartPreview,
+  stop as androidStop,
+  stopPreview as androidStopPreview,
+  reset as androidReset,
+  switchCamera as androidSwitchCamera,
+  takePhoto as androidTakePhoto
+} from './app-android/index.uts'
+// #endif
+
+// #ifdef APP-IOS
+import {
+  offError as iosOffError,
+  offFrameStat as iosOffFrameStat,
+  offPoseResult as iosOffPoseResult,
+  onError as iosOnError,
+  onFrameStat as iosOnFrameStat,
+  onPoseResult as iosOnPoseResult,
+  setPreviewSurface as iosSetPreviewSurface,
+  start as iosStart,
+  startPreview as iosStartPreview,
+  stop as iosStop,
+  stopPreview as iosStopPreview,
+  switchCamera as iosSwitchCamera,
+  takePhoto as iosTakePhoto
+} from './app-ios/index.uts'
+// #endif
+
+const NOT_IMPLEMENTED = 'ballshow-training-camera UTS 骨架已创建，但当前平台实现尚未接入。'
+
+export async function startPreview(options: NativeCaptureStartOptions | null = null): Promise<NativeCaptureStartResult> {
+  // #ifdef APP-ANDROID
+  return androidStartPreview(options)
+  // #endif
+  // #ifdef APP-IOS
+  return iosStartPreview(options)
+  // #endif
+  console.log('[NATIVE-CAM] shared:startPreview:stub', options)
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function start(options: NativeCaptureStartOptions | null = null): Promise<NativeCaptureStartResult> {
+  // #ifdef APP-ANDROID
+  return androidStart(options)
+  // #endif
+  // #ifdef APP-IOS
+  return iosStart(options)
+  // #endif
+  console.log('[NATIVE-CAM] shared:start:stub', options)
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function stopPreview(): Promise<NativeCaptureStopResult> {
+  // #ifdef APP-ANDROID
+  return androidStopPreview()
+  // #endif
+  // #ifdef APP-IOS
+  return iosStopPreview()
+  // #endif
+  console.log('[NATIVE-CAM] shared:stopPreview:stub')
+  return stop()
+}
+
+export async function stop(): Promise<NativeCaptureStopResult> {
+  // #ifdef APP-ANDROID
+  return androidStop()
+  // #endif
+  // #ifdef APP-IOS
+  return iosStop()
+  // #endif
+  console.log('[NATIVE-CAM] shared:stop:stub')
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function reset(reason: string | null = null): Promise<NativeCaptureStopResult> {
+  // #ifdef APP-ANDROID
+  return androidReset(reason)
+  // #endif
+  console.log('[NATIVE-CAM] shared:reset:stub', reason)
+  return stop()
+}
+
+export async function takePhoto(options: NativeCapturePhotoOptions | null = null): Promise<NativeCapturePhotoResult> {
+  // #ifdef APP-ANDROID
+  return androidTakePhoto(options)
+  // #endif
+  // #ifdef APP-IOS
+  return iosTakePhoto(options)
+  // #endif
+  console.log('[NATIVE-CAM] shared:takePhoto:stub', options)
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function switchCamera(facing: NativeCaptureFacing | null = null): Promise<NativeCaptureSwitchResult> {
+  // #ifdef APP-ANDROID
+  return androidSwitchCamera(facing)
+  // #endif
+  // #ifdef APP-IOS
+  return iosSwitchCamera(facing)
+  // #endif
+  return {
+    ok: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export async function setPreviewSurface(viewId: string): Promise<NativeCapturePreviewSurfaceResult> {
+  // #ifdef APP-ANDROID
+  return androidSetPreviewSurface(viewId)
+  // #endif
+  // #ifdef APP-IOS
+  return iosSetPreviewSurface(viewId)
+  // #endif
+  console.log('[NATIVE-CAM] shared:setPreviewSurface:stub', viewId)
+  return {
+    ok: false,
+    viewId,
+    attached: false,
+    errorMessage: NOT_IMPLEMENTED
+  }
+}
+
+export function onFrameStat(callback: NativeFrameStatCallback): NativeCaptureEventResult {
+  // #ifdef APP-ANDROID
+  return androidOnFrameStat(callback)
+  // #endif
+  // #ifdef APP-IOS
+  return iosOnFrameStat(callback)
+  // #endif
+  return { ok: false, errorMessage: NOT_IMPLEMENTED }
+}
+
+export function offFrameStat(callback: NativeFrameStatCallback | null = null): NativeCaptureEventResult {
+  // #ifdef APP-ANDROID
+  return androidOffFrameStat(callback)
+  // #endif
+  // #ifdef APP-IOS
+  return iosOffFrameStat(callback)
+  // #endif
+  return { ok: true }
+}
+
+export function onPoseResult(callback: NativePoseResultCallback): NativeCaptureEventResult {
+  // #ifdef APP-ANDROID
+  return androidOnPoseResult(callback)
+  // #endif
+  // #ifdef APP-IOS
+  return iosOnPoseResult(callback)
+  // #endif
+  return { ok: false, errorMessage: NOT_IMPLEMENTED }
+}
+
+export function offPoseResult(callback: NativePoseResultCallback | null = null): NativeCaptureEventResult {
+  // #ifdef APP-ANDROID
+  return androidOffPoseResult(callback)
+  // #endif
+  // #ifdef APP-IOS
+  return iosOffPoseResult(callback)
+  // #endif
+  return { ok: true }
+}
+
+export function onError(callback: NativeCaptureErrorCallback): NativeCaptureEventResult {
+  // #ifdef APP-ANDROID
+  return androidOnError(callback)
+  // #endif
+  // #ifdef APP-IOS
+  return iosOnError(callback)
+  // #endif
+  return { ok: false, errorMessage: NOT_IMPLEMENTED }
+}
+
+export function offError(callback: NativeCaptureErrorCallback | null = null): NativeCaptureEventResult {
+  // #ifdef APP-ANDROID
+  return androidOffError(callback)
+  // #endif
+  // #ifdef APP-IOS
+  return iosOffError(callback)
+  // #endif
+  return { ok: true }
+}

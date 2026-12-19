@@ -1,0 +1,124 @@
+@use '../_components/mobile-ios.scss' as ios;
+@use '../_components/shells/_shell-base.scss' as shell;
+
+.support-page,
+.support-topbar,
+.support-hero__content,
+.support-hero__stats,
+.support-panel,
+.support-tabs,
+.support-card,
+.support-field,
+.support-field__icon,
+.support-actions,
+.support-chip-row,
+.support-step-list,
+.support-step,
+.support-note-list,
+.support-note,
+.support-note__icon {
+  display: flex;
+}
+
+.support-page {
+  @include shell.shell-page(0);
+
+  min-height: 100vh;
+  height: 100vh;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.support-topbar {
+  @include shell.shell-topbar();
+
+  align-items: center;
+  gap: 16rpx;
+}
+
+.support-topbar__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.support-topbar__back {
+  @include shell.shell-topbar-action();
+
+  @include ios.press-feedback();
+}
+
+.support-topbar__back-icon {
+  @include shell.shell-back-icon();
+}
+
+.support-topbar__title-group {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.support-topbar__title,
+.support-topbar__subtitle,
+.support-hero__badge,
+.support-hero__title,
+.support-hero__desc,
+.support-hero__stat-label,
+.support-hero__stat-value,
+.support-tab__label,
+.support-tab__desc,
+.support-card__title,
+.support-card__desc,
+.support-step__text,
+.support-note__text {
+  display: block;
+}
+
+.support-topbar__title {
+  @include shell.shell-topbar-title();
+
+  display: block;
+}
+
+.support-topbar__subtitle {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: shell.$shell-text-muted;
+}
+
+.support-topbar__action-spacer {
+  width: 80rpx;
+  height: 80rpx;
+  flex: none;
+  display: block;
+  border: none;
+  border-radius: 26rpx;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* #ifdef APP-PLUS */
+.support-topbar {
+  padding-left: 24rpx;
+  padding-right: calc(24rpx + var(--app-safe-topbar-right-offset));
+}
+
+.support-topbar__back {
+  width: 72rpx;
+  height: 72rpx;
+  transform: translateY(-6rpx);
+}
+
+.support-topbar__title-group {
+  transform: translateY(-6rpx);
+}
+
+.support-topbar__action-spacer {
+  width: 72rpx;
+  height: 72rpx;
+}
+/* #endif */

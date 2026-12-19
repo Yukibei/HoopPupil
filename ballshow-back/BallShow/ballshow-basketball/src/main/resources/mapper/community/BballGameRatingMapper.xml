@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballGameRatingMapper">
+
+    <resultMap type="BballGameRating" id="BballGameRatingResult">
+        <id property="id" column="id"/>
+        <result property="gameId" column="game_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="score" column="score"/>
+        <result property="comment" column="comment"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectByGameAndUser" resultMap="BballGameRatingResult">
+        SELECT id, game_id, user_id, score, comment, create_time
+        FROM bball_game_rating
+        WHERE game_id = #{gameId} AND user_id = #{userId}
+    </select>
+
+    <select id="selectListByGameId" resultMap="BballGameRatingResult">
+        SELECT id, game_id, user_id, score, comment, create_time
+        FROM bball_game_rating
+        WHERE game_id = #{gameId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAvgByGameId" resultType="map">
+        SELECT AVG(score) AS avgScore, COUNT(*) AS ratingCount
+        FROM bball_game_rating
+        WHERE game_id = #{gameId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bball_game_rating (game_id, user_id, score, comment, create_time)
+        VALUES (#{gameId}, #{userId}, #{score}, #{comment}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE bball_game_rating
+        SET score = #{score}, comment = #{comment}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+</mapper>

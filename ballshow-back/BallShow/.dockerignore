@@ -1,0 +1,10 @@
+.git
+.env*
+**/application-local.yml
+**/config/application-local.yml
+**/target
+**/logs
+**/*.log
+**/src/test
+.idea
+

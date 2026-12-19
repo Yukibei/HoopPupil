@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballChatSettingMapper">
+
+    <resultMap type="hoop.ballshow.community.domain.BballChatSetting" id="ChatSettingResult">
+        <result property="id"         column="id"          />
+        <result property="userId"     column="user_id"     />
+        <result property="targetId"   column="target_id"   />
+        <result property="isMuted"    column="is_muted"    />
+        <result property="isPinned"   column="is_pinned"   />
+        <result property="pinTime"    column="pin_time"    />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <!-- 查询某对会话设置 -->
+    <select id="selectSetting" resultMap="ChatSettingResult">
+        select id, user_id, target_id, is_muted, is_pinned, pin_time, create_time, update_time
+        from bball_chat_setting
+        where user_id = #{userId} and target_id = #{targetId}
+    </select>
+
+    <!-- 新增设置 -->
+    <insert id="insertSetting" parameterType="hoop.ballshow.community.domain.BballChatSetting" useGeneratedKeys="true" keyProperty="id">
+        insert into bball_chat_setting (user_id, target_id, is_muted, is_pinned, pin_time, create_time)
+        values (#{userId}, #{targetId}, #{isMuted}, #{isPinned}, #{pinTime}, now())
+    </insert>
+
+    <!-- 更新免打扰 -->
+    <update id="updateMuted">
+        update bball_chat_setting
+        set is_muted = #{isMuted}, update_time = now()
+        where user_id = #{userId} and target_id = #{targetId}
+    </update>
+
+    <!-- 更新置顶 -->
+    <update id="updatePinned">
+        update bball_chat_setting
+        set is_pinned = #{isPinned}, pin_time = #{pinTime}, update_time = now()
+        where user_id = #{userId} and target_id = #{targetId}
+    </update>
+
+</mapper>

@@ -1,0 +1,291 @@
+<template>
+  <view v-if="visible" class="floating-video" :style="rootStyle">
+    <image
+      v-if="snapshotSource"
+      class="floating-video__snapshot"
+      :style="nativeStyle"
+      :src="snapshotSource"
+      mode="aspectFill"
+    />
+    <ZegoExpress-Remote-View
+      v-else-if="mode === 'remote' && streamId"
+      :key="remoteKey"
+      class="floating-video__native"
+      :style="nativeStyle"
+      :streamID="streamId"
+      :viewMode="1"
+      :canvasType="canvasType"
+    ></ZegoExpress-Remote-View>
+    <ZegoExpress-Local-View
+      v-else-if="mode === 'local'"
+      :key="localKey"
+      class="floating-video__native"
+      :style="nativeStyle"
+      :viewMode="1"
+      :channel="0"
+      :canvasType="canvasType"
+    ></ZegoExpress-Local-View>
+    <view v-else class="floating-video__waiting" :style="nativeStyle" />
+
+    <cover-view v-if="mode === 'waiting'" class="floating-video__frame" :style="frameStyle">
+      <cover-view
+        class="floating-video__waiting-text"
+        :style="waitingTextStyle"
+      >等待接入</cover-view>
+    </cover-view>
+  </view>
+</template>
+
+<script>
+const HIDE_EVENT = 'call-floating-video:hide'
+const COMMAND_BUS_EVENT = 'call-floating-video:command'
+const STATUS_EVENT = 'call-floating-video:status'
+const UPDATE_EVENT = 'call-floating-video:update'
+const GLOBAL_COMMAND_HANDLER = '__CALL_FLOATING_VIDEO_SUB_HANDLE_COMMAND__'
+const PIP_BASE_WIDTH = 216
+const PIP_BASE_HEIGHT = 384
+const abs = { position: 'absolute' }
+const px = (value) => `${value}px`
+
+export default {
+  data() {
+    return {
+      canvasType: 1,
+      height: 173,
+      mode: 'waiting',
+      lastStatusKey: '',
+      lastUpdateKey: '',
+      lastUpdateSeq: 0,
+      lastUpdateTs: 0,
+      snapshotSource: '',
+      streamId: '',
+      subNVue: null,
+      visible: false,
+      width: 103
+    }
+  },
+  computed: {
+    localKey() { return `local-${this.mode}-${this.width}-${this.height}` },
+    frameRadius() { return Math.max(Math.round(this.width * 8 / PIP_BASE_WIDTH), 0) },
+    frameStyle() {
+      return {
+        ...abs,
+        top: '0px',
+        left: '0px',
+        width: px(this.width),
+        height: px(this.height),
+        borderRadius: px(this.frameRadius),
+        backgroundColor: 'rgba(0,0,0,0)',
+        zIndex: 20,
+        pointerEvents: 'none'
+      }
+    },
+    nativeStyle() {
+      return {
+        ...abs,
+        top: '0px',
+        left: '0px',
+        width: px(this.width),
+        height: px(this.height),
+        borderRadius: px(this.frameRadius),
+        overflow: 'hidden',
+        backgroundColor: '#05070c',
+        zIndex: 1
+      }
+    },
+    remoteKey() { return `remote-${this.streamId || 'empty'}-${this.width}-${this.height}` },
+    rootStyle() {
+      return {
+        position: 'relative',
+        width: px(this.width),
+        height: px(this.height),
+        borderRadius: px(this.frameRadius),
+        backgroundColor: 'transparent',
+        overflow: 'hidden'
+      }
+    },
+    waitingTextStyle() {
+      const width = Math.min(Math.max(this.width - 40, 58), 72)
+      return {
+        ...abs,
+        top: px(Math.round(this.height / 2 - 10)),
+        left: px(Math.round((this.width - width) / 2)),
+        width: px(width),
+        height: '20px',
+        borderRadius: '10px',
+        backgroundColor: 'rgba(0,0,0,0.34)',
+        color: 'rgba(255,255,255,0.78)',
+        fontSize: '10px',
+        textAlign: 'center'
+      }
+    }
+  },
+  onReady() {
+    this.bindGlobalCommandHandler()
+    this.bindSubNVue()
+    this.bindCommandBus()
+    this.emitStatus('ready')
+  },
+  onUnload() {
+    this.unbindGlobalCommandHandler()
+    this.unbindCommandBus()
+  },
+  methods: {
+    bindGlobalCommandHandler() {
+      try {
+        const root = typeof globalThis !== 'undefined' ? globalThis : null
+        if (!root) return
+        root[GLOBAL_COMMAND_HANDLER] = (message) => this.handleHostMessage(message)
+        console.log('[ballshow-mobile][call-floating-sub]', 'globalCommand:bound')
+      } catch (error) {
+        console.warn('[ballshow-mobile][call-floating-sub] global command bind failed', error)
+      }
+    },
+    bindCommandBus() {
+      try {
+        uni.$on(COMMAND_BUS_EVENT, this.handleHostMessage)
+        console.log('[ballshow-mobile][call-floating-sub]', 'commandBus:bound')
+      } catch (error) {
+        console.warn('[ballshow-mobile][call-floating-sub] command bus bind failed', error)
+      }
+    },
+    bindSubNVue() {
+      try {
+        const api = uni
+        this.subNVue = typeof api.getCurrentSubNVue === 'function' ? api.getCurrentSubNVue() : null
+        console.log('[ballshow-mobile][call-floating-sub]', 'bindSubNVue', {
+          found: !!this.subNVue,
+          hasOnMessage: typeof this.subNVue?.onMessage === 'function',
+          hasPostMessage: typeof this.subNVue?.postMessage === 'function'
+        })
+        if (this.subNVue && typeof this.subNVue.onMessage === 'function') {
+          this.subNVue.onMessage(this.handleHostMessage)
+        }
+      } catch (error) {
+        console.warn('[ballshow-mobile][call-floating-sub] bind failed', error)
+      }
+    },
+    unbindCommandBus() {
+      try {
+        uni.$off(COMMAND_BUS_EVENT, this.handleHostMessage)
+      } catch {}
+    },
+    unbindGlobalCommandHandler() {
+      try {
+        const root = typeof globalThis !== 'undefined' ? globalThis : null
+        if (root && root[GLOBAL_COMMAND_HANDLER]) delete root[GLOBAL_COMMAND_HANDLER]
+      } catch {}
+    },
+    emitEvent(eventName, payload) {
+      const message = { eventName, payload }
+      try {
+        uni.$emit(STATUS_EVENT, message)
+      } catch {}
+      if (this.subNVue && typeof this.subNVue.postMessage === 'function') {
+        this.subNVue.postMessage(message)
+      }
+    },
+    emitStatus(phase) {
+      const statusKey = [phase, this.mode, this.streamId, this.visible ? '1' : '0', this.width, this.height].join('|')
+      if (statusKey === this.lastStatusKey) {
+        return
+      }
+      this.lastStatusKey = statusKey
+      this.emitEvent(STATUS_EVENT, {
+        phase,
+        mode: this.mode,
+        streamId: this.streamId,
+        visible: this.visible,
+        ts: Date.now()
+      })
+    },
+    handleHostMessage(message) {
+      const data = message && typeof message.data === 'object' ? message.data : message || {}
+      if (data.eventName === HIDE_EVENT) {
+        const payload = data.payload || {}
+        const hideSeq = Number(payload.seq || 0)
+        const hideTs = Number(payload.ts || 0)
+        if ((hideSeq && hideSeq < this.lastUpdateSeq) || (hideTs && hideTs < this.lastUpdateTs)) {
+          return
+        }
+        if (!this.visible) return
+        this.visible = false
+        this.snapshotSource = ''
+        this.emitStatus('hidden')
+        return
+      }
+      if (data.eventName !== UPDATE_EVENT || !data.payload) {
+        return
+      }
+      const payload = data.payload
+      const nextMode = payload.mode || 'waiting'
+      const nextStreamId = payload.streamId || ''
+      const nextWidth = Math.max(Number(payload.width) || Math.round(PIP_BASE_WIDTH / 2), 80)
+      const nextHeight = Math.max(Number(payload.height) || Math.round(PIP_BASE_HEIGHT / 2), 120)
+      const nextCanvasType = Number(payload.canvasType) || 1
+      const nextSnapshotSource = typeof payload.snapshotSource === 'string' ? payload.snapshotSource : ''
+      const nextSeq = Number(payload.seq || 0)
+      const nextTs = Number(payload.ts || 0)
+      const snapshotKey = nextSnapshotSource
+        ? `${nextSnapshotSource.length}:${nextSnapshotSource.slice(-24)}`
+        : ''
+      const updateKey = [
+        nextMode,
+        nextStreamId,
+        nextWidth,
+        nextHeight,
+        nextCanvasType,
+        snapshotKey,
+        payload.ts || '0'
+      ].join('|')
+      if (updateKey === this.lastUpdateKey) {
+        return
+      }
+      this.lastUpdateKey = updateKey
+      console.log('[ballshow-mobile][call-floating-sub]', 'update:received', {
+        mode: nextMode,
+        streamId: nextStreamId,
+        width: nextWidth,
+        height: nextHeight
+      })
+      this.mode = nextMode
+      this.streamId = nextStreamId
+      this.snapshotSource = nextSnapshotSource
+      this.lastUpdateSeq = Math.max(this.lastUpdateSeq, nextSeq)
+      this.lastUpdateTs = Math.max(this.lastUpdateTs, nextTs)
+      this.width = nextWidth
+      this.height = nextHeight
+      this.canvasType = nextCanvasType
+      this.visible = true
+      if (typeof this.$nextTick === 'function') {
+        this.$nextTick(() => this.emitStatus('visible'))
+        return
+      }
+      this.emitStatus('visible')
+    }
+  }
+}
+</script>
+
+<style>
+.floating-video {
+  position: relative;
+  background-color: transparent;
+}
+.floating-video__native,
+.floating-video__snapshot,
+.floating-video__waiting {
+  background-color: #05070c;
+}
+.floating-video__cover, .floating-video__waiting-text {
+  position: absolute;
+}
+.floating-video__frame {
+  position: absolute;
+}
+.floating-video__cover {
+  z-index: 20;
+  background-color: rgba(0, 0, 0, 0);
+  pointer-events: none;
+}
+</style>

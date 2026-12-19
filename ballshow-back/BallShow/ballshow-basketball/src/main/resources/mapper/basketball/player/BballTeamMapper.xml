@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.player.mapper.BballTeamMapper">
+
+    <resultMap type="BballTeam" id="BballTeamResult">
+        <result property="teamId"    column="team_id"    />
+        <result property="externalTeamId"    column="external_team_id"    />
+        <result property="teamName"    column="team_name"    />
+        <result property="teamLogo"    column="team_logo"    />
+        <result property="teamColor"    column="team_color"    />
+        <result property="homeVenue"    column="home_venue"    />
+        <result property="description"    column="description"    />
+        <result property="dataSource"    column="data_source"    />
+        <result property="lastSyncTime"    column="last_sync_time"    />
+        <result property="status"    column="status"    />
+        <result property="remark"    column="remark"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectBballTeamVo">
+        select team_id, external_team_id, team_name, team_logo, team_color, home_venue, description, data_source, last_sync_time, status, remark, create_by, create_time, update_by, update_time, del_flag from bball_team
+    </sql>
+
+    <select id="selectBballTeamList" parameterType="BballTeam" resultMap="BballTeamResult">
+        <include refid="selectBballTeamVo"/>
+        <where>
+            <if test="teamName != null  and teamName != ''"> and team_name like concat('%', #{teamName}, '%')</if>
+            <if test="teamLogo != null  and teamLogo != ''"> and team_logo = #{teamLogo}</if>
+            <if test="teamColor != null  and teamColor != ''"> and team_color = #{teamColor}</if>
+            <if test="homeVenue != null  and homeVenue != ''"> and home_venue like concat('%', #{homeVenue}, '%')</if>
+            <if test="description != null  and description != ''"> and description = #{description}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="selectBballTeamByTeamId" parameterType="Long" resultMap="BballTeamResult">
+        <include refid="selectBballTeamVo"/>
+        where team_id = #{teamId}
+    </select>
+
+    <select id="selectActiveTeamByExternalId" parameterType="Long" resultMap="BballTeamResult">
+        <include refid="selectBballTeamVo"/>
+        where del_flag = '0'
+          and external_team_id = #{externalTeamId}
+        limit 1
+    </select>
+
+    <select id="selectActiveTeamByKeyword" parameterType="String" resultMap="BballTeamResult">
+        <include refid="selectBballTeamVo"/>
+        where del_flag = '0'
+          and (
+            team_name = #{keyword}
+            or team_name like concat('%', #{keyword}, '%')
+            or description like concat('%', #{keyword}, '%')
+          )
+        order by case when team_name = #{keyword} then 0 else 1 end, team_id asc
+        limit 1
+    </select>
+
+    <select id="selectActiveTeamByAlias" resultMap="BballTeamResult">
+        <include refid="selectBballTeamVo"/>
+        where team_id in (
+            select team_id
+            from bball_team_alias
+            where del_flag = '0'
+              and alias_name = #{aliasName}
+        )
+          and del_flag = '0'
+        order by team_id asc
+        limit 1
+    </select>
+
+    <insert id="insertIgnoreTeamAlias">
+        insert ignore into bball_team_alias (team_id, alias_name, alias_type, create_by, create_time, del_flag)
+        values (#{teamId}, #{aliasName}, #{aliasType}, #{createBy}, now(), '0')
+    </insert>
+
+    <update id="updateTeamExternalSnapshot" parameterType="BballTeam">
+        update bball_team
+        set external_team_id = #{externalTeamId},
+            home_venue = #{homeVenue},
+            description = #{description},
+            data_source = #{dataSource},
+            last_sync_time = #{lastSyncTime},
+            status = #{status},
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where team_id = #{teamId}
+          and del_flag = '0'
+    </update>
+
+    <insert id="insertBballTeam" parameterType="BballTeam" useGeneratedKeys="true" keyProperty="teamId">
+        insert into bball_team
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="externalTeamId != null">external_team_id,</if>
+            <if test="teamName != null and teamName != ''">team_name,</if>
+            <if test="teamLogo != null">team_logo,</if>
+            <if test="teamColor != null">team_color,</if>
+            <if test="homeVenue != null">home_venue,</if>
+            <if test="description != null">description,</if>
+            <if test="status != null">status,</if>
+            <if test="remark != null">remark,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="externalTeamId != null">#{externalTeamId},</if>
+            <if test="teamName != null and teamName != ''">#{teamName},</if>
+            <if test="teamLogo != null">#{teamLogo},</if>
+            <if test="teamColor != null">#{teamColor},</if>
+            <if test="homeVenue != null">#{homeVenue},</if>
+            <if test="description != null">#{description},</if>
+            <if test="status != null">#{status},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBballTeam" parameterType="BballTeam">
+        update bball_team
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="externalTeamId != null">external_team_id = #{externalTeamId},</if>
+            <if test="teamName != null and teamName != ''">team_name = #{teamName},</if>
+            <if test="teamLogo != null">team_logo = #{teamLogo},</if>
+            <if test="teamColor != null">team_color = #{teamColor},</if>
+            <if test="homeVenue != null">home_venue = #{homeVenue},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where team_id = #{teamId}
+    </update>
+
+    <delete id="deleteBballTeamByTeamId" parameterType="Long">
+        delete from bball_team where team_id = #{teamId}
+    </delete>
+
+    <delete id="deleteBballTeamByTeamIds" parameterType="String">
+        delete from bball_team where team_id in
+        <foreach item="teamId" collection="array" open="(" separator="," close=")">
+            #{teamId}
+        </foreach>
+    </delete>
+
+    <!-- 大屏：统计球队总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_team WHERE del_flag = '0'
+    </select>
+
+    <select id="countActiveTeams" resultType="java.lang.Long">
+        select count(1)
+        from bball_team
+        where del_flag = '0'
+          and status = '0'
+    </select>
+
+    <select id="countActiveTeamsWithoutLogo" resultType="java.lang.Long">
+        select count(1)
+        from bball_team
+        where del_flag = '0'
+          and status = '0'
+          and coalesce(nullif(team_logo, ''), '') = ''
+    </select>
+
+    <select id="selectLatestSyncTime" resultType="java.util.Date">
+        select max(last_sync_time)
+        from bball_team
+        where del_flag = '0'
+          and status = '0'
+    </select>
+</mapper>

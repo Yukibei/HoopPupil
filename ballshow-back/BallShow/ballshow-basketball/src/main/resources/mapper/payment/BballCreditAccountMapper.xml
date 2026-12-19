@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.payment.mapper.BballCreditAccountMapper">
+
+    <resultMap type="hoop.ballshow.payment.domain.BballCreditAccount" id="CreditAccountResult">
+        <result property="accountId"    column="account_id"    />
+        <result property="userId"       column="user_id"       />
+        <result property="balance"      column="balance"       />
+        <result property="totalCharge"  column="total_charge"  />
+        <result property="totalUsed"    column="total_used"    />
+        <result property="version"      column="version"       />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+
+    <select id="selectByUserId" parameterType="Long" resultMap="CreditAccountResult">
+        select account_id, user_id, balance, total_charge, total_used, version, create_time, update_time
+        from bball_credit_account
+        where user_id = #{userId}
+    </select>
+
+    <insert id="insertAccount" parameterType="hoop.ballshow.payment.domain.BballCreditAccount" useGeneratedKeys="true" keyProperty="accountId">
+        insert into bball_credit_account(user_id, balance, total_charge, total_used, version)
+        values(#{userId}, #{balance}, #{totalCharge}, #{totalUsed}, 0)
+    </insert>
+
+    <!-- 乐观锁扣减（消费）：balance-amount, total_used+amount -->
+    <update id="decrementBalance">
+        update bball_credit_account
+        set balance = balance - #{amount},
+            total_used = total_used + #{amount},
+            version = version + 1
+        where user_id = #{userId}
+          and version = #{version}
+          and balance >= #{amount}
+    </update>
+
+    <!-- 乐观锁增加（赠送/退款）：balance+amount -->
+    <update id="incrementBalance">
+        update bball_credit_account
+        set balance = balance + #{amount},
+            version = version + 1
+        where user_id = #{userId}
+          and version = #{version}
+    </update>
+
+    <!-- 乐观锁增加充值：balance+amount, total_charge+amount -->
+    <update id="incrementCharge">
+        update bball_credit_account
+        set balance = balance + #{amount},
+            total_charge = total_charge + #{amount},
+            version = version + 1
+        where user_id = #{userId}
+          and version = #{version}
+    </update>
+
+</mapper>

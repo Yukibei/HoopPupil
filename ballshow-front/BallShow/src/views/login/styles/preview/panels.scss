@@ -1,0 +1,7 @@
+.preview-archive { padding-top: clamp(100px, 12vw, 170px); overflow: hidden; }
+.preview-flex-gallery { height: 560px; margin-top: 32px; }
+@media (max-width: 760px) {
+  .preview-archive { padding-top: 90px; }
+  .preview-flex-gallery { height: 500px; margin-top: 12px; }
+}
+

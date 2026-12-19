@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballGamePlayerRatingMapper">
+
+    <resultMap type="BballGamePlayerRating" id="BballGamePlayerRatingResult">
+        <id property="id" column="id"/>
+        <result property="gameId" column="game_id"/>
+        <result property="playerId" column="player_id"/>
+        <result property="playerName" column="player_name"/>
+        <result property="userId" column="user_id"/>
+        <result property="score" column="score"/>
+        <result property="comment" column="comment"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectByGameUserPlayer" resultMap="BballGamePlayerRatingResult">
+        SELECT id, game_id, player_id, player_name, user_id, score, comment, create_time
+        FROM bball_game_player_rating
+        WHERE game_id = #{gameId} AND user_id = #{userId} AND player_id = #{playerId}
+    </select>
+
+    <select id="selectByGameAndUser" resultMap="BballGamePlayerRatingResult">
+        SELECT id, game_id, player_id, player_name, user_id, score, comment, create_time
+        FROM bball_game_player_rating
+        WHERE game_id = #{gameId} AND user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAvgByGameAndPlayer" resultType="map">
+        SELECT player_id AS playerId, player_name AS playerName,
+               AVG(score) AS avgScore, COUNT(*) AS ratingCount
+        FROM bball_game_player_rating
+        WHERE game_id = #{gameId}
+        GROUP BY player_id, player_name
+    </select>
+
+    <select id="selectReviewsWithCommentsByGame" resultType="map">
+        SELECT r.player_id AS playerId, r.player_name AS playerName,
+               r.comment AS comment, r.create_time AS createTime,
+               u.nick_name AS authorName
+        FROM bball_game_player_rating r
+        LEFT JOIN sys_user u ON r.user_id = u.user_id
+        WHERE r.game_id = #{gameId} AND r.comment IS NOT NULL AND TRIM(r.comment) != ''
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="selectReviewsByGameAndPlayer" resultType="map">
+        SELECT r.id AS id, r.player_id AS playerId, r.player_name AS playerName,
+               r.user_id AS userId, r.score AS score, r.comment AS comment,
+               r.create_time AS createTime, u.nick_name AS authorName, u.avatar AS authorAvatar
+        FROM bball_game_player_rating r
+        LEFT JOIN sys_user u ON r.user_id = u.user_id
+        WHERE r.game_id = #{gameId} AND r.player_id = #{playerId}
+        ORDER BY r.create_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO bball_game_player_rating (game_id, player_id, player_name, user_id, score, comment, create_time)
+        VALUES (#{gameId}, #{playerId}, #{playerName}, #{userId}, #{score}, #{comment}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE bball_game_player_rating
+        SET score = #{score}, comment = #{comment}
+        WHERE id = #{id} AND user_id = #{userId}
+    </update>
+</mapper>

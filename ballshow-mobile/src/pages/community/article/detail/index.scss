@@ -1,0 +1,153 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.community-article-detail-page {
+  .state-wrap {
+    margin-top: 18rpx;
+  }
+
+  .lead-panel,
+  .paragraph-card,
+  .takeaway-card,
+  .cta-card {
+    @include ios.surface-card(var(--surface-card-strong, rgba(255, 255, 255, 0.94)), 24rpx);
+
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lead-panel {
+    margin-top: 18rpx;
+  }
+
+  .lead-panel__body,
+  .paragraph-card,
+  .takeaway-card,
+  .cta-card {
+    padding: 24rpx;
+  }
+
+  .cover-image {
+    width: calc(100% - 32rpx);
+    height: 332rpx;
+    margin: 16rpx auto 0;
+    border-radius: 24rpx;
+    display: block;
+  }
+
+  .lead-panel__eyebrow,
+  .lead-text,
+  .paragraph,
+  .takeaway-card__index,
+  .takeaway-item,
+  .cta-card__eyebrow,
+  .cta-line {
+    display: block;
+  }
+
+  .lead-panel__eyebrow,
+  .cta-card__eyebrow {
+    width: fit-content;
+    padding: 10rpx 18rpx;
+    border-radius: 999rpx;
+    border: 2rpx solid var(--shell-pill-border, rgba(52, 120, 246, 0.12));
+    background: var(--shell-pill-background, rgba(52, 120, 246, 0.08));
+    font-size: 20rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+    text-transform: uppercase;
+    color: var(--shell-accent, #3478f6);
+  }
+
+  .lead-text,
+  .paragraph,
+  .takeaway-item,
+  .cta-line {
+    margin-top: 14rpx;
+    font-size: 25rpx;
+    line-height: 1.82;
+    color: var(--shell-text-body, #475569);
+  }
+
+  .tag-list,
+  .paragraph-list {
+    display: grid;
+    gap: 14rpx;
+    margin-top: 18rpx;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12rpx;
+  }
+
+  .tag {
+    padding: 10rpx 18rpx;
+    border-radius: 999rpx;
+    border: 2rpx solid var(--shell-pill-border, rgba(52, 120, 246, 0.12));
+    background: var(--shell-pill-background, rgba(52, 120, 246, 0.08));
+    font-size: 22rpx;
+    color: var(--shell-accent, #3478f6);
+  }
+
+  .paragraph-card {
+    background: rgba(248, 250, 252, 0.84);
+  }
+
+  .takeaway-list {
+    display: grid;
+    gap: 14rpx;
+  }
+
+  .takeaway-card {
+    display: flex;
+    gap: 18rpx;
+    align-items: flex-start;
+    background: rgba(248, 250, 252, 0.84);
+  }
+
+  .takeaway-card__index {
+    flex-shrink: 0;
+    width: 56rpx;
+    height: 56rpx;
+    line-height: 56rpx;
+    border-radius: 999rpx;
+    background: rgba(52, 120, 246, 0.1);
+    font-size: 22rpx;
+    font-weight: 700;
+    text-align: center;
+    color: var(--shell-accent, #3478f6);
+  }
+
+  .takeaway-item {
+    margin-top: 0;
+  }
+
+  .cta-card {
+    margin-top: 18rpx;
+    border-color: rgba(52, 120, 246, 0.14);
+    background: rgba(52, 120, 246, 0.08);
+  }
+
+  .cta-card__eyebrow,
+  .cta-line {
+    display: block;
+  }
+
+  .cta-line {
+    color: var(--shell-text-strong, #111827);
+    font-weight: 600;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .paragraph-card,
+    .takeaway-card {
+      background: rgba(36, 36, 38, 0.84);
+    }
+
+    .cta-card {
+      border-color: rgba(52, 120, 246, 0.18);
+      background: rgba(52, 120, 246, 0.12);
+    }
+  }
+}

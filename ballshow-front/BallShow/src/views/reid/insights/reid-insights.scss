@@ -1,0 +1,74 @@
+.reid-insights-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--bs-spacing-lg);
+
+  .page-header,
+  .detail-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .detail-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .detail-eyebrow {
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--bs-text-tertiary);
+  }
+
+  .detail-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--bs-text-primary);
+  }
+
+  .page-desc,
+  .detail-desc {
+    margin: 12px 0 0;
+    color: var(--bs-text-secondary);
+    line-height: 1.7;
+  }
+
+  .detail-desc {
+    max-width: 720px;
+    font-size: 13px;
+  }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .detail-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (max-width: 1200px) {
+    .chart-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .page-header,
+    .detail-head {
+      flex-direction: column;
+    }
+  }
+}

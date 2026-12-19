@@ -1,0 +1,246 @@
+
+@keyframes review-speed-fazer1 {
+  0% {
+    left: 0;
+  }
+
+  100% {
+    left: -80px;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-fazer2 {
+  0% {
+    left: 0;
+  }
+
+  100% {
+    left: -100px;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-fazer3 {
+  0% {
+    left: 0;
+  }
+
+  100% {
+    left: -50px;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-fazer4 {
+  0% {
+    left: 0;
+  }
+
+  100% {
+    left: -150px;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-speeder {
+  0% {
+    transform: translate(2px, 1px) rotate(0deg);
+  }
+
+  10% {
+    transform: translate(-1px, -3px) rotate(-1deg);
+  }
+
+  20% {
+    transform: translate(-2px, 0) rotate(1deg);
+  }
+
+  30% {
+    transform: translate(1px, 2px) rotate(0deg);
+  }
+
+  40% {
+    transform: translate(1px, -1px) rotate(1deg);
+  }
+
+  50% {
+    transform: translate(-1px, 3px) rotate(-1deg);
+  }
+
+  60% {
+    transform: translate(-1px, 1px) rotate(0deg);
+  }
+
+  70% {
+    transform: translate(3px, 1px) rotate(-1deg);
+  }
+
+  80% {
+    transform: translate(-2px, -1px) rotate(1deg);
+  }
+
+  90% {
+    transform: translate(2px, 1px) rotate(0deg);
+  }
+
+  100% {
+    transform: translate(1px, -2px) rotate(-1deg);
+  }
+}
+
+@keyframes review-speed-lf {
+  0% {
+    left: 200%;
+  }
+
+  100% {
+    left: -200%;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-lf2 {
+  0% {
+    left: 200%;
+  }
+
+  100% {
+    left: -200%;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-lf3 {
+  0% {
+    left: 200%;
+  }
+
+  100% {
+    left: -100%;
+    opacity: 0;
+  }
+}
+
+@keyframes review-speed-lf4 {
+  0% {
+    left: 200%;
+  }
+
+  100% {
+    left: -100%;
+    opacity: 0;
+  }
+}
+
+@keyframes ball_toggleMotionOff9371 {
+  0% {
+    transform: translateX(0);
+  }
+
+  6.66% {
+    transform: translateX(calc(var(--_toCenterXOffset) * 0.45));
+  }
+
+  13.33% {
+    transform: translateX(calc(var(--_toCenterXOffset) * 0.77));
+  }
+
+  20% {
+    transform: translateX(calc(var(--_toCenterXOffset) * 0.9));
+  }
+
+  26.66% {
+    transform: translateX(calc(var(--_toCenterXOffset) * 0.94));
+  }
+
+  33.33% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.965 + 1px), 2px);
+  }
+
+  35% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.988), 1px);
+  }
+
+  37% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.991 + 1px), -1px);
+  }
+
+  39% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.995 - 1px), -2px);
+  }
+
+  41% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.999 + 1px), -1px);
+  }
+
+  43% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.75), 1px);
+  }
+
+  45%,
+  100% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0);
+  }
+}
+
+@keyframes line_toggleMotionOff9371 {
+  0% {
+    transform: scaleY(0);
+  }
+
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ball_toggleMotionOn9371A {
+  0% {
+    transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0);
+  }
+
+  100% {
+    transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0);
+  }
+}
+
+@keyframes ball_toggleMotionOn9371B {
+  0% {
+    transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes ballTrace_toggleMotionOff9371A {
+  0% {
+    opacity: 1;
+    transform: translate(calc(var(--_toCenterXOffset) * 0.5), 0);
+  }
+
+  99.9% {
+    opacity: 1;
+    transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--_toCenterXOffset) - 5.67px), 0);
+  }
+}
+
+@keyframes ballTrace_toggleMotionOff9371B {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+

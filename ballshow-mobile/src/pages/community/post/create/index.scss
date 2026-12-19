@@ -1,0 +1,221 @@
+.create-post-page {
+  min-height: 100vh;
+  padding: calc(126rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 24rpx 24rpx;
+  background:
+    radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 28%),
+    #f5f7fa;
+  color: #111827;
+}
+
+/* #ifdef APP-PLUS */
+.create-post-page {
+  padding-top: 0;
+}
+
+.create-post-page :deep(.app-page-header--app) {
+  padding-top: calc(var(--app-page-safe-top-space, var(--app-safe-top-space, 0px)) - 12rpx);
+  padding-right: calc(16rpx + var(--app-safe-topbar-right-offset));
+  padding-left: 16rpx;
+  width: calc(100% + 48rpx);
+  margin-left: -24rpx;
+  margin-right: -24rpx;
+  background: rgba(245, 247, 250, 0.94);
+  box-shadow: none;
+  border: none;
+}
+
+.create-post-page :deep(.app-page-header--app::before) {
+  display: none;
+  background: rgba(245, 247, 250, 0.94);
+}
+
+.create-post-page :deep(.app-page-header--app .app-page-header__brand) {
+  transform: translate(0, -8rpx);
+}
+
+.create-post-page :deep(.app-page-header--app .app-page-header__right) {
+  transform: translate(0, -8rpx);
+  gap: 0;
+  padding-right: 8rpx;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+/* #endif */
+
+.create-post-header__action,
+.topic-chip-row,
+.media-type-row,
+.media-section__head,
+.editor-card__head {
+  display: flex;
+}
+
+.topic-chip-row,
+.media-type-row {
+  gap: 14rpx;
+}
+
+.create-post-header__action,
+.editor-card__head,
+.media-section__head {
+  align-items: center;
+}
+
+.create-post-page :deep(.app-page-header) {
+  background: rgba(245, 247, 250, 0.88);
+  box-shadow: none;
+}
+
+.create-post-header__action {
+  justify-content: center;
+  min-width: 108rpx;
+  height: 62rpx;
+  padding: 0 20rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  box-shadow: none;
+}
+
+.create-post-header__action-text,
+.prefill-card__title,
+.page-state-card__title,
+.topic-section__title,
+.media-section__title,
+.tips-card__title,
+.editor-card__eyebrow {
+  display: block;
+  font-size: 26rpx;
+  color: #2453ff;
+  font-weight: 800;
+}
+
+.create-post-header__action-text {
+  font-size: 22rpx;
+}
+
+.create-post-header__action--disabled {
+  opacity: 0.55;
+}
+
+.prefill-card,
+.page-state-card,
+.editor-card,
+.topic-section,
+.media-section,
+.tips-card {
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 20rpx 44rpx rgba(15, 23, 42, 0.06);
+}
+
+.prefill-card,
+.page-state-card,
+.editor-card,
+.topic-section,
+.media-section,
+.tips-card {
+  margin-top: 18rpx;
+  padding: 28rpx;
+}
+
+.prefill-card__title,
+.page-state-card__title {
+  font-size: 30rpx;
+}
+
+.prefill-card__desc,
+.page-state-card__desc,
+.tips-card__line,
+.media-section__meta {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #64748b;
+}
+
+.editor-card__title-input,
+.editor-card__textarea {
+  width: 100%;
+  background: transparent;
+  color: #111827;
+}
+
+.editor-card__head {
+  justify-content: space-between;
+}
+
+.editor-card__eyebrow,
+.editor-card__meta,
+.editor-card__title-input {
+  display: block;
+}
+
+.editor-card__eyebrow,
+.editor-card__meta,
+.topic-section__desc,
+.tips-card__line,
+.media-section__meta {
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #64748b;
+}
+
+.editor-card__title-input {
+  min-height: 80rpx;
+  margin-top: 18rpx;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.editor-card__textarea {
+  min-height: 320rpx;
+  margin-top: 18rpx;
+  font-size: 28rpx;
+  line-height: 1.8;
+}
+
+.topic-section__title,
+.media-section__title,
+.tips-card__title {
+  font-size: 28rpx;
+}
+
+.topic-section__desc {
+  margin-top: 10rpx;
+}
+
+.topic-chip-row,
+.media-type-row {
+  margin-top: 18rpx;
+  flex-wrap: wrap;
+}
+
+.topic-chip,
+.media-type-chip {
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  background: #e5e7eb;
+  font-size: 22rpx;
+  color: #475569;
+}
+
+.topic-chip--active,
+.media-type-chip--active {
+  color: #fff;
+  background: linear-gradient(135deg, #2453ff, #1d46d5);
+}
+
+.media-section__head {
+  justify-content: space-between;
+}
+
+.uploader-shell {
+  margin-top: 18rpx;
+}
+
+.primary-cta--block {
+  margin-top: 20rpx;
+}

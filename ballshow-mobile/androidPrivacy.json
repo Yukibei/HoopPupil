@@ -1,0 +1,35 @@
+{
+  "version": "1",
+  "prompt": "template",
+  "title": "服务协议和隐私政策",
+  "message": "请你务必审慎阅读、充分理解《用户协议》和《隐私政策》各条款。为了向你提供 AI 训练、图像上传、视频通话、语音输入、消息沟通等服务，我们需要申请相机、麦克风、相册读取/保存等权限，并收集必要的设备信息和操作日志用于保障服务稳定运行。点击“同意并继续”即表示你已阅读并同意相关内容。",
+  "buttonAccept": "同意并继续",
+  "buttonRefuse": "暂不同意",
+  "hrefLoader": "system",
+  "backToExit": "true",
+  "second": {
+    "title": "确认提示",
+    "message": "你需要先同意《用户协议》和《隐私政策》，应用才会继续提供完整服务。",
+    "buttonAccept": "同意并继续",
+    "buttonRefuse": "退出应用"
+  },
+  "styles": {
+    "backgroundColor": "#FFFFFF",
+    "borderRadius": "16px",
+    "title": {
+      "color": "#111827"
+    },
+    "buttonAccept": {
+      "color": "#FFFFFF"
+    },
+    "buttonRefuse": {
+      "color": "#6B7280"
+    }
+  },
+  "disagreeMode": {
+    "support": false,
+    "loadNativePlugins": false,
+    "visitorEntry": false,
+    "showAlways": false
+  }
+}

@@ -1,0 +1,46 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+@mixin market-button(
+  $selectors,
+  $height: 82rpx,
+  $padding-x: 28rpx,
+  $font-size: 22rpx,
+  $font-weight: 600
+) {
+  #{$selectors} {
+    @include ios.press-feedback();
+
+    min-height: $height;
+    padding: 0 $padding-x;
+    box-sizing: border-box;
+    border-radius: 999rpx;
+    border: none;
+    background: var(--shell-accent, #3478f6);
+    font-size: $font-size;
+    font-weight: $font-weight;
+    color: #ffffff;
+  }
+
+  #{$selectors}::after {
+    border: none;
+  }
+}
+
+@mixin market-ghost-button($selectors) {
+  #{$selectors} {
+    background: var(--shell-pill-background, rgba(52, 120, 246, 0.08));
+    color: var(--shell-accent, #3478f6);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    #{$selectors} {
+      background: rgba(52, 120, 246, 0.16);
+    }
+  }
+}
+
+@mixin market-button-margin($selectors, $margin-top: 18rpx) {
+  #{$selectors} {
+    margin-top: $margin-top;
+  }
+}

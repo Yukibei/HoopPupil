@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.training.mapper.BballTrainingAchievementMapper">
+
+    <resultMap type="BballTrainingAchievement" id="BballTrainingAchievementResult">
+        <result property="id"               column="id"                 />
+        <result property="userId"           column="user_id"            />
+        <result property="achievementKey"   column="achievement_key"    />
+        <result property="unlockedAt"       column="unlocked_at"        />
+        <result property="triggerRecordId"  column="trigger_record_id"  />
+        <result property="delFlag"          column="del_flag"           />
+        <result property="createTime"       column="create_time"        />
+    </resultMap>
+
+    <!-- 查询用户所有已解锁成就 -->
+    <select id="selectByUserId" resultMap="BballTrainingAchievementResult">
+        select id, user_id, achievement_key, unlocked_at, trigger_record_id, del_flag, create_time
+        from bball_training_achievement
+        where user_id = #{userId} and del_flag = '0'
+        order by unlocked_at desc
+    </select>
+
+    <!-- 查询用户指定成就 -->
+    <select id="selectByUserAndKey" resultMap="BballTrainingAchievementResult">
+        select id, user_id, achievement_key, unlocked_at, trigger_record_id, del_flag, create_time
+        from bball_training_achievement
+        where user_id = #{userId} and achievement_key = #{achievementKey} and del_flag = '0'
+        limit 1
+    </select>
+
+    <!-- 新增成就记录 -->
+    <insert id="insert" parameterType="BballTrainingAchievement" useGeneratedKeys="true" keyProperty="id">
+        insert into bball_training_achievement (user_id, achievement_key, unlocked_at, trigger_record_id, del_flag, create_time)
+        values (#{userId}, #{achievementKey}, #{unlockedAt}, #{triggerRecordId}, '0', #{createTime})
+    </insert>
+
+</mapper>

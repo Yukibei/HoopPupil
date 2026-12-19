@@ -1,0 +1,164 @@
+.player-rating-match-hero {
+  position: relative;
+  min-height: 720rpx;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top, rgba(103, 127, 255, 0.12), transparent 30%),
+    linear-gradient(180deg, #161a22 0%, #1f2633 62%, #f5f6f8 100%);
+}
+
+.player-rating-match-hero__image,
+.player-rating-match-hero__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.player-rating-match-hero__image {
+  width: 78%;
+  height: 78%;
+  top: 84rpx;
+  left: 11%;
+  opacity: 0.24;
+}
+
+.player-rating-match-hero__shade {
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.06), transparent 24%),
+    linear-gradient(180deg, rgba(15, 18, 26, 0.28) 0%, rgba(15, 18, 26, 0.1) 36%, rgba(15, 18, 26, 0.7) 76%, rgba(245, 246, 248, 0.98) 100%);
+}
+
+.player-rating-match-hero__content,
+.player-rating-match-hero__meta,
+.player-rating-match-hero__scoreboard,
+.player-rating-match-hero__score-core,
+.player-rating-match-hero__team {
+  display: flex;
+}
+
+.player-rating-match-hero__content {
+  position: relative;
+  z-index: 1;
+  min-height: 720rpx;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(170rpx + var(--app-safe-top-space, 0px)) 24rpx 0;
+}
+
+.player-rating-match-hero__meta {
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.player-rating-match-hero__team {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.player-rating-match-hero__team--away {
+  text-align: right;
+}
+
+.player-rating-match-hero__badge,
+.player-rating-match-hero__meta-line,
+.player-rating-match-hero__team-name,
+.player-rating-match-hero__team-meta,
+.player-rating-match-hero__score,
+.player-rating-match-hero__colon,
+.player-rating-match-hero__team-logo-text {
+  display: block;
+}
+
+.player-rating-match-hero__badge {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(139, 160, 255, 0.26);
+  font-size: 14rpx;
+  font-weight: 900;
+  color: #eef3ff;
+}
+
+.player-rating-match-hero__meta-line {
+  font-size: 14rpx;
+  color: rgba(255, 255, 255, 0.82);
+  text-align: center;
+}
+
+.player-rating-match-hero__scoreboard {
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 38rpx;
+}
+
+.player-rating-match-hero__team-logo {
+  width: 90rpx;
+  height: 90rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 14rpx 24rpx rgba(15, 23, 42, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.player-rating-match-hero__team-logo-image {
+  width: 100%;
+  height: 100%;
+}
+
+.player-rating-match-hero__team-logo-text {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #1d2433;
+}
+
+.player-rating-match-hero__team-name {
+  max-width: 180rpx;
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #ffffff;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.player-rating-match-hero__team-meta {
+  margin-top: 6rpx;
+  font-size: 16rpx;
+  color: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.player-rating-match-hero__score-core {
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.player-rating-match-hero__score,
+.player-rating-match-hero__colon {
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  line-height: 1;
+}
+
+.player-rating-match-hero__score {
+  font-size: 68rpx;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.player-rating-match-hero__colon {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.46);
+}

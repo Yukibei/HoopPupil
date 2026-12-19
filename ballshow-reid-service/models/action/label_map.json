@@ -1,0 +1,18 @@
+{
+  "labels": {
+    "0": {"type": "three_pointer", "label": "三分球", "clip_weight": 0.95},
+    "1": {"type": "two_pointer",   "label": "两分球", "clip_weight": 0.85},
+    "2": {"type": "dunk",          "label": "扣篮",   "clip_weight": 0.98},
+    "3": {"type": "free_throw",    "label": "罚球",   "clip_weight": 0.80},
+    "4": {"type": "jump_ball",     "label": "跳球",   "clip_weight": 0.70},
+    "5": {"type": "block",         "label": "盖帽",   "clip_weight": 0.90},
+    "6": {"type": "steal",         "label": "抢断",   "clip_weight": 0.85}
+  },
+  "model_info": {
+    "name": "PP-TSM Basketball 7-class",
+    "source": "PaddleVideo",
+    "input_segments": 8,
+    "input_size": [224, 224],
+    "framework": "ONNX (converted from PaddlePaddle)"
+  }
+}

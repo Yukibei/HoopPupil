@@ -1,0 +1,91 @@
+@use './_topbar.scss';
+@use './_hero.scss';
+@use './_bento-insight.scss';
+@use './_copilot.scss';
+
+.ai-page {
+  --ai-bg: #f5f6f7;
+  --ai-surface: #ffffff;
+  --ai-surface-low: #eff1f2;
+  --ai-surface-high: #e6e8ea;
+  --ai-ink: #2c2f30;
+  --ai-muted: #595c5d;
+  --ai-primary: #3251c5;
+  --ai-primary-strong: #2344b9;
+  --ai-primary-soft: #849aff;
+  --ai-mint: #d7f8ff;
+  --ai-mint-ink: #004e60;
+  --ai-dark: #0c1638;
+  --ai-shadow: 0 24rpx 60rpx rgba(0, 47, 167, 0.08);
+  --ai-shadow-soft: 0 18rpx 40rpx rgba(0, 47, 167, 0.05);
+  --ai-radius-xl: 44rpx;
+  --ai-radius-lg: 34rpx;
+  --ai-radius-pill: 999rpx;
+  --ai-icon-sm: 24rpx;
+  --ai-icon-md: 28rpx;
+  --ai-icon-shell-sm: 44rpx;
+  --ai-icon-shell-md: 54rpx;
+  --ai-headline: 'Space Grotesk', 'PingFang SC', sans-serif;
+  --ai-body: 'Manrope', 'PingFang SC', sans-serif;
+
+  min-height: 100vh;
+  padding-top: 0;
+  padding-bottom: calc(188rpx + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at top right, rgba(132, 154, 255, 0.18), transparent 24%),
+    linear-gradient(180deg, #f9fafb 0%, var(--ai-bg) 24%, var(--ai-bg) 100%);
+  color: var(--ai-ink);
+  font-family: var(--ai-body);
+}
+
+.ai-page__body {
+  max-width: 750rpx;
+  margin: 0 auto;
+  padding: 0 var(--app-page-edge-x, 24rpx);
+  overflow-x: hidden;
+}
+
+/* #ifdef APP-PLUS */
+.ai-page {
+  padding-top: 0;
+}
+
+.ai-page__body {
+  padding-top: 0;
+}
+
+.ai-page :deep(.home-topbar__wordmark) {
+  font-family: var(--ai-headline);
+  font-size: 32rpx;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+/* #endif */
+
+/* #ifndef APP-PLUS */
+.ai-page {
+  padding-top: calc(108rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+}
+/* #endif */
+
+.ai-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin: 0 6rpx 24rpx;
+}
+
+.ai-section-head__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 5rpx;
+  color: var(--ai-primary);
+}
+
+.ai-section-head__title {
+  font-family: var(--ai-headline);
+  font-size: 42rpx;
+  font-weight: 800;
+  letter-spacing: -1.5rpx;
+  color: var(--ai-ink);
+}

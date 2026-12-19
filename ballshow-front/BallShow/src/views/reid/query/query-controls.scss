@@ -1,0 +1,180 @@
+.params-section {
+  margin-bottom: var(--bs-spacing-md);
+}
+
+.section-title {
+  font-size: var(--bs-font-sm);
+  font-weight: 600;
+  color: var(--bs-text-primary);
+  margin-bottom: var(--bs-spacing-md);
+}
+
+.params-form :deep(.el-form-item) {
+  margin-bottom: var(--bs-spacing-md);
+}
+
+.params-form :deep(.el-form-item__label) {
+  color: var(--bs-text-secondary);
+  font-weight: 500;
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* 操作按钮 */
+.action-buttons {
+  display: flex;
+  gap: var(--bs-spacing-md);
+  margin-bottom: var(--bs-spacing-md);
+}
+
+.query-btn {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 168px;
+  width: 168px;
+  max-width: 100%;
+  height: 46px;
+  border-radius: 16px !important;
+  border: 0 !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, white 34%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bs-primary) 9%, var(--bs-bg-dark-hover)), color-mix(in srgb, var(--bs-bg-dark-hover) 94%, transparent)) !important;
+  color: var(--bs-text-primary) !important;
+  font-size: var(--bs-font-md);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 color-mix(in srgb, white 54%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 18%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-primary) 10%, var(--bs-border)),
+    0 4px 0 0 color-mix(in srgb, var(--bs-primary) 12%, var(--bs-border)),
+    0 6px 0 0 color-mix(in srgb, var(--bs-primary) 14%, var(--bs-border)),
+    0 8px 0 0 color-mix(in srgb, var(--bs-primary) 18%, var(--bs-border)),
+    0 10px 18px 0 color-mix(in srgb, black 14%, transparent),
+    0 14px 28px 0 color-mix(in srgb, var(--bs-primary) 12%, transparent);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.query-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, color-mix(in srgb, white 18%, transparent), transparent 40%, color-mix(in srgb, var(--bs-primary) 6%, transparent));
+  opacity: 1;
+  pointer-events: none;
+}
+
+.query-btn :deep(.el-icon) {
+  color: var(--bs-primary);
+}
+
+.query-btn :deep(.el-button__content) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.query-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, white 42%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bs-primary) 11%, var(--bs-bg-dark-hover)), color-mix(in srgb, var(--bs-bg-dark-hover) 97%, transparent)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 76%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 24%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-primary) 12%, var(--bs-border)),
+    0 4px 0 0 color-mix(in srgb, var(--bs-primary) 14%, var(--bs-border)),
+    0 6px 0 0 color-mix(in srgb, var(--bs-primary) 18%, var(--bs-border)),
+    0 8px 0 0 color-mix(in srgb, var(--bs-primary) 20%, var(--bs-border)),
+    0 12px 22px 0 color-mix(in srgb, black 16%, transparent),
+    0 18px 32px 0 color-mix(in srgb, var(--bs-primary) 14%, transparent);
+}
+
+.query-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 56%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 14%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-primary) 10%, var(--bs-border)),
+    0 3px 0 0 color-mix(in srgb, var(--bs-primary) 12%, var(--bs-border)),
+    0 4px 10px 0 color-mix(in srgb, black 12%, transparent),
+    0 8px 16px 0 color-mix(in srgb, var(--bs-primary) 10%, transparent);
+}
+
+.query-btn.is-disabled,
+.query-btn.is-loading {
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 24%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 10%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-border) 80%, transparent),
+    0 4px 12px 0 color-mix(in srgb, black 6%, transparent);
+}
+
+.reset-btn {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 116px;
+  width: 116px;
+  max-width: 100%;
+  height: 46px;
+  border-radius: 16px !important;
+  border: 0 !important;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, white 28%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, white 5%, var(--bs-bg-dark-hover)), color-mix(in srgb, var(--bs-bg-dark-hover) 92%, transparent)) !important;
+  color: var(--bs-text-secondary) !important;
+  text-shadow: 0 1px 0 color-mix(in srgb, white 40%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 56%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 14%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-border) 90%, transparent),
+    0 4px 0 0 color-mix(in srgb, var(--bs-border) 96%, transparent),
+    0 6px 0 0 color-mix(in srgb, var(--bs-border) 98%, transparent),
+    0 8px 16px 0 color-mix(in srgb, black 10%, transparent);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.reset-btn :deep(.el-button__content) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.reset-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, white 34%, transparent), transparent 62%),
+    linear-gradient(180deg, color-mix(in srgb, white 7%, var(--bs-bg-dark-hover)), color-mix(in srgb, var(--bs-bg-dark-hover) 96%, transparent)) !important;
+  color: var(--bs-text-primary) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 62%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 20%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-border) 94%, transparent),
+    0 4px 0 0 color-mix(in srgb, var(--bs-border), transparent),
+    0 6px 0 0 color-mix(in srgb, var(--bs-border), transparent),
+    0 10px 20px 0 color-mix(in srgb, black 12%, transparent);
+}
+
+.reset-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 40%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 10%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-border) 90%, transparent),
+    0 4px 10px 0 color-mix(in srgb, black 10%, transparent);
+}
+
+.task-alert {
+  border-radius: var(--bs-radius-button);
+}
+
+/* 结果区域 - 固定高度，内部滚动 */

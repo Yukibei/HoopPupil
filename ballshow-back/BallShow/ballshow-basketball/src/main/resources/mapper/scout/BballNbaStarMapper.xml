@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.scout.mapper.BballNbaStarMapper">
+
+    <resultMap type="BballNbaStar" id="BballNbaStarResult">
+        <result property="starId"           column="star_id"            />
+        <result property="playerName"       column="player_name"        />
+        <result property="playerNameZh"     column="player_name_zh"     />
+        <result property="position"         column="position"           />
+        <result property="team"             column="team"               />
+        <result property="avatarUrl"        column="avatar_url"         />
+        <result property="posterUrl"        column="poster_url"         />
+        <result property="heightCm"         column="height_cm"          />
+        <result property="weightKg"         column="weight_kg"          />
+        <result property="wingspanCm"       column="wingspan_cm"        />
+        <result property="standingReachCm"  column="standing_reach_cm"  />
+        <result property="bodyFatPct"       column="body_fat_pct"       />
+        <result property="verticalLeapCm"   column="vertical_leap_cm"   />
+        <result property="sprintSec"        column="sprint_sec"         />
+        <result property="agilitySec"       column="agility_sec"        />
+        <result property="ppg"              column="ppg"                />
+        <result property="rpg"              column="rpg"                />
+        <result property="apg"              column="apg"                />
+        <result property="tsPct"            column="ts_pct"             />
+        <result property="per"              column="per"                />
+        <result property="usgPct"           column="usg_pct"            />
+        <result property="bpm"              column="bpm"                />
+        <result property="styleTags"        column="style_tags"         />
+        <result property="techFeatures"     column="tech_features"      />
+        <result property="motionTemplates"  column="motion_templates"   />
+        <result property="poseTemplates"    column="pose_templates"     />
+        <result property="scoutReport"      column="scout_report"       />
+        <result property="status"           column="status"             />
+        <result property="delFlag"          column="del_flag"           />
+    </resultMap>
+
+    <sql id="selectBballNbaStarVo">
+        select star_id, player_name, player_name_zh, position, team,
+               avatar_url, poster_url, height_cm, weight_kg, wingspan_cm,
+               standing_reach_cm, body_fat_pct, vertical_leap_cm, sprint_sec, agility_sec,
+               ppg, rpg, apg, ts_pct, per, usg_pct, bpm,
+               style_tags, tech_features, motion_templates, pose_templates, scout_report,
+               status, del_flag
+        from bball_nba_star
+    </sql>
+
+    <select id="selectList" parameterType="BballNbaStar" resultMap="BballNbaStarResult">
+        <include refid="selectBballNbaStarVo"/>
+        <where>
+            <if test="position != null and position != ''"> and position = #{position}</if>
+            <if test="playerName != null and playerName != ''">
+                and (player_name like concat('%', #{playerName}, '%')
+                     or player_name_zh like concat('%', #{playerName}, '%'))
+            </if>
+            <if test="team != null and team != ''"> and team like concat('%', #{team}, '%')</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by star_id desc
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="BballNbaStarResult">
+        <include refid="selectBballNbaStarVo"/>
+        where star_id = #{starId} and del_flag = '0'
+    </select>
+
+    <select id="selectByPosition" parameterType="String" resultMap="BballNbaStarResult">
+        <include refid="selectBballNbaStarVo"/>
+        where position = #{position} and del_flag = '0' and status = '0'
+        order by ppg desc
+    </select>
+
+</mapper>

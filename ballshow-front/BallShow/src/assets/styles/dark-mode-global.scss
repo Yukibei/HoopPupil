@@ -1,0 +1,538 @@
+// =====================================================
+// BallShow 全局暗黑模式增强
+// 解决页面内 scoped 样式硬编码亮色在暗黑模式下的显示问题
+// 策略：通过高优先级选择器覆盖常见硬编码亮色模式
+// =====================================================
+
+// ---------- 暗黑模式根选择器 ----------
+html.dark,
+html.theme-dark {
+  // =====================================================
+  // 0. 补全缺失的暗黑 CSS 变量（部分页面引用但主题未定义）
+  // =====================================================
+  --bs-bg-secondary: var(--bs-bg-dark-hover);
+  --bs-bg-hover: var(--bs-bg-dark-hover);
+  --bs-bg-tertiary: var(--bs-bg-dark);
+  --bs-primary-rgb: 255, 77, 77;
+
+  // =====================================================
+  // 1. 通用页面容器
+  // =====================================================
+  .app-container {
+    background-color: var(--bs-bg-darkest) !important;
+    color: var(--bs-text-primary) !important;
+  }
+
+  .feature-page {
+    background: var(--bs-bg-darkest) !important;
+    color: var(--bs-text-primary) !important;
+  }
+
+  // =====================================================
+  // 2. Element Plus - Card
+  // =====================================================
+  .el-card {
+    background-color: var(--bs-bg-dark) !important;
+    border-color: var(--bs-border) !important;
+    color: var(--bs-text-primary) !important;
+
+    &.is-always-shadow,
+    &.is-hover-shadow:hover {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+    }
+  }
+
+  .el-card__header {
+    background: transparent !important;
+    border-bottom-color: var(--bs-border) !important;
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-card__body {
+    color: var(--bs-text-primary) !important;
+  }
+
+  // =====================================================
+  // 3. Element Plus - Table（关键：覆盖硬编码表头）
+  // =====================================================
+  .el-table {
+    --el-table-bg-color: var(--bs-bg-dark) !important;
+    --el-table-tr-bg-color: var(--bs-bg-dark) !important;
+    --el-table-header-bg-color: var(--bs-bg-dark-hover) !important;
+    --el-table-row-hover-bg-color: rgba(255, 77, 77, 0.08) !important;
+    --el-table-border-color: var(--bs-border) !important;
+    --el-table-text-color: var(--bs-text-primary) !important;
+    --el-table-header-text-color: var(--bs-text-primary) !important;
+    background-color: var(--bs-bg-dark) !important;
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-table th.el-table__cell {
+    background-color: var(--bs-bg-dark-hover) !important;
+    color: var(--bs-text-primary) !important;
+    border-bottom-color: var(--bs-border) !important;
+  }
+
+  .el-table td.el-table__cell {
+    border-bottom-color: var(--bs-border) !important;
+    color: var(--bs-text-secondary) !important;
+  }
+
+  .el-table__row:nth-child(2n) > td.el-table__cell {
+    background-color: rgba(255, 255, 255, 0.02) !important;
+  }
+
+  .el-table__empty-block {
+    background-color: var(--bs-bg-dark) !important;
+  }
+
+  .el-table__empty-text {
+    color: var(--bs-text-tertiary) !important;
+  }
+
+  .el-table--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
+    background: rgba(255, 255, 255, 0.02) !important;
+  }
+
+  .el-table__fixed-right::before,
+  .el-table__fixed::before {
+    background-color: var(--bs-border) !important;
+  }
+
+  // =====================================================
+  // 4. Element Plus - Dialog
+  // =====================================================
+  .el-dialog {
+    background-color: var(--bs-bg-dark) !important;
+    border: 1px solid var(--bs-border) !important;
+  }
+
+  .el-dialog__header {
+    color: var(--bs-text-primary) !important;
+    border-bottom: 1px solid var(--bs-border);
+  }
+
+  .el-dialog__title {
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-dialog__body {
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-dialog__footer {
+    border-top: 1px solid var(--bs-border);
+  }
+
+  // =====================================================
+  // 5. Element Plus - Form / Input
+  // =====================================================
+  .el-form-item__label {
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-input__wrapper {
+    background-color: var(--bs-bg-dark-hover) !important;
+    box-shadow: 0 0 0 1px var(--bs-border) inset !important;
+
+    &:hover {
+      box-shadow: 0 0 0 1px var(--bs-border-light) inset !important;
+    }
+
+    &.is-focus {
+      box-shadow: 0 0 0 1px var(--bs-primary) inset !important;
+    }
+  }
+
+  .el-input__inner {
+    color: var(--bs-text-primary) !important;
+
+    &::placeholder {
+      color: var(--bs-text-tertiary) !important;
+    }
+  }
+
+  .el-textarea__inner {
+    background-color: var(--bs-bg-dark-hover) !important;
+    color: var(--bs-text-primary) !important;
+    border-color: var(--bs-border) !important;
+
+    &:focus {
+      border-color: var(--bs-primary) !important;
+    }
+  }
+
+  .el-select__wrapper {
+    background-color: var(--bs-bg-dark-hover) !important;
+    box-shadow: 0 0 0 1px var(--bs-border) inset !important;
+  }
+
+  // =====================================================
+  // 6. Element Plus - Pagination
+  // =====================================================
+  .el-pagination {
+    --el-pagination-bg-color: var(--bs-bg-dark);
+    --el-pagination-button-bg-color: var(--bs-bg-dark-hover);
+    --el-pagination-hover-color: var(--bs-primary);
+
+    .btn-prev,
+    .btn-next,
+    .el-pager li {
+      background-color: var(--bs-bg-dark-hover) !important;
+      border-color: var(--bs-border) !important;
+      color: var(--bs-text-secondary) !important;
+
+      &:hover {
+        color: var(--bs-primary) !important;
+        border-color: var(--bs-primary) !important;
+      }
+    }
+
+    .el-pager li.is-active {
+      background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-dark)) !important;
+      color: #fff !important;
+      border-color: var(--bs-primary) !important;
+    }
+  }
+
+  // =====================================================
+  // 7. Element Plus - Tabs
+  // =====================================================
+  .el-tabs__header {
+    border-bottom-color: var(--bs-border) !important;
+  }
+
+  .el-tabs__item {
+    color: var(--bs-text-secondary) !important;
+
+    &.is-active {
+      color: var(--bs-primary) !important;
+    }
+
+    &:hover {
+      color: var(--bs-primary) !important;
+    }
+  }
+
+  .el-tabs__active-bar {
+    background-color: var(--bs-primary) !important;
+  }
+
+  .el-tabs__content {
+    color: var(--bs-text-primary) !important;
+  }
+
+  // =====================================================
+  // 8. Element Plus - Tag
+  // =====================================================
+  .el-tag {
+    --el-tag-bg-color: rgba(255, 77, 77, 0.1);
+    --el-tag-border-color: rgba(255, 77, 77, 0.2);
+    --el-tag-text-color: var(--bs-text-primary);
+  }
+
+  .el-tag--info {
+    --el-tag-bg-color: rgba(144, 147, 153, 0.15);
+    --el-tag-border-color: rgba(144, 147, 153, 0.2);
+    --el-tag-text-color: var(--bs-text-secondary);
+  }
+
+  .el-tag--success {
+    --el-tag-bg-color: rgba(103, 194, 58, 0.15);
+    --el-tag-border-color: rgba(103, 194, 58, 0.2);
+  }
+
+  // =====================================================
+  // 9. Sidebar - 暗黑模式激活态强制黑灰
+  // =====================================================
+  .sidebar-container {
+    --sidebar-bg: #0d1014;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+    --sidebar-text: #a5adba;
+    --sidebar-hover-bg: rgba(255, 255, 255, 0.04);
+    --sidebar-hover-text: #f3f4f6;
+    --sidebar-icon-hover: #f3f4f6;
+    --sidebar-active-text: #e5e7eb;
+    --sidebar-active-bg: rgba(255, 255, 255, 0.06);
+    --sidebar-active-indicator: rgba(248, 250, 252, 0.42);
+    --sidebar-popup-bg: #12161c;
+    --sidebar-popup-shadow: 0 18px 40px rgba(0, 0, 0, 0.42);
+
+    .el-menu-item.is-active,
+    .el-sub-menu.is-active > .el-sub-menu__title,
+    .el-menu--popup .el-menu-item.is-active {
+      color: var(--sidebar-active-text) !important;
+      background: var(--sidebar-active-bg) !important;
+      background-color: var(--sidebar-active-bg) !important;
+    }
+
+    .el-menu-item.is-active::before,
+    .el-sub-menu.is-active > .el-sub-menu__title::before {
+      background: var(--sidebar-active-indicator) !important;
+    }
+
+    .el-menu-item:hover .svg-icon,
+    .el-sub-menu__title:hover .svg-icon {
+      color: var(--sidebar-icon-hover) !important;
+    }
+
+    .el-menu-item.is-active .svg-icon,
+    .el-sub-menu.is-active > .el-sub-menu__title .svg-icon,
+    .el-sub-menu.is-active > .el-sub-menu__title .menu-title,
+    .el-sub-menu.is-active > .el-sub-menu__title .el-sub-menu__icon-arrow {
+      color: var(--sidebar-active-text) !important;
+    }
+  }
+
+  .el-tag--warning {
+    --el-tag-bg-color: rgba(230, 162, 60, 0.15);
+    --el-tag-border-color: rgba(230, 162, 60, 0.2);
+  }
+
+  .el-tag--danger {
+    --el-tag-bg-color: rgba(245, 108, 108, 0.15);
+    --el-tag-border-color: rgba(245, 108, 108, 0.2);
+  }
+
+  // =====================================================
+  // 9. Element Plus - Empty / Descriptions / Skeleton
+  // =====================================================
+  .el-empty__description {
+    color: var(--bs-text-tertiary) !important;
+  }
+
+  .el-descriptions__label {
+    color: var(--bs-text-secondary) !important;
+  }
+
+  .el-descriptions__content {
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-skeleton__item {
+    background: linear-gradient(90deg, var(--bs-bg-dark-hover) 25%, var(--bs-bg-dark) 37%, var(--bs-bg-dark-hover) 63%) !important;
+  }
+
+  // =====================================================
+  // 10. Element Plus - Drawer / Popover / Dropdown
+  // =====================================================
+  .el-drawer {
+    background-color: var(--bs-bg-dark) !important;
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-drawer__header {
+    color: var(--bs-text-primary) !important;
+    border-bottom: 1px solid var(--bs-border);
+  }
+
+  .el-popover.el-popper {
+    background: var(--bs-bg-dark) !important;
+    border-color: var(--bs-border) !important;
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-dropdown-menu {
+    background-color: var(--bs-bg-dark) !important;
+    border-color: var(--bs-border) !important;
+  }
+
+  .el-dropdown-menu__item {
+    color: var(--bs-text-primary) !important;
+
+    &:hover {
+      background-color: var(--bs-bg-dark-hover) !important;
+      color: var(--bs-primary) !important;
+    }
+  }
+
+  // =====================================================
+  // 11. Element Plus - Upload
+  // =====================================================
+  .el-upload-dragger {
+    background-color: var(--bs-bg-dark-hover) !important;
+    border-color: var(--bs-border) !important;
+
+    &:hover {
+      border-color: var(--bs-primary) !important;
+    }
+  }
+
+  .el-upload-list__item {
+    color: var(--bs-text-primary) !important;
+    border-color: var(--bs-border) !important;
+  }
+
+  .el-upload__tip {
+    color: var(--bs-text-tertiary) !important;
+  }
+
+  // =====================================================
+  // 12. Element Plus - Divider
+  // =====================================================
+  .el-divider {
+    border-top-color: var(--bs-border) !important;
+  }
+
+  .el-divider__text {
+    background-color: var(--bs-bg-dark) !important;
+    color: var(--bs-text-secondary) !important;
+  }
+
+  // =====================================================
+  // 13. Element Plus - Steps / Timeline
+  // =====================================================
+  .el-step__title {
+    color: var(--bs-text-primary) !important;
+
+    &.is-process {
+      color: var(--bs-primary) !important;
+    }
+
+    &.is-wait {
+      color: var(--bs-text-tertiary) !important;
+    }
+  }
+
+  .el-step__description {
+    color: var(--bs-text-secondary) !important;
+  }
+
+  .el-timeline-item__content {
+    color: var(--bs-text-primary) !important;
+  }
+
+  .el-timeline-item__timestamp {
+    color: var(--bs-text-tertiary) !important;
+  }
+
+  // =====================================================
+  // 14. Element Plus - Alert / Message
+  // =====================================================
+  .el-alert {
+    &.el-alert--info {
+      background-color: rgba(144, 147, 153, 0.1) !important;
+      border-color: rgba(144, 147, 153, 0.2) !important;
+    }
+  }
+
+  // =====================================================
+  // 15. 通用硬编码颜色覆盖
+  // =====================================================
+
+  // 常见白色/浅灰背景覆盖
+  .box-card,
+  .filter-container,
+  .search-bar {
+    background-color: var(--bs-bg-dark) !important;
+    border-color: var(--bs-border) !important;
+  }
+
+  // 若依框架 - 表格工具栏
+  .el-table__header-wrapper {
+    th {
+      background-color: var(--bs-bg-dark-hover) !important;
+    }
+  }
+
+  // 若依框架 - 右侧操作面板
+  .el-table-column--selection .el-checkbox {
+    --el-checkbox-input-border: var(--bs-border);
+  }
+
+  // 若依框架 - 搜索区域
+  .mb8,
+  .mb12 {
+    color: var(--bs-text-primary);
+  }
+
+  // =====================================================
+  // 16. 滚动条
+  // =====================================================
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--bs-bg-darkest);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--bs-border-light);
+    border-radius: 3px;
+
+    &:hover {
+      background: var(--bs-text-tertiary);
+    }
+  }
+
+  // =====================================================
+  // 17. 通用文字/链接
+  // =====================================================
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--bs-text-primary);
+  }
+
+  .el-link {
+    color: var(--bs-primary) !important;
+  }
+
+  // =====================================================
+  // 18. Element Plus - Breadcrumb 面包屑
+  // =====================================================
+  .el-breadcrumb__inner {
+    color: var(--bs-text-secondary) !important;
+
+    a {
+      color: var(--bs-text-secondary) !important;
+
+      &:hover {
+        color: var(--bs-primary) !important;
+      }
+    }
+  }
+
+  .el-breadcrumb__separator {
+    color: var(--bs-text-tertiary) !important;
+  }
+
+  // =====================================================
+  // 19. Element Plus - Image / Avatar
+  // =====================================================
+  .el-image__placeholder {
+    background: var(--bs-bg-dark-hover) !important;
+  }
+
+  .el-image__error {
+    background: var(--bs-bg-dark-hover) !important;
+    color: var(--bs-text-tertiary) !important;
+  }
+
+  // =====================================================
+  // 20. Element Plus - Badge / Statistic
+  // =====================================================
+  .el-statistic__head {
+    color: var(--bs-text-secondary) !important;
+  }
+
+  .el-statistic__content {
+    color: var(--bs-text-primary) !important;
+  }
+
+  // =====================================================
+  // 21. Tooltip 覆盖
+  // =====================================================
+  .el-tooltip__popper.is-dark {
+    background: var(--bs-bg-dark) !important;
+    border: 1px solid var(--bs-border) !important;
+  }
+
+  // =====================================================
+  // 22. 图表容器（ECharts 等）
+  // =====================================================
+  .chart-container,
+  [class*="chart-"] {
+    color: var(--bs-text-primary);
+  }
+}

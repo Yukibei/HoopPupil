@@ -1,0 +1,318 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.basketball-court-detail-section,
+.basketball-court-detail-section__head,
+.basketball-court-detail-feature-grid,
+.basketball-court-detail-feature-card,
+.basketball-court-detail-chart__bars,
+.basketball-court-detail-chart__axis,
+.basketball-court-detail-avatar-stack,
+.basketball-court-detail-review-card,
+.basketball-court-detail-review-card__top,
+.basketball-court-detail-date-row,
+.basketball-court-detail-slot-card,
+.basketball-court-detail-slot-card__main,
+.basketball-court-detail-slot-card__side,
+.basketball-court-detail-tag-row {
+  display: flex;
+}
+
+.basketball-court-detail-section {
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.basketball-court-detail-section__head,
+.basketball-court-detail-review-card__top,
+.basketball-court-detail-slot-card {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.basketball-court-detail-section__eyebrow,
+.basketball-court-detail-section__title,
+.basketball-court-detail-section__meta,
+.basketball-court-detail-feature-card__label,
+.basketball-court-detail-review-card__name,
+.basketball-court-detail-review-card__time,
+.basketball-court-detail-review-card__text,
+.basketball-court-detail-slot-card__time,
+.basketball-court-detail-slot-card__meta,
+.basketball-court-detail-slot-card__badge,
+.basketball-court-detail-slot-card__note,
+.basketball-court-detail-copy,
+.basketball-court-detail-tag {
+  display: block;
+}
+
+.basketball-court-detail-section__eyebrow {
+  margin-bottom: 8rpx;
+  font-size: 14rpx;
+  font-weight: 900;
+  letter-spacing: 4rpx;
+  text-transform: uppercase;
+  color: #6b86eb;
+}
+
+.basketball-court-detail-section__title {
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 40rpx;
+  font-weight: 900;
+  color: #20242d;
+}
+
+.basketball-court-detail-section__meta {
+  font-size: 18rpx;
+  color: #8a93a4;
+}
+
+.basketball-court-detail-feature-grid {
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.basketball-court-detail-feature-card {
+  flex: 1 1 210rpx;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  padding: 28rpx 20rpx;
+  border-radius: 999rpx;
+  background: #eff1f2;
+}
+
+.basketball-court-detail-feature-card__icon {
+  font-size: 44rpx;
+  color: #3251c5;
+}
+
+.basketball-court-detail-feature-card__label {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #2c2f30;
+  text-align: center;
+}
+
+.basketball-court-detail-chart {
+  padding: 30rpx 28rpx 24rpx;
+  border-radius: 48rpx;
+  background: #eff1f2;
+  box-shadow: 0 20rpx 40rpx rgba(0, 47, 167, 0.06);
+}
+
+.basketball-court-detail-chart__bars {
+  align-items: flex-end;
+  gap: 10rpx;
+  height: 220rpx;
+}
+
+.basketball-court-detail-chart__bar {
+  position: relative;
+  flex: 1;
+  min-height: 28rpx;
+  border-radius: 999rpx;
+  background: rgba(50, 81, 197, 0.12);
+}
+
+.basketball-court-detail-chart__bar--peak {
+  background: #3251c5;
+}
+
+.basketball-court-detail-chart__peak {
+  position: absolute;
+  left: 50%;
+  top: -44rpx;
+  transform: translateX(-50%);
+  padding: 6rpx 12rpx;
+  border-radius: 10rpx;
+  background: #3251c5;
+  font-size: 14rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.basketball-court-detail-chart__axis {
+  justify-content: space-between;
+  margin-top: 18rpx;
+  font-size: 14rpx;
+  font-weight: 800;
+  color: #98a1b3;
+}
+
+.basketball-court-detail-avatar-stack {
+  align-items: center;
+}
+
+.basketball-court-detail-avatar-stack__item,
+.basketball-court-detail-review-card__avatar,
+.basketball-court-detail-avatar-stack__more {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 999rpx;
+}
+
+.basketball-court-detail-avatar-stack__item {
+  margin-left: -10rpx;
+  border: 4rpx solid #ffffff;
+}
+
+.basketball-court-detail-avatar-stack__item:first-child {
+  margin-left: 0;
+}
+
+.basketball-court-detail-avatar-stack__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -10rpx;
+  border: 4rpx solid #ffffff;
+  background: #dadddf;
+  font-size: 16rpx;
+  font-weight: 800;
+  color: #2c2f30;
+}
+
+.basketball-court-detail-review-list,
+.basketball-court-detail-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.basketball-court-detail-review-card,
+.basketball-court-detail-slot-card,
+.basketball-court-detail-section--info {
+  padding: 26rpx;
+  border-radius: 34rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 34rpx rgba(0, 47, 167, 0.05);
+}
+
+.basketball-court-detail-review-card {
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.basketball-court-detail-review-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.basketball-court-detail-review-card__name {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #222831;
+}
+
+.basketball-court-detail-review-card__time {
+  font-size: 16rpx;
+  color: #98a1b3;
+}
+
+.basketball-court-detail-review-card__text {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.7;
+  color: #5d6676;
+}
+
+.basketball-court-detail-section--slots {
+  gap: 20rpx;
+}
+
+.basketball-court-detail-date-row {
+  gap: 12rpx;
+}
+
+.basketball-court-detail-date-chip {
+  @include ios.press-feedback();
+
+  padding: 14rpx 22rpx;
+  border-radius: 999rpx;
+  background: rgba(226, 232, 240, 0.84);
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #5d6676;
+}
+
+.basketball-court-detail-date-chip--active {
+  background: rgba(50, 81, 197, 0.12);
+  color: #3251c5;
+}
+
+.basketball-court-detail-slot-card__main,
+.basketball-court-detail-slot-card__side {
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.basketball-court-detail-slot-card__side {
+  align-items: flex-end;
+}
+
+.basketball-court-detail-slot-card__time {
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #20242d;
+}
+
+.basketball-court-detail-slot-card__meta,
+.basketball-court-detail-slot-card__note {
+  font-size: 18rpx;
+  color: #7b8494;
+}
+
+.basketball-court-detail-slot-card__badge {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 16rpx;
+  font-weight: 800;
+}
+
+.basketball-court-detail-slot-card__badge--available {
+  color: #3251c5;
+  background: rgba(50, 81, 197, 0.1);
+}
+
+.basketball-court-detail-slot-card__badge--few {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.basketball-court-detail-slot-card__badge--hot {
+  color: #b42348;
+  background: rgba(180, 35, 72, 0.12);
+}
+
+.basketball-court-detail-slot-card__badge--closed {
+  color: #6b7280;
+  background: rgba(100, 116, 139, 0.12);
+}
+
+.basketball-court-detail-copy {
+  font-size: 22rpx;
+  line-height: 1.8;
+  color: #4f5868;
+}
+
+.basketball-court-detail-copy--muted {
+  margin-top: 10rpx;
+  color: #7b8494;
+}
+
+.basketball-court-detail-tag-row {
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.basketball-court-detail-tag {
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(50, 81, 197, 0.08);
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #3251c5;
+}

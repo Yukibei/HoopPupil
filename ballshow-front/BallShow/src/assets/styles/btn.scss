@@ -1,0 +1,265 @@
+// =====================================================
+// BallShow 篮球管理系统 - 按钮样式
+// 设计规范：运动激情 + 科技智能的现代篮球体育风格
+// =====================================================
+
+@use './variables.module.scss' as *;
+
+// 渐变主要按钮
+@mixin gradientButton {
+  background: linear-gradient(135deg, var(--bs-primary), var(--bs-primary-light)) !important;
+  border: none !important;
+  color: white !important;
+  font-weight: 600;
+  border-radius: var(--bs-radius-button);
+  transition: all var(--bs-transition-base);
+  
+  &:hover {
+    background: linear-gradient(135deg, var(--bs-primary-light), var(--bs-primary)) !important;
+    box-shadow: var(--bs-shadow-glow-primary);
+    transform: translateY(-1px);
+  }
+  
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// 次要按钮
+@mixin secondaryButton {
+  background: transparent !important;
+  border: 1px solid var(--bs-primary) !important;
+  color: var(--bs-primary) !important;
+  border-radius: var(--bs-radius-button);
+  transition: all var(--bs-transition-base);
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-color: var(--bs-primary-light) !important;
+    color: var(--bs-primary-light) !important;
+  }
+}
+
+// 图标按钮
+@mixin iconButton {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bs-bg-dark);
+  border: 1px solid var(--bs-border);
+  color: var(--bs-text-secondary);
+  transition: all var(--bs-transition-base);
+  cursor: pointer;
+  
+  &:hover {
+    background: var(--bs-bg-dark-hover);
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    transform: scale(1.05);
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+// =====================================================
+// 按钮类定义
+// =====================================================
+
+// 主要按钮
+.bs-btn-primary {
+  @include gradientButton;
+}
+
+// 次要按钮
+.bs-btn-secondary {
+  @include secondaryButton;
+}
+
+// 图标按钮
+.bs-btn-icon {
+  @include iconButton;
+}
+
+// 脉冲动画按钮
+.bs-btn-pulse {
+  position: relative;
+  overflow: hidden;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+  }
+  
+  &:active::after {
+    width: 300px;
+    height: 300px;
+  }
+}
+
+// 成功按钮
+.bs-btn-success {
+  background: linear-gradient(135deg, var(--bs-success), #22C55E) !important;
+  border: none !important;
+  color: white !important;
+  
+  &:hover {
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+  }
+}
+
+// 警告按钮
+.bs-btn-warning {
+  background: linear-gradient(135deg, var(--bs-warning), #F59E0B) !important;
+  border: none !important;
+  color: #1F2937 !important;
+  
+  &:hover {
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+  }
+}
+
+// 危险按钮
+.bs-btn-danger {
+  background: linear-gradient(135deg, var(--bs-error), #EF4444) !important;
+  border: none !important;
+  color: white !important;
+  
+  &:hover {
+    box-shadow: 0 0 20px rgba(248, 113, 113, 0.3);
+  }
+}
+
+// 信息按钮
+.bs-btn-info {
+  background: linear-gradient(135deg, var(--bs-info), #3B82F6) !important;
+  border: none !important;
+  color: white !important;
+  
+  &:hover {
+    box-shadow: 0 0 20px rgba(96, 165, 250, 0.3);
+  }
+}
+
+// AI 强调色按钮
+.bs-btn-accent {
+  background: linear-gradient(135deg, var(--bs-accent), var(--accent-light)) !important;
+  border: none !important;
+  color: white !important;
+  
+  &:hover {
+    box-shadow: var(--bs-shadow-glow-accent);
+  }
+}
+
+// =====================================================
+// Element Plus 按钮覆盖
+// =====================================================
+
+// 主要按钮
+.el-button--primary {
+  @include gradientButton;
+}
+
+// 次要按钮
+.el-button--primary.is-plain {
+  @include secondaryButton;
+}
+
+// 文字按钮
+.el-button--text {
+  color: var(--bs-primary) !important;
+  
+  &:hover {
+    color: var(--bs-primary-light) !important;
+    background: transparent !important;
+  }
+}
+
+// 成功按钮
+.el-button--success {
+  background: linear-gradient(135deg, var(--bs-success), #22C55E) !important;
+  border-color: var(--bs-success) !important;
+  
+  &:hover {
+    background: linear-gradient(135deg, #22C55E, var(--bs-success)) !important;
+    border-color: #22C55E !important;
+  }
+}
+
+// 警告按钮
+.el-button--warning {
+  background: linear-gradient(135deg, var(--bs-warning), #F59E0B) !important;
+  border-color: var(--bs-warning) !important;
+  color: #1F2937 !important;
+}
+
+// 危险按钮
+.el-button--danger {
+  background: linear-gradient(135deg, var(--bs-error), #EF4444) !important;
+  border-color: var(--bs-error) !important;
+  color: #fff !important;
+
+  &.is-plain {
+    background: transparent !important;
+    border-color: var(--el-color-danger, var(--bs-error)) !important;
+    color: var(--el-color-danger, var(--bs-error)) !important;
+    &:hover {
+      background: rgba(239, 68, 68, 0.1) !important;
+      border-color: var(--el-color-danger, var(--bs-error)) !important;
+      color: var(--el-color-danger, var(--bs-error)) !important;
+    }
+  }
+
+  &.is-link {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--el-color-danger, var(--bs-error)) !important;
+    &:hover {
+      color: var(--el-color-danger-light-3, #fca5a5) !important;
+    }
+  }
+}
+
+// 信息按钮
+.el-button--info {
+  background: linear-gradient(135deg, var(--bs-info), #3B82F6) !important;
+  border-color: var(--bs-info) !important;
+}
+
+// =====================================================
+// 按钮尺寸
+// =====================================================
+.el-button--large {
+  padding: 12px 24px;
+  font-size: var(--bs-font-md);
+}
+
+.el-button--small {
+  padding: 6px 12px;
+  font-size: var(--bs-font-xs);
+}
+
+.el-button--mini {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+// =====================================================
+// 圆形按钮
+// =====================================================
+.el-button--circle {
+  border-radius: 50% !important;
+}

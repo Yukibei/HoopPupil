@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.match.mapper.BballShotChartMapper">
+
+    <resultMap type="BballShotChart" id="BballShotChartResult">
+        <result property="shotId"       column="shot_id"       />
+        <result property="playerId"     column="player_id"     />
+        <result property="matchId"      column="match_id"      />
+        <result property="season"       column="season"        />
+        <result property="zoneCode"     column="zone_code"     />
+        <result property="fgMade"       column="fg_made"       />
+        <result property="fgAttempted"  column="fg_attempted"  />
+        <result property="delFlag"      column="del_flag"      />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+    </resultMap>
+
+    <sql id="selectBballShotChartVo">
+        select shot_id, player_id, match_id, season, zone_code, fg_made, fg_attempted,
+               del_flag, create_by, create_time, update_by, update_time
+        from bball_shot_chart
+    </sql>
+
+    <select id="selectBballShotChartList" parameterType="BballShotChart" resultMap="BballShotChartResult">
+        <include refid="selectBballShotChartVo"/>
+        <where>
+            <if test="playerId != null"> and player_id = #{playerId}</if>
+            <if test="matchId != null"> and match_id = #{matchId}</if>
+            <if test="season != null and season != ''"> and season = #{season}</if>
+            <if test="zoneCode != null and zoneCode != ''"> and zone_code = #{zoneCode}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBballShotChartByShotId" parameterType="Long" resultMap="BballShotChartResult">
+        <include refid="selectBballShotChartVo"/>
+        where shot_id = #{shotId}
+    </select>
+
+    <!-- 按区域汇总：前端热力图用，返回每个zone_code的总命中/总出手 -->
+    <select id="selectZoneSummary" parameterType="BballShotChart" resultMap="BballShotChartResult">
+        select null as shot_id, player_id, null as match_id, season, zone_code,
+               SUM(fg_made) as fg_made, SUM(fg_attempted) as fg_attempted,
+               '0' as del_flag, '' as create_by, null as create_time, '' as update_by, null as update_time
+        from bball_shot_chart
+        <where>
+            <if test="playerId != null"> and player_id = #{playerId}</if>
+            <if test="season != null and season != ''"> and season = #{season}</if>
+            and del_flag = '0'
+        </where>
+        group by player_id, season, zone_code
+        order by zone_code
+    </select>
+
+    <insert id="insertBballShotChart" parameterType="BballShotChart" useGeneratedKeys="true" keyProperty="shotId">
+        insert into bball_shot_chart
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="playerId != null">player_id,</if>
+            <if test="matchId != null">match_id,</if>
+            <if test="season != null">season,</if>
+            <if test="zoneCode != null">zone_code,</if>
+            <if test="fgMade != null">fg_made,</if>
+            <if test="fgAttempted != null">fg_attempted,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="playerId != null">#{playerId},</if>
+            <if test="matchId != null">#{matchId},</if>
+            <if test="season != null">#{season},</if>
+            <if test="zoneCode != null">#{zoneCode},</if>
+            <if test="fgMade != null">#{fgMade},</if>
+            <if test="fgAttempted != null">#{fgAttempted},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 批量新增（一场比赛录入多个区域数据时使用） -->
+    <insert id="batchInsertBballShotChart" parameterType="java.util.List">
+        insert into bball_shot_chart (player_id, match_id, season, zone_code, fg_made, fg_attempted, del_flag, create_by, create_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.playerId}, #{item.matchId}, #{item.season}, #{item.zoneCode},
+             #{item.fgMade}, #{item.fgAttempted}, '0', #{item.createBy}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <update id="updateBballShotChart" parameterType="BballShotChart">
+        update bball_shot_chart
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="playerId != null">player_id = #{playerId},</if>
+            <if test="matchId != null">match_id = #{matchId},</if>
+            <if test="season != null">season = #{season},</if>
+            <if test="zoneCode != null">zone_code = #{zoneCode},</if>
+            <if test="fgMade != null">fg_made = #{fgMade},</if>
+            <if test="fgAttempted != null">fg_attempted = #{fgAttempted},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where shot_id = #{shotId}
+    </update>
+
+    <delete id="deleteBballShotChartByShotId" parameterType="Long">
+        delete from bball_shot_chart where shot_id = #{shotId}
+    </delete>
+
+    <delete id="deleteBballShotChartByShotIds" parameterType="String">
+        delete from bball_shot_chart where shot_id in
+        <foreach item="shotId" collection="array" open="(" separator="," close=")">
+            #{shotId}
+        </foreach>
+    </delete>
+
+    <select id="countByMatchAndPlayer" resultType="java.lang.Long">
+        select count(1)
+        from bball_shot_chart
+        where match_id = #{matchId}
+          and player_id = #{playerId}
+          and del_flag = '0'
+    </select>
+
+    <!-- 【阶段五新增】热力图聚合查询：按zone_code分组，支持matchId筛选 -->
+    <select id="selectHeatmapZones" parameterType="BballShotChart" resultMap="BballShotChartResult">
+        select null as shot_id, sc.player_id as player_id, null as match_id, null as season, sc.zone_code as zone_code,
+               SUM(sc.fg_made) as fg_made, SUM(sc.fg_attempted) as fg_attempted,
+               '0' as del_flag, '' as create_by, null as create_time, '' as update_by, null as update_time
+        from bball_shot_chart sc
+        <if test="params != null and params.teamId != null">
+            inner join bball_match bm on bm.match_id = sc.match_id and bm.del_flag = '0'
+        </if>
+        <where>
+            <if test="playerId != null"> and sc.player_id = #{playerId}</if>
+            <if test="season != null and season != ''"> and sc.season = #{season}</if>
+            <if test="matchId != null"> and sc.match_id = #{matchId}</if>
+            <if test="params != null and params.teamId != null">
+                and (bm.home_team_id = #{params.teamId} or bm.away_team_id = #{params.teamId})
+            </if>
+            and sc.del_flag = '0'
+        </where>
+        group by sc.player_id, sc.zone_code
+        order by sc.zone_code
+    </select>
+</mapper>

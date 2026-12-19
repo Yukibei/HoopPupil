@@ -1,0 +1,83 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.training-empty-card {
+  @include ios.surface-card(var(--surface-card-strong, rgba(255, 255, 255, 0.94)), 28rpx);
+
+  margin-top: 18rpx;
+  padding: 26rpx 24rpx;
+  background: rgba(248, 250, 252, 0.9);
+  text-align: left;
+}
+
+.training-empty-card--feedback {
+  background: linear-gradient(180deg, rgba(8, 70, 237, 0.05), rgba(121, 223, 255, 0.08));
+}
+
+.training-empty-card__icon {
+  font-size: 28rpx;
+  color: #2453ff;
+}
+
+.training-empty-card__title,
+.training-empty-card__desc {
+  display: block;
+}
+
+.training-empty-card__title {
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #10223d;
+}
+
+.training-empty-card__desc {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #64748b;
+}
+
+.training-quick-link-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.training-quick-link {
+  display: flex;
+  gap: 14rpx;
+  align-items: flex-start;
+  padding: 22rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18rpx 42rpx rgba(15, 23, 42, 0.06);
+}
+
+.training-quick-link__icon {
+  flex: none;
+  font-size: 28rpx;
+  color: #2453ff;
+}
+
+.training-quick-link__copy {
+  min-width: 0;
+}
+
+.training-quick-link__title,
+.training-quick-link__desc {
+  display: block;
+}
+
+.training-quick-link__title {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #10223d;
+}
+
+.training-quick-link__desc {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #64748b;
+}

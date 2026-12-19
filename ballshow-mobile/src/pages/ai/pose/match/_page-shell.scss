@@ -1,0 +1,272 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.match-hero__toolbar,
+.match-hero__badge,
+.match-hero__overview,
+.match-hero__summary-row,
+.pose-match-header-action,
+.match-hero__cta,
+.match-hero__cta-row {
+  display: flex;
+}
+
+.match-hero__badge,
+.match-hero__summary-row,
+.pose-match-header-action,
+.match-hero__cta {
+  align-items: center;
+}
+
+.match-hero__summary-card,
+.match-hero__summary-row--block,
+.match-hero__summary-row--block .match-hero__summary-label,
+.match-hero__summary-row--block .match-hero__summary-text {
+  min-width: 0;
+}
+
+.match-hero__score-eyebrow,
+.match-hero__score-value,
+.match-hero__score-desc,
+.match-hero__summary-label,
+.match-hero__summary-value,
+.match-hero__summary-text {
+  display: block;
+}
+
+.pose-match-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(132, 154, 255, 0.24), transparent 22%),
+    radial-gradient(circle at 12% 10%, rgba(50, 81, 197, 0.14), transparent 26%),
+    linear-gradient(180deg, #f5f6f7 0%, #eef1f5 36%, #edf0f3 100%);
+}
+
+.pose-match-header-action {
+  @include ios.press-feedback();
+
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.08);
+  color: #3251c5;
+}
+
+.pose-match-header-action--ghost {
+  color: #5b6f94;
+}
+
+.pose-match-header-action__icon {
+  font-size: 30rpx;
+}
+
+.pose-match-page__shell :deep(.feature-page) {
+  min-height: 100vh;
+  padding: calc(126rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 22rpx 48rpx;
+  background: transparent;
+}
+
+/* #ifdef APP-PLUS */
+.pose-match-page__shell :deep(.feature-page) {
+  padding-top: calc(56rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+}
+/* #endif */
+
+.pose-match-page__shell :deep(.feature-page__hero) {
+  border-color: rgba(15, 23, 42, 0.05);
+  background:
+    linear-gradient(135deg, #3251c5 0%, #4d6bde 48%, #849aff 100%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(50, 81, 197, 0.25);
+}
+
+.pose-match-page__shell :deep(.feature-page__hero::after) {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.18), transparent 35%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0));
+}
+
+.pose-match-page__shell :deep(.feature-page__hero::before) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pose-match-page__shell :deep(.feature-page__eyebrow) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.pose-match-page__shell :deep(.feature-page__title),
+.pose-match-page__shell :deep(.feature-page__desc),
+.pose-match-page__shell :deep(.workbench-page-shell__footnote) {
+  color: #ffffff;
+}
+
+.pose-match-page__shell :deep(.feature-page__desc) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.pose-match-page__shell :deep(.feature-page__hero-footer) {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.pose-match-page__shell :deep(.metric-strip--inverse .metric-strip__item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.pose-match-page__shell :deep(.metric-strip--inverse .metric-strip__value),
+.pose-match-page__shell :deep(.metric-strip--inverse .metric-strip__label),
+.pose-match-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: #ffffff;
+}
+
+.pose-match-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.match-hero__toolbar {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.match-hero__badge {
+  gap: 10rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+  backdrop-filter: blur(16rpx);
+}
+
+.match-hero__badge--ghost {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.match-hero__badge-icon {
+  font-size: 20rpx;
+}
+
+.match-hero__overview {
+  gap: 16rpx;
+}
+
+.match-hero__overview--single {
+  display: block;
+}
+
+.match-hero__score-card,
+.match-hero__summary-card {
+  padding: 22rpx;
+  border-radius: 32rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16rpx);
+}
+
+.match-hero__score-card {
+  flex: none;
+  width: 210rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.match-hero__summary-card {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.match-hero__summary-card--wide {
+  width: 100%;
+}
+
+.match-hero__score-eyebrow,
+.match-hero__summary-label {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.match-hero__score-value {
+  margin-top: 12rpx;
+  font-size: 76rpx;
+  font-weight: 800;
+  line-height: 0.94;
+  color: #79dfff;
+}
+
+.match-hero__score-desc {
+  margin-top: 18rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.match-hero__summary-row {
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.match-hero__summary-row + .match-hero__summary-row {
+  margin-top: 16rpx;
+}
+
+.match-hero__summary-row--block {
+  display: block;
+}
+
+.match-hero__summary-value,
+.match-hero__summary-text {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.62;
+  color: #ffffff;
+}
+
+.match-hero__summary-value--soft {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.match-hero__cta-row {
+  margin-top: 18rpx;
+  justify-content: center;
+}
+
+.match-hero__cta {
+  @include ios.press-feedback();
+
+  justify-content: center;
+  gap: 12rpx;
+  width: 100%;
+  min-height: 72rpx;
+  padding: 0 20rpx;
+  border-radius: 20rpx;
+  background: rgba(255, 255, 255, 0.92);
+  color: #3251c5;
+  font-size: 22rpx;
+  font-weight: 800;
+  box-shadow: 0 16rpx 32rpx rgba(28, 47, 111, 0.14);
+}
+
+.match-hero__cta::after {
+  border: none;
+}
+
+.match-hero__cta-icon {
+  font-size: 18rpx;
+}
+
+.match-state-wrap {
+  margin-top: 18rpx;
+}

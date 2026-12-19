@@ -1,0 +1,280 @@
+@use './LobsterFloatingEntryMotion';
+
+.lobster-entry {
+  position: fixed;
+  z-index: 118;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104rpx;
+  height: 104rpx;
+  overflow: hidden;
+  border: 2rpx solid rgba(255, 255, 255, 0.74);
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18rpx 34rpx rgba(15, 23, 42, 0.1);
+  backdrop-filter: blur(24rpx);
+  transition: width 180ms ease, transform 160ms ease, background 180ms ease;
+}
+
+.lobster-entry:active {
+  transform: scale(0.96);
+}
+
+.lobster-entry--expanded {
+  width: min(360rpx, calc(100vw - 56rpx));
+  justify-content: flex-start;
+  gap: 16rpx;
+  padding: 0 24rpx;
+}
+
+.lobster-entry--thinking,
+.lobster-entry--acting,
+.lobster-entry--confirming {
+  background: rgba(245, 249, 255, 0.94);
+  border-color: rgba(8, 70, 237, 0.16);
+  box-shadow:
+    0 18rpx 34rpx rgba(15, 23, 42, 0.1),
+    0 0 0 8rpx rgba(8, 70, 237, 0.05);
+}
+
+.lobster-entry--failed {
+  border-color: rgba(239, 68, 68, 0.2);
+  animation: lobster-failed-flash 620ms ease both;
+}
+
+.lobster-entry--idle .lobster-entry__halo {
+  animation: lobster-idle-pulse 2400ms ease-in-out infinite;
+}
+
+.lobster-entry--idle .lobster-entry__orb {
+  animation: lobster-orb-float 2600ms ease-in-out infinite;
+}
+
+.lobster-entry--idle .lobster-entry__shine {
+  animation: lobster-shine-drift 3600ms ease-in-out infinite;
+}
+
+.lobster-entry--input .lobster-entry__core {
+  animation: lobster-core-breathe 1600ms ease-in-out infinite;
+}
+
+.lobster-entry--input .lobster-entry__voice-ring--a {
+  animation: lobster-voice-ring 1450ms ease-out infinite;
+}
+
+.lobster-entry--input .lobster-entry__voice-ring--b {
+  animation: lobster-voice-ring 1450ms ease-out 420ms infinite;
+}
+
+.lobster-entry--thinking .lobster-entry__dot--a,
+.lobster-entry--thinking .lobster-entry__dot--b {
+  animation: lobster-eye-think 880ms ease-in-out infinite alternate;
+}
+
+.lobster-entry--thinking .lobster-entry__spark {
+  animation: lobster-spark-orbit 1200ms ease-in-out infinite;
+}
+
+.lobster-entry--acting .lobster-entry__sweep {
+  animation: lobster-sweep 1200ms ease-in-out infinite;
+}
+
+.lobster-entry--acting .lobster-entry__core {
+  animation: lobster-core-breathe 900ms ease-in-out infinite;
+}
+
+.lobster-entry--thinking .lobster-entry__control-bar,
+.lobster-entry--acting .lobster-entry__control-bar,
+.lobster-entry--confirming .lobster-entry__control-bar {
+  animation: lobster-control-equalizer 820ms ease-in-out infinite;
+}
+
+.lobster-entry--thinking .lobster-entry__control-bar--b,
+.lobster-entry--acting .lobster-entry__control-bar--b,
+.lobster-entry--confirming .lobster-entry__control-bar--b {
+  animation-delay: 120ms;
+}
+
+.lobster-entry--thinking .lobster-entry__control-bar--c,
+.lobster-entry--acting .lobster-entry__control-bar--c,
+.lobster-entry--confirming .lobster-entry__control-bar--c {
+  animation-delay: 240ms;
+}
+
+.lobster-entry--done .lobster-entry__halo {
+  animation: lobster-done-glow 1100ms ease both;
+}
+
+.lobster-entry--done .lobster-entry__orb {
+  animation: lobster-done-bounce 520ms ease both;
+}
+
+.lobster-entry__halo,
+.lobster-entry__sweep,
+.lobster-entry__voice-ring {
+  position: absolute;
+  pointer-events: none;
+}
+
+.lobster-entry__halo {
+  inset: -8rpx;
+  border: 2rpx solid rgba(84, 194, 255, 0.18);
+  border-radius: inherit;
+  opacity: 0;
+}
+
+.lobster-entry__sweep {
+  top: -20%;
+  bottom: -20%;
+  left: -45%;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  opacity: 0;
+  transform: skewX(-18deg);
+}
+
+.lobster-entry__voice-ring {
+  inset: 10rpx;
+  border: 2rpx solid rgba(84, 194, 255, 0.2);
+  border-radius: 999rpx;
+  opacity: 0;
+}
+
+.lobster-entry__orb {
+  position: relative;
+  flex: 0 0 auto;
+  width: 70rpx;
+  height: 60rpx;
+  overflow: hidden;
+  border-radius: 54% 46% 50% 50% / 56% 56% 44% 44%;
+  background:
+    radial-gradient(circle at 34% 20%, rgba(255, 255, 255, 0.82) 0 13%, transparent 31%),
+    radial-gradient(circle at 64% 72%, rgba(60, 148, 255, 0.18) 0 18%, transparent 42%),
+    linear-gradient(145deg, rgba(224, 247, 255, 0.88), rgba(131, 221, 255, 0.58));
+  box-shadow: inset 0 -7rpx 12rpx rgba(40, 128, 220, 0.12);
+  transform-origin: 50% 58%;
+}
+
+.lobster-entry__core {
+  position: absolute;
+  inset: 8rpx 9rpx 8rpx;
+  border-radius: 50% 50% 49% 51% / 54% 54% 46% 46%;
+  background:
+    radial-gradient(circle at 34% 20%, rgba(255, 255, 255, 0.62) 0 12%, transparent 28%),
+    radial-gradient(circle at 68% 75%, rgba(36, 126, 255, 0.16) 0 19%, transparent 42%),
+    linear-gradient(180deg, #8fe6ff 0%, #43c7f5 64%, #2ba7eb 100%);
+  box-shadow:
+    inset 0 8rpx 14rpx rgba(255, 255, 255, 0.34),
+    inset 0 -8rpx 12rpx rgba(24, 105, 205, 0.16);
+  transform-origin: center;
+}
+
+.lobster-entry__shine {
+  position: absolute;
+  top: 12rpx;
+  left: 19rpx;
+  z-index: 1;
+  width: 18rpx;
+  height: 9rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.82);
+  transform: rotate(-22deg);
+}
+
+.lobster-entry__dot {
+  position: absolute;
+  top: 24rpx;
+  z-index: 1;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  box-shadow: 0 0 0 2rpx rgba(37, 134, 220, 0.12);
+  transform-origin: center;
+  animation: lobster-eye-blink 4200ms ease-in-out infinite;
+}
+
+.lobster-entry__dot--a {
+  left: 23rpx;
+}
+
+.lobster-entry__dot--b {
+  right: 23rpx;
+}
+
+.lobster-entry__spark {
+  position: absolute;
+  z-index: 1;
+  width: 6rpx;
+  height: 6rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 0 8rpx rgba(102, 211, 255, 0.24);
+  opacity: 0;
+}
+
+.lobster-entry__spark--a {
+  top: 14rpx;
+  right: 18rpx;
+}
+
+.lobster-entry__spark--b {
+  right: 26rpx;
+  bottom: 14rpx;
+  animation-delay: 260ms;
+}
+
+.lobster-entry__control {
+  position: absolute;
+  right: 14rpx;
+  bottom: 12rpx;
+  display: flex;
+  align-items: flex-end;
+  gap: 3rpx;
+  height: 18rpx;
+  padding: 4rpx 5rpx;
+  border-radius: 999rpx;
+  background: rgba(8, 70, 237, 0.12);
+}
+
+.lobster-entry--expanded .lobster-entry__control {
+  left: 70rpx;
+  right: auto;
+}
+
+.lobster-entry__control-bar {
+  width: 4rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: #0846ed;
+  opacity: 0.82;
+}
+
+.lobster-entry__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--app-ink, #10223d);
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobster-entry,
+  .lobster-entry__halo,
+  .lobster-entry__sweep,
+  .lobster-entry__voice-ring,
+  .lobster-entry__orb,
+  .lobster-entry__core,
+  .lobster-entry__dot,
+  .lobster-entry__shine,
+  .lobster-entry__spark {
+    animation: none !important;
+    transition: none !important;
+  }
+}

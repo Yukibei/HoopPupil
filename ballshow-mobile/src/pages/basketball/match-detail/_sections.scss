@@ -1,0 +1,242 @@
+.match-detail-section,
+.match-detail-section__head,
+.match-player-grid,
+.match-player-card__head,
+.match-compare-row__top,
+.match-compare-row__bars,
+.match-detail-actions,
+.match-detail-notes__item {
+  display: flex;
+}
+
+.match-detail-section {
+  margin-top: 34rpx;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.match-detail-section__head,
+.match-player-card__head,
+.match-compare-row__top {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.match-detail-section__title {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #20242d;
+}
+
+.match-detail-section__meta {
+  font-size: 14rpx;
+  color: #98a1b3;
+}
+
+.match-trend-card,
+.match-compare-card,
+.match-detail-notes {
+  padding: 24rpx;
+  border-radius: 32rpx;
+  background: #ffffff;
+  box-shadow: 0 18rpx 34rpx rgba(0, 47, 167, 0.05);
+}
+
+.match-trend-card__svg {
+  width: 100%;
+  height: 180rpx;
+}
+
+.match-trend-card__path {
+  fill: none;
+  stroke: #20242d;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.match-trend-card__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12rpx;
+  font-size: 12rpx;
+  font-weight: 700;
+  color: #9aa1b2;
+}
+
+.match-player-grid {
+  gap: 14rpx;
+}
+
+.match-player-column {
+  flex: 1;
+  min-width: 0;
+}
+
+.match-player-column__eyebrow,
+.match-player-card__name,
+.match-player-card__tag,
+.match-player-card__meta,
+.match-compare-row__value,
+.match-compare-row__label,
+.match-detail-notes__text {
+  display: block;
+}
+
+.match-player-column__eyebrow {
+  margin-bottom: 10rpx;
+  font-size: 12rpx;
+  font-weight: 800;
+  color: #3251c5;
+}
+
+.match-player-card {
+  padding: 20rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  box-shadow: 0 14rpx 26rpx rgba(15, 23, 42, 0.04);
+}
+
+.match-player-card + .match-player-card {
+  margin-top: 10rpx;
+}
+
+.match-player-card--home {
+  border-left: 8rpx solid #3251c5;
+}
+
+.match-player-card__name {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #20242d;
+}
+
+.match-player-card__tag {
+  font-size: 12rpx;
+  color: #98a1b3;
+}
+
+.match-player-card__meta {
+  margin-top: 10rpx;
+  font-size: 16rpx;
+  line-height: 1.6;
+  color: #677182;
+}
+
+.match-compare-row + .match-compare-row {
+  margin-top: 18rpx;
+}
+
+.match-compare-row__value {
+  width: 72rpx;
+  font-size: 20rpx;
+  font-weight: 900;
+  color: #20242d;
+}
+
+.match-compare-row__value--away {
+  text-align: right;
+}
+
+.match-compare-row__label {
+  flex: 1;
+  text-align: center;
+  font-size: 16rpx;
+  font-weight: 700;
+  color: #677182;
+}
+
+.match-compare-row__bars {
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 10rpx;
+}
+
+.match-compare-row__bar-shell {
+  flex: 1;
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #edf0f5;
+  overflow: hidden;
+}
+
+.match-compare-row__bar-shell--away {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.match-compare-row__bar {
+  height: 100%;
+  border-radius: 999rpx;
+}
+
+.match-compare-row__bar--home {
+  background: #3251c5;
+}
+
+.match-compare-row__bar--away {
+  background: #111827;
+}
+
+.match-compare-row__divider {
+  width: 2rpx;
+  height: 18rpx;
+  border-radius: 999rpx;
+  background: #d6dbe5;
+}
+
+.match-detail-actions {
+  gap: 12rpx;
+  flex-wrap: wrap;
+  margin-top: 30rpx;
+}
+
+.match-detail-actions__button {
+  min-height: 82rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: #3251c5;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.match-detail-actions__button::after {
+  border: none;
+}
+
+.match-detail-actions__button--ghost {
+  background: rgba(50, 81, 197, 0.08);
+  color: #3251c5;
+}
+
+.match-detail-actions__button[disabled] {
+  opacity: 0.46;
+}
+
+.match-detail-notes {
+  margin-top: 18rpx;
+}
+
+.match-detail-notes__item + .match-detail-notes__item {
+  margin-top: 12rpx;
+}
+
+.match-detail-notes__item {
+  align-items: flex-start;
+  gap: 12rpx;
+}
+
+.match-detail-notes__dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 10rpx;
+  border-radius: 999rpx;
+  background: #3251c5;
+  flex: none;
+}
+
+.match-detail-notes__text {
+  font-size: 18rpx;
+  line-height: 1.7;
+  color: #677182;
+}

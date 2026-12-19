@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.player.mapper.BballUserProfileMapper">
+
+    <resultMap type="BballUserProfile" id="BballUserProfileResult">
+        <result property="profileId"         column="profile_id"         />
+        <result property="userId"            column="user_id"            />
+        <result property="favoriteTeamId"    column="favorite_team_id"   />
+        <result property="favoritePlayerId"  column="favorite_player_id" />
+        <result property="bio"               column="bio"                />
+        <result property="preferredPosition" column="preferred_position" />
+        <result property="skillLevel"        column="skill_level"        />
+        <result property="avatarFrame"       column="avatar_frame"       />
+        <result property="portraitUrl"       column="portrait_url"       />
+        <result property="height"           column="height"             />
+        <result property="weight"           column="weight"             />
+        <result property="yearsPlaying"     column="years_playing"       />
+        <result property="totalSearches"     column="total_searches"     />
+        <result property="lastSearchTime"    column="last_search_time"   />
+        <result property="delFlag"           column="del_flag"           />
+        <result property="createBy"          column="create_by"          />
+        <result property="createTime"        column="create_time"        />
+        <result property="updateBy"          column="update_by"          />
+        <result property="updateTime"        column="update_time"        />
+        <result property="remark"            column="remark"             />
+    </resultMap>
+
+    <sql id="selectBballUserProfileVo">
+        select profile_id, user_id, favorite_team_id, favorite_player_id, bio, preferred_position,
+               skill_level, avatar_frame, portrait_url, height, weight, years_playing, total_searches, last_search_time,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_user_profile
+    </sql>
+
+    <select id="selectBballUserProfileList" parameterType="BballUserProfile" resultMap="BballUserProfileResult">
+        <include refid="selectBballUserProfileVo"/>
+        <where>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="preferredPosition != null and preferredPosition != ''"> and preferred_position = #{preferredPosition}</if>
+            <if test="skillLevel != null and skillLevel != ''"> and skill_level = #{skillLevel}</if>
+        </where>
+    </select>
+
+    <select id="selectBballUserProfileByProfileId" parameterType="Long" resultMap="BballUserProfileResult">
+        <include refid="selectBballUserProfileVo"/>
+        where profile_id = #{profileId}
+    </select>
+
+    <select id="selectBballUserProfileByUserId" parameterType="Long" resultMap="BballUserProfileResult">
+        <include refid="selectBballUserProfileVo"/>
+        where user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBballUserProfile" parameterType="BballUserProfile" useGeneratedKeys="true" keyProperty="profileId">
+        insert into bball_user_profile
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="favoriteTeamId != null">favorite_team_id,</if>
+            <if test="favoritePlayerId != null">favorite_player_id,</if>
+            <if test="bio != null">bio,</if>
+            <if test="preferredPosition != null">preferred_position,</if>
+            <if test="skillLevel != null">skill_level,</if>
+            <if test="avatarFrame != null">avatar_frame,</if>
+            <if test="portraitUrl != null">portrait_url,</if>
+            <if test="height != null">height,</if>
+            <if test="weight != null">weight,</if>
+            <if test="yearsPlaying != null">years_playing,</if>
+            <if test="totalSearches != null">total_searches,</if>
+            <if test="lastSearchTime != null">last_search_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="favoriteTeamId != null">#{favoriteTeamId},</if>
+            <if test="favoritePlayerId != null">#{favoritePlayerId},</if>
+            <if test="bio != null">#{bio},</if>
+            <if test="preferredPosition != null">#{preferredPosition},</if>
+            <if test="skillLevel != null">#{skillLevel},</if>
+            <if test="avatarFrame != null">#{avatarFrame},</if>
+            <if test="portraitUrl != null">#{portraitUrl},</if>
+            <if test="height != null">#{height},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="yearsPlaying != null">#{yearsPlaying},</if>
+            <if test="totalSearches != null">#{totalSearches},</if>
+            <if test="lastSearchTime != null">#{lastSearchTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballUserProfile" parameterType="BballUserProfile">
+        update bball_user_profile
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="favoriteTeamId != null">favorite_team_id = #{favoriteTeamId},</if>
+            <if test="favoritePlayerId != null">favorite_player_id = #{favoritePlayerId},</if>
+            <if test="bio != null">bio = #{bio},</if>
+            <if test="preferredPosition != null">preferred_position = #{preferredPosition},</if>
+            <if test="skillLevel != null">skill_level = #{skillLevel},</if>
+            <if test="avatarFrame != null">avatar_frame = #{avatarFrame},</if>
+            <if test="portraitUrl != null">portrait_url = #{portraitUrl},</if>
+            height = #{height},
+            weight = #{weight},
+            years_playing = #{yearsPlaying},
+            <if test="totalSearches != null">total_searches = #{totalSearches},</if>
+            <if test="lastSearchTime != null">last_search_time = #{lastSearchTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where user_id = #{userId}
+    </update>
+
+    <!-- 增加检索次数 -->
+    <update id="incrementTotalSearches" parameterType="Long">
+        update bball_user_profile
+        set total_searches = total_searches + 1,
+            last_search_time = NOW()
+        where user_id = #{userId} and del_flag = '0'
+    </update>
+
+    <delete id="deleteBballUserProfileByProfileId" parameterType="Long">
+        delete from bball_user_profile where profile_id = #{profileId}
+    </delete>
+
+    <delete id="deleteBballUserProfileByProfileIds" parameterType="String">
+        delete from bball_user_profile where profile_id in
+        <foreach item="profileId" collection="array" open="(" separator="," close=")">
+            #{profileId}
+        </foreach>
+    </delete>
+</mapper>

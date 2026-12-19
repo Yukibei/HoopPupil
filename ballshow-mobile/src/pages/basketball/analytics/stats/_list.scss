@@ -1,0 +1,150 @@
+.basketball-leaderboard-panel {
+  position: relative;
+  margin-top: 24rpx;
+  overflow: hidden;
+  border-radius: 34rpx;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f8fc 100%);
+  box-shadow: 0 20rpx 40rpx rgba(15, 23, 42, 0.06);
+}
+
+.basketball-leaderboard-panel__head,
+.basketball-leaderboard-list__item,
+.basketball-leaderboard-list__name-row,
+.basketball-leaderboard-list__value-stack {
+  display: flex;
+}
+
+.basketball-leaderboard-panel__head,
+.basketball-leaderboard-list__item,
+.basketball-leaderboard-panel__empty {
+  padding-left: 28rpx;
+  padding-right: 28rpx;
+}
+
+.basketball-leaderboard-panel__head {
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24rpx;
+  padding-bottom: 22rpx;
+  border-bottom: 2rpx solid #edf0f3;
+}
+
+.basketball-leaderboard-panel__title {
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #20242d;
+}
+
+.basketball-leaderboard-panel__meta {
+  font-size: 18rpx;
+  color: #8a93a4;
+}
+
+.basketball-leaderboard-list__item {
+  align-items: stretch;
+  gap: 16rpx;
+  min-height: 132rpx;
+  padding-top: 18rpx;
+  padding-bottom: 18rpx;
+  border-bottom: 2rpx solid #edf0f3;
+}
+
+.basketball-leaderboard-list__item:last-child {
+  border-bottom: none;
+}
+
+.basketball-leaderboard-list__rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  min-height: 56rpx;
+  margin: auto 0;
+  border-radius: 18rpx;
+  background: #f3f6fb;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #5f6d82;
+  flex: none;
+}
+
+.basketball-leaderboard-list__avatar {
+  width: 72rpx;
+  height: 72rpx;
+  margin: auto 0;
+  border-radius: 22rpx;
+  overflow: hidden;
+  background: transparent;
+  flex: none;
+}
+
+.basketball-leaderboard-list__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.basketball-leaderboard-list__name-row {
+  align-items: baseline;
+  gap: 10rpx;
+  width: 100%;
+  min-width: 0;
+}
+
+.basketball-leaderboard-list__name {
+  min-width: 0;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #20242d;
+}
+
+.basketball-leaderboard-list__context {
+  max-width: 164rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14rpx;
+  font-weight: 700;
+  color: #8a93a4;
+}
+
+.basketball-leaderboard-list__supporting {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  line-height: 1.5;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-list__value-stack {
+  min-width: 96rpx;
+  flex: none;
+  margin-left: auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 4rpx;
+}
+
+.basketball-leaderboard-list__value {
+  flex: none;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 1;
+  color: #2040b8;
+  font-variant-numeric: tabular-nums;
+}
+
+.basketball-leaderboard-list__value-label {
+  font-size: 11rpx;
+  font-weight: 900;
+  letter-spacing: 1.2rpx;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-panel__empty {
+  padding-top: 26rpx;
+  padding-bottom: 26rpx;
+  font-size: 22rpx;
+  color: #7e8796;
+}

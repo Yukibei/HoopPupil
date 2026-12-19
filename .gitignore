@@ -1,0 +1,133 @@
+# === 构建产物 ===
+**/target/
+**/build/
+**/*.class
+**/*.jar
+**/*.war
+
+# === IDE ===
+**/.idea/
+**/*.iml
+**/.vscode/
+**/.settings/
+**/.project
+**/.classpath
+
+# === 前端 ===
+**/node_modules/
+**/dist/
+**/.env.local
+
+# === Python ===
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/venv/
+
+# === 大文件/压缩包（Gitee 100MB 限制）===
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# === AI 模型权重（通常几百MB~几GB）===
+*.pth
+*.pt
+*.bin
+*.onnx
+*.safetensors
+*.npy
+*.pdparams
+*.onnx.data
+*.onnx.*.data
+**/logs/
+
+# === 本地视频素材（不入版本库）===
+*.mp4
+!ballshow-front/BallShow/public/home-showcase/hooppupil.mp4
+
+# === 含模型权重的大型算法目录 ===
+TransReID-jike/
+
+# === 环境变量（含密钥，勿提交）===
+ballshow-reid-service/.env
+ballshow-back/BallShow/ballshow-admin/application-local.yml
+ballshow-back/BallShow/ballshow-admin/src/main/resources/application-local.yml
+ballshow-back/BallShow/application-local.yml
+
+# === 系统文件 ===
+.DS_Store
+Thumbs.db
+*.log
+
+# === 临时文件/调试产物 ===
+tmp/
+ballshow-reid-service/tmp*/
+*.bak
+.codex-fix/
+.spec-workflow/
+.m2/
+.cursor/
+
+# === U6 用户研究敏感本地材料 ===
+docs/交付物/U6/**/private/
+docs/交付物/U6/**/*identity-map*.csv
+docs/交付物/U6/**/*联系方式映射*.csv
+docs/交付物/U6/**/*录屏*
+docs/交付物/U6/**/*签字*
+*.local.csv
+
+# === 大型本地资料（模型、数据、素材，不入版本库）===
+TransReID-master_clean/
+content/BallShow-ReID/
+ballshow-reid-service/data/datasets/
+ballshow-reid-service/output/
+数据集/
+参考项目/
+文档/
+music/
+outputs/
+github-pinned-repos/
+paper-deliverables/
+
+# === AI 工具工作目录 ===
+.claude/
+.codex/
+.serena/
+.playwright-mcp/
+.cascade-memory.md
+
+# === 会话临时产物 ===
+findings.md
+progress.md
+task_plan.md
+P1-Pipeline-Plan.md
+gen_carousel.py
+admin-login-console.txt
+admin-login-network.txt
+admin-login-snapshot.md
+**/.env
+**/.env.*
+!**/.env.example
+**/.claude/
+**/.pytest_cache/
+**/discuss/
+**/tmp-reference/
+**/project.private.config.json
+**/.log.txt
+**/eval/
+**/doc/
+ballshow-reid-service/data/
+ballshow-mobile/img/
+!assets/videos/home.mp4
+!ballshow-front/BallShow/package-lock.json
+**/Jenkinsfile
+**/application-local*.yml
+**/sql/batch_process.py
+**/scripts/filter-basketball-coco.sh
+**/scripts/check_reid_runtime_m0.sh
+**/test_diagnose*.py
+**/test_court_mapping.py
+ballshow-mobile/README.md
+**/configs/service.yml
+**/configs/service.clipreid.example.yml

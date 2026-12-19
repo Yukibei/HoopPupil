@@ -1,0 +1,322 @@
+.assistant-chat-identity {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 0;
+  margin-left: -16rpx;
+}
+
+.assistant-chat-identity__avatar {
+  display: block;
+  width: 108rpx;
+  height: 108rpx;
+  flex: none;
+}
+
+.assistant-chat-identity__copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.assistant-chat-identity__name {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #111827;
+}
+
+.assistant-chat-identity__role {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.assistant-context-card {
+  padding: 18rpx;
+  border-radius: 24rpx;
+  background: rgba(255, 255, 255, 0.84);
+  border: 2rpx solid rgba(226, 232, 240, 0.8);
+}
+
+.assistant-context-card__plan {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #374151;
+}
+
+.assistant-context-card__actions {
+  display: grid;
+  gap: 12rpx;
+  margin-top: 14rpx;
+}
+
+.assistant-context-card__action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 18rpx;
+  background: #f8fafc;
+}
+
+.assistant-context-card__action-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.assistant-context-card__action-title {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.assistant-context-card__action-meta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: #6b7280;
+}
+
+.assistant-context-card__action-cta {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(50, 81, 197, 0.1);
+}
+
+.assistant-context-card__action-cta-text {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #3251c5;
+}
+
+.assistant-message-board {
+  border-radius: 32rpx;
+  padding: 22rpx 6rpx 0;
+}
+
+.assistant-message-board__body {
+  display: grid;
+  gap: 22rpx;
+}
+
+.assistant-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 0 2rpx 0 0;
+  margin-left: -16rpx;
+}
+
+.assistant-message--mine {
+  justify-content: flex-end;
+}
+
+.assistant-message__avatar {
+  display: block;
+  flex: none;
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.assistant-message__bubble {
+  max-width: calc(100% - 108rpx);
+  padding: 24rpx 28rpx;
+  border-radius: 32rpx 32rpx 32rpx 8rpx;
+  background: #3251c5;
+  color: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(50, 81, 197, 0.2);
+}
+
+.assistant-message__bubble--mine {
+  border-radius: 32rpx 32rpx 8rpx 32rpx;
+  background: #ffffff;
+  color: #1f2937;
+  border: 4rpx solid rgba(50, 81, 197, 0.08);
+  box-shadow: 0 10rpx 20rpx rgba(50, 81, 197, 0.04);
+}
+
+.assistant-message__text {
+  display: block;
+  font-size: 27rpx;
+  line-height: 1.7;
+  color: #ffffff;
+  white-space: pre-wrap;
+}
+
+.assistant-message__markdown {
+  display: grid;
+  gap: 14rpx;
+  color: #ffffff;
+}
+
+.assistant-md__heading {
+  display: block;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.assistant-md__heading--h1 {
+  font-size: 32rpx;
+}
+
+.assistant-md__heading--h2 {
+  font-size: 30rpx;
+}
+
+.assistant-md__heading--h3 {
+  font-size: 28rpx;
+}
+
+.assistant-md__paragraph,
+.assistant-md__list-text,
+.assistant-md__code-text {
+  display: block;
+  font-size: 27rpx;
+  line-height: 1.7;
+  color: #ffffff;
+}
+
+.assistant-md__list {
+  display: grid;
+  gap: 10rpx;
+}
+
+.assistant-md__list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+}
+
+.assistant-md__list-marker {
+  flex: none;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #ffffff;
+}
+
+.assistant-md__list-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.assistant-md__code-block {
+  display: grid;
+  gap: 10rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  background: rgba(15, 23, 42, 0.16);
+}
+
+.assistant-md__code-lang {
+  display: block;
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+  opacity: 0.8;
+}
+
+.assistant-md__code-text {
+  white-space: pre-wrap;
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+}
+
+.assistant-md__divider {
+  height: 2rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.assistant-md__strong {
+  font-weight: 800;
+}
+
+.assistant-md__em {
+  font-style: italic;
+}
+
+.assistant-md__inline-code {
+  padding: 4rpx 10rpx;
+  border-radius: 10rpx;
+  background: rgba(15, 23, 42, 0.14);
+  font-family: 'Cascadia Code', 'Consolas', monospace;
+  font-size: 24rpx;
+  color: #ffffff;
+}
+
+.assistant-message__bubble--mine .assistant-message__text,
+.assistant-message__bubble--mine .assistant-md__heading,
+.assistant-message__bubble--mine .assistant-md__paragraph,
+.assistant-message__bubble--mine .assistant-md__list-marker,
+.assistant-message__bubble--mine .assistant-md__list-text,
+.assistant-message__bubble--mine .assistant-md__code-text,
+.assistant-message__bubble--mine .assistant-md__code-lang,
+.assistant-message__bubble--mine .assistant-message__meta-text {
+  color: #1f2937;
+}
+
+.assistant-message__bubble--mine .assistant-md__code-block {
+  background: rgba(50, 81, 197, 0.08);
+}
+
+.assistant-message__bubble--mine .assistant-md__divider {
+  background: rgba(50, 81, 197, 0.16);
+}
+
+.assistant-message__bubble--mine .assistant-md__inline-code {
+  background: rgba(50, 81, 197, 0.1);
+  color: #1f2937;
+}
+
+.assistant-message__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+
+.assistant-message__meta-text {
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.assistant-message__bubble--mine .assistant-message__meta-text {
+  color: #9ca3af;
+}
+
+.assistant-message__error {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  color: #fecaca;
+}
+
+.assistant-followups {
+  padding-bottom: 10rpx;
+}
+
+.assistant-followups__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.assistant-followups__item {
+  padding: 16rpx 22rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2rpx solid rgba(226, 232, 240, 0.9);
+}
+
+.assistant-followups__item-text {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #3251c5;
+}

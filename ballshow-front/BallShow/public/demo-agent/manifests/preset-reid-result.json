@@ -1,0 +1,7 @@
+{
+  "segments": [
+    { "timeRange": "00:02-00:05", "confidence": 94.2 },
+    { "timeRange": "00:11-00:14", "confidence": 87.6 },
+    { "timeRange": "00:22-00:25", "confidence": 81.3 }
+  ]
+}

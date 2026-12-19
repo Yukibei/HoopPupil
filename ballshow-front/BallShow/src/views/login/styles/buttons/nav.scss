@@ -1,0 +1,25 @@
+/* From Uiverse.io by KhelVers */
+.button.is-nav {
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #292929;
+  background-color: #f4f4f4;
+  padding: 10px 20px;
+  border-radius: 50em;
+  border: 2px solid #d7d7d7;
+  box-shadow: 0 3px #737373;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.button.is-nav:hover {
+  background-color: #fff;
+  border-color: #ededed;
+}
+.button.is-nav:active {
+  position: relative;
+  top: 3px;
+  border-color: #b8b8b8;
+  box-shadow: none;
+}

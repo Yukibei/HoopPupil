@@ -1,0 +1,25 @@
+import { NativePoseResultPayload } from '../interface.uts'
+
+export type NativePoseResultEmitter = (payload: NativePoseResultPayload) => void
+
+let poseResultEmitter: NativePoseResultEmitter | null = null
+
+export const configureCamera2PoseEvents = (
+  nextPoseResultEmitter: NativePoseResultEmitter
+) => {
+  poseResultEmitter = nextPoseResultEmitter
+}
+
+export const emitPoseResult = (payload: NativePoseResultPayload) => {
+  console.log('[NATIVE-POSE] result', {
+    frameId: payload.frameId,
+    inferCostMs: payload.inferCostMs,
+    avgConfidence: payload.avgConfidence,
+    keypoints: payload.keypoints.length
+  })
+  const callback = poseResultEmitter
+  if (callback == null) return
+  UTSAndroid.getDispatcher('main').async(function(_) {
+    callback(payload)
+  }, null)
+}

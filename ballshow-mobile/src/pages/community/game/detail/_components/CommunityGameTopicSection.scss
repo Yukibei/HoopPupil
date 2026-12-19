@@ -1,0 +1,55 @@
+@use './shared.scss' as shared;
+
+.topic-card {
+  @include shared.surface-card();
+  margin-top: 14rpx;
+  padding: 22rpx;
+}
+
+.topic-card__top,
+.topic-card__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.topic-card__title,
+.topic-card__tag,
+.topic-card__desc,
+.topic-card__meta,
+.topic-card__cta {
+  display: block;
+}
+
+.topic-card__title {
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.6;
+  color: #0f172a;
+}
+
+.topic-card__tag {
+  @include shared.pill(rgba(219, 234, 254, 0.92), #1d4ed8);
+}
+
+.topic-card__desc {
+  @include shared.body-copy();
+  margin-top: 12rpx;
+}
+
+.topic-card__foot {
+  margin-top: 14rpx;
+}
+
+.topic-card__meta,
+.topic-card__cta {
+  font-size: 22rpx;
+}
+
+.topic-card__meta {
+  color: #334155;
+}
+
+.topic-card__cta {
+  color: #1d4ed8;
+}

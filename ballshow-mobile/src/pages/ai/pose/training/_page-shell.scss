@@ -1,0 +1,280 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.pose-training-page,
+.pose-training-page__topbar,
+.pose-training-topbar__brand,
+.pose-training-topbar__button,
+.training-hero__toolbar,
+.training-hero__badge,
+.training-hero__overview,
+.training-hero__summary-row {
+  display: flex;
+}
+
+.pose-training-page__topbar,
+.pose-training-topbar__button,
+.training-hero__badge,
+.training-hero__summary-row {
+  align-items: center;
+}
+
+.pose-training-topbar__copy,
+.training-hero__summary-card,
+.training-hero__summary-row--block,
+.training-hero__summary-row--block .training-hero__summary-label,
+.training-hero__summary-row--block .training-hero__summary-text {
+  min-width: 0;
+}
+
+.pose-training-topbar__eyebrow,
+.pose-training-topbar__title,
+.training-hero__score-eyebrow,
+.training-hero__score-value,
+.training-hero__score-desc,
+.training-hero__summary-label,
+.training-hero__summary-value,
+.training-hero__summary-text {
+  display: block;
+}
+
+.pose-training-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(8, 70, 237, 0.16), transparent 28%),
+    radial-gradient(circle at 14% 8%, rgba(42, 214, 214, 0.14), transparent 22%),
+    linear-gradient(180deg, #f7faff 0%, #eef4fb 34%, #eaf1f8 100%);
+}
+
+.pose-training-page__topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding:
+    calc(22rpx + var(--app-safe-top-space, 0px))
+    calc(30rpx + var(--app-safe-topbar-right-offset))
+    22rpx
+    30rpx;
+  background: rgba(247, 250, 255, 0.88);
+  backdrop-filter: blur(28rpx);
+}
+
+.pose-training-topbar__brand {
+  flex: 1;
+  min-width: 0;
+  gap: 14rpx;
+}
+
+.pose-training-topbar__logo,
+.pose-training-topbar__button {
+  flex: none;
+  width: 80rpx;
+  height: 80rpx;
+}
+
+.pose-training-topbar__logo {
+  border-radius: 26rpx;
+}
+
+.pose-training-topbar__eyebrow {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #7d8ba5;
+}
+
+.pose-training-topbar__title {
+  margin-top: 6rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #10223d;
+}
+
+.pose-training-topbar__button {
+  justify-content: center;
+  border-radius: 26rpx;
+  border: 2rpx solid rgba(214, 225, 239, 0.92);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.06);
+  color: #2453ff;
+}
+
+.pose-training-topbar__button--ghost {
+  color: #5b6f94;
+}
+
+.pose-training-topbar__button-icon {
+  font-size: 34rpx;
+}
+
+.pose-training-page__shell :deep(.feature-page) {
+  min-height: 100vh;
+  padding: calc(124rpx + var(--app-safe-top-space, 0px)) 22rpx 48rpx;
+  background: transparent;
+}
+
+/* #ifdef APP-PLUS */
+.pose-training-page__shell :deep(.feature-page) {
+  padding-top: calc(56rpx + var(--app-safe-top-space, 0px));
+}
+/* #endif */
+
+.pose-training-page__shell :deep(.feature-page__hero) {
+  border-color: rgba(15, 23, 42, 0.05);
+  background:
+    linear-gradient(160deg, rgba(8, 63, 214, 0.96) 0%, rgba(35, 109, 255, 0.9) 42%, rgba(42, 214, 214, 0.76) 140%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(33, 59, 117, 0.14);
+}
+
+.pose-training-page__shell :deep(.feature-page__hero::after) {
+  border-color: rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(42, 214, 214, 0.1));
+}
+
+.pose-training-page__shell :deep(.feature-page__hero::before) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pose-training-page__shell :deep(.feature-page__eyebrow) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.pose-training-page__shell :deep(.feature-page__title),
+.pose-training-page__shell :deep(.feature-page__desc),
+.pose-training-page__shell :deep(.workbench-page-shell__footnote) {
+  color: #ffffff;
+}
+
+.pose-training-page__shell :deep(.feature-page__desc) {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.pose-training-page__shell :deep(.feature-page__hero-footer) {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.pose-training-page__shell :deep(.metric-strip--inverse .metric-strip__item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.pose-training-page__shell :deep(.metric-strip--inverse .metric-strip__value),
+.pose-training-page__shell :deep(.metric-strip--inverse .metric-strip__label),
+.pose-training-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: #ffffff;
+}
+
+.pose-training-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.training-hero__toolbar {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.training-hero__badge {
+  gap: 10rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.training-hero__badge--ghost {
+  background: rgba(10, 26, 78, 0.24);
+}
+
+.training-hero__badge-icon {
+  font-size: 20rpx;
+}
+
+.training-hero__overview {
+  gap: 16rpx;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+
+.training-hero__score-card,
+.training-hero__summary-card {
+  padding: 22rpx;
+  border-radius: 28rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(16rpx);
+}
+
+.training-hero__score-card {
+  flex: none;
+  width: 210rpx;
+  background: rgba(10, 26, 78, 0.28);
+}
+
+.training-hero__summary-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.training-hero__score-eyebrow,
+.training-hero__summary-label {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.training-hero__score-value {
+  margin-top: 16rpx;
+  font-size: 76rpx;
+  font-weight: 800;
+  line-height: 0.94;
+  color: #ffffff;
+}
+
+.training-hero__score-desc {
+  margin-top: 18rpx;
+  font-size: 20rpx;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.training-hero__summary-row {
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.training-hero__summary-row + .training-hero__summary-row {
+  margin-top: 16rpx;
+}
+
+.training-hero__summary-row--block {
+  display: block;
+}
+
+.training-hero__summary-value,
+.training-hero__summary-text {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.62;
+  color: #ffffff;
+}
+
+.training-state-wrap {
+  margin-top: 18rpx;
+}

@@ -1,0 +1,193 @@
+.court-hero-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--bs-border) 78%, rgba(255, 255, 255, 0.18));
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 15% 18%, rgba(239, 68, 68, 0.16), transparent 34%),
+    radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.14), transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bs-bg-dark-hover, #111827) 92%, #ffffff 8%), var(--bs-bg-dark, #0f172a));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 32px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+}
+
+.court-hero-card.is-plain {
+  gap: 12px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.court-hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.court-hero-kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--bs-primary, #2563eb) 48%, var(--bs-text-secondary));
+}
+
+.court-hero-card.is-plain .court-hero-kicker {
+  color: var(--bs-primary, #0179da);
+}
+
+.court-hero-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--bs-text-primary);
+}
+
+.court-hero-card.is-plain .court-hero-title {
+  font-size: 20px;
+}
+
+.court-hero-reset {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--bs-border) 68%, rgba(255, 255, 255, 0.24));
+  border-radius: 999px;
+  color: var(--bs-text-primary);
+  background: rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  transition: transform var(--bs-transition-base), border-color var(--bs-transition-base), box-shadow var(--bs-transition-base);
+}
+
+.court-hero-reset:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--bs-primary, #2563eb) 36%, transparent);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+}
+
+.court-hero-card.is-plain .court-hero-reset {
+  height: 34px;
+  padding: 0 14px;
+  border-color: var(--bs-border);
+  color: var(--bs-text-secondary);
+  background: var(--bs-bg-dark);
+  box-shadow: none;
+}
+
+.court-hero-stage {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 244, 199, 0.18), transparent 24%),
+    linear-gradient(180deg, #0f172a 0%, #101826 42%, #172033 100%);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.court-hero-card.is-plain .court-hero-stage {
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 14%, rgba(255, 244, 199, 0.24), transparent 26%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bs-bg-dark, #ffffff) 96%, #000000 4%) 0%,
+      color-mix(in srgb, var(--bs-bg-dark-hover, #f8fafc) 90%, #000000 10%) 55%,
+      color-mix(in srgb, var(--bs-bg-darker, #eef3f8) 82%, #000000 18%) 100%
+    );
+  border: 1px solid var(--bs-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 12%, transparent);
+}
+
+.court-hero-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.04) 48%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 32%);
+  pointer-events: none;
+}
+
+.court-hero-card.is-plain .court-hero-stage::before {
+  background:
+    linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.03) 48%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 32%);
+}
+
+.court-hero-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+.court-hero-canvas:active {
+  cursor: grabbing;
+}
+
+.court-hero-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(10px);
+}
+
+.court-hero-card.is-plain .court-hero-badge {
+  color: var(--bs-text-secondary);
+  background: color-mix(in srgb, var(--bs-bg-dark, #ffffff) 92%, transparent);
+  border: 1px solid var(--bs-border);
+  backdrop-filter: none;
+}
+
+.court-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bs-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.court-hero-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.12);
+}
+
+@media (max-width: 768px) {
+  .court-hero-card {
+    padding: 18px;
+  }
+
+  .court-hero-card.is-plain {
+    padding: 0;
+  }
+
+  .court-hero-head {
+    flex-direction: column;
+  }
+
+  .court-hero-reset {
+    width: 100%;
+  }
+}

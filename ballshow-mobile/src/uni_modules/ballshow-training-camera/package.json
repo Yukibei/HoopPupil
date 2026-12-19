@@ -1,0 +1,123 @@
+{
+  "id": "ballshow-training-camera",
+  "displayName": "ballshow-training-camera",
+  "version": "0.0.1",
+  "description": "UTS 原生采帧插件骨架，用于 App-Plus 实时互动训练。",
+  "types": "index.d.ts",
+  "engines": {
+    "HBuilderX": "^4.84.0",
+    "uni-app": "^4.1.0",
+    "uni-app-x": "^4.2.0"
+  },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "cloud": {
+        "tcb": "x",
+        "aliyun": "x",
+        "alipay": "x"
+      },
+      "client": {
+        "uni-app": {
+          "vue": {
+            "vue2": "-",
+            "vue3": "√"
+          },
+          "web": {
+            "safari": "x",
+            "chrome": "x"
+          },
+          "app": {
+            "vue": "√",
+            "nvue": "√",
+            "android": {
+              "minVersion": "7.0",
+              "extVersion": "0.0.1"
+            },
+            "ios": {
+              "minVersion": "12.0",
+              "extVersion": "0.0.1"
+            },
+            "harmony": "x"
+          },
+          "mp": {
+            "weixin": "x",
+            "alipay": "x",
+            "toutiao": "x",
+            "baidu": "x",
+            "kuaishou": "x",
+            "jd": "x",
+            "harmony": "x",
+            "qq": "x",
+            "lark": "x"
+          },
+          "quickapp": {
+            "huawei": "x",
+            "union": "x"
+          }
+        },
+        "uni-app-x": {
+          "web": {
+            "safari": "x",
+            "chrome": "x"
+          },
+          "app": {
+            "android": {
+              "minVersion": "7.0",
+              "extVersion": "0.0.1"
+            },
+            "ios": {
+              "minVersion": "12.0",
+              "extVersion": "0.0.1"
+            },
+            "harmony": "x"
+          }
+        },
+        "Vue": {
+          "vue2": "n",
+          "vue3": "n"
+        },
+        "App": {
+          "app-android": {
+            "minVersion": 24
+          },
+          "app-ios": {
+            "minVersion": 12
+          },
+          "app-vue": "y",
+          "app-nvue": "y",
+          "app-uvue": "n"
+        },
+        "H5-mobile": {
+          "Safari": "n",
+          "Android Browser": "n",
+          "微信浏览器(Android)": "n",
+          "QQ浏览器(Android)": "n"
+        },
+        "H5-pc": {
+          "Chrome": "n",
+          "IE": "n",
+          "Edge": "n",
+          "Firefox": "n",
+          "Safari": "n"
+        },
+        "小程序": {
+          "微信": "n",
+          "阿里": "n",
+          "百度": "n",
+          "字节跳动": "n",
+          "QQ": "n",
+          "钉钉": "n",
+          "快手": "n",
+          "飞书": "n",
+          "京东": "n"
+        },
+        "快应用": {
+          "华为": "n",
+          "联盟": "n"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+.player-section { min-width: 0; }
+.player-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 12px; margin-bottom: 8px; }
+.player-heading h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+.player-heading h2 span { margin-inline-start: 4px; color: var(--muted); font-size: .875rem; font-weight: 400; }
+.player-empty { margin: 0; color: var(--muted); font-size: .8125rem; }
+
+.player-filmstrip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(132px, 17cqi, 186px);
+  gap: 8px;
+  margin: 0 -4px;
+  padding: 4px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.player-filmstrip li { min-width: 0; scroll-snap-align: start; }
+.player-take {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  gap: 3px;
+  padding: 5px 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.player-take:hover { background: var(--chip); }
+.player-take[aria-pressed='true'] { border-color: var(--selection-line); background: var(--selection); }
+.player-frame {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 9;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--chip);
+}
+
+.player-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.player-frame-placeholder { color: var(--muted); font-size: .75rem; }
+.player-time {
+  position: absolute;
+  inset: auto 5px 5px auto;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--droplet);
+  font-size: .6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-caption { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; padding: 0 3px; }
+.player-caption strong { min-width: 0; font-size: .875rem; font-weight: 600; overflow-wrap: anywhere; }
+.player-caption .el-icon { flex: none; color: var(--ink-2); }
+.player-records { padding: 0 3px; color: var(--muted); font-size: .75rem; }
+.player-jump { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; padding: 4px 9px; border: 0; border-radius: 11px; background: var(--chip); color: var(--droplet); font: inherit; font-size: .8125rem; cursor: pointer; }
+.player-jump:hover { background: var(--wave-soft); }

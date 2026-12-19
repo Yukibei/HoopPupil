@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.payment.mapper.BballCreditRecordMapper">
+
+    <resultMap type="hoop.ballshow.payment.domain.BballCreditRecord" id="CreditRecordResult">
+        <result property="recordId"      column="record_id"      />
+        <result property="userId"        column="user_id"        />
+        <result property="changeType"    column="change_type"    />
+        <result property="changeAmount"  column="change_amount"  />
+        <result property="balanceAfter"  column="balance_after"  />
+        <result property="bizType"       column="biz_type"       />
+        <result property="bizId"         column="biz_id"         />
+        <result property="remark"        column="remark"         />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <insert id="insertRecord" parameterType="hoop.ballshow.payment.domain.BballCreditRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into bball_credit_record(user_id, change_type, change_amount, balance_after, biz_type, biz_id, remark)
+        values(#{userId}, #{changeType}, #{changeAmount}, #{balanceAfter}, #{bizType}, #{bizId}, #{remark})
+    </insert>
+
+    <select id="selectByUserId" parameterType="Long" resultMap="CreditRecordResult">
+        select record_id, user_id, change_type, change_amount, balance_after, biz_type, biz_id, remark, create_time
+        from bball_credit_record
+        where user_id = #{userId}
+        order by create_time desc
+    </select>
+
+    <select id="countByBiz" resultType="int">
+        select count(1)
+        from bball_credit_record
+        where biz_type = #{bizType}
+          and biz_id = #{bizId}
+          and change_type = #{changeType}
+    </select>
+
+</mapper>

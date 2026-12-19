@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.training.mapper.BballTrainingRecordMapper">
+
+    <resultMap type="BballTrainingRecord" id="BballTrainingRecordResult">
+        <result property="recordId"         column="record_id"          />
+        <result property="userId"           column="user_id"            />
+        <result property="mode"             column="mode"               />
+        <result property="difficulty"       column="difficulty"         />
+        <result property="score"            column="score"              />
+        <result property="maxCombo"         column="max_combo"          />
+        <result property="targetsHit"       column="targets_hit"        />
+        <result property="targetsTotal"     column="targets_total"      />
+        <result property="accuracy"         column="accuracy"           />
+        <result property="durationSec"      column="duration_sec"       />
+        <result property="shotsMade"        column="shots_made"         />
+        <result property="shotsTotal"       column="shots_total"        />
+        <result property="shotPct"          column="shot_pct"           />
+        <result property="avgReleaseAngle"  column="avg_release_angle"  />
+        <result property="avgElbowAngle"    column="avg_elbow_angle"    />
+        <result property="titleKey"         column="title_key"          />
+        <result property="isRecord"         column="is_record"          />
+        <result property="delFlag"          column="del_flag"           />
+        <result property="createBy"         column="create_by"          />
+        <result property="createTime"       column="create_time"        />
+        <result property="updateBy"         column="update_by"          />
+        <result property="updateTime"       column="update_time"        />
+        <result property="remark"           column="remark"             />
+    </resultMap>
+
+    <sql id="selectBballTrainingRecordVo">
+        select record_id, user_id, mode, difficulty, score, max_combo,
+               targets_hit, targets_total, accuracy, duration_sec,
+               shots_made, shots_total, shot_pct, avg_release_angle, avg_elbow_angle,
+               title_key, is_record, del_flag,
+               create_by, create_time, update_by, update_time, remark
+        from bball_training_record
+    </sql>
+
+    <!-- 查询训练记录详情 -->
+    <select id="selectById" parameterType="Long" resultMap="BballTrainingRecordResult">
+        <include refid="selectBballTrainingRecordVo"/>
+        where record_id = #{recordId} and del_flag = '0'
+    </select>
+
+    <!-- 查询训练记录列表 -->
+    <select id="selectList" parameterType="BballTrainingRecord" resultMap="BballTrainingRecordResult">
+        <include refid="selectBballTrainingRecordVo"/>
+        <where>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="mode != null and mode != ''"> and mode = #{mode}</if>
+            <if test="difficulty != null"> and difficulty = #{difficulty}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <!-- 新增训练记录 -->
+    <insert id="insert" parameterType="BballTrainingRecord" useGeneratedKeys="true" keyProperty="recordId">
+        insert into bball_training_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="mode != null and mode != ''">mode,</if>
+            <if test="difficulty != null">difficulty,</if>
+            <if test="score != null">score,</if>
+            <if test="maxCombo != null">max_combo,</if>
+            <if test="targetsHit != null">targets_hit,</if>
+            <if test="targetsTotal != null">targets_total,</if>
+            <if test="accuracy != null">accuracy,</if>
+            <if test="durationSec != null">duration_sec,</if>
+            <if test="shotsMade != null">shots_made,</if>
+            <if test="shotsTotal != null">shots_total,</if>
+            <if test="shotPct != null">shot_pct,</if>
+            <if test="avgReleaseAngle != null">avg_release_angle,</if>
+            <if test="avgElbowAngle != null">avg_elbow_angle,</if>
+            <if test="titleKey != null">title_key,</if>
+            <if test="isRecord != null">is_record,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="mode != null and mode != ''">#{mode},</if>
+            <if test="difficulty != null">#{difficulty},</if>
+            <if test="score != null">#{score},</if>
+            <if test="maxCombo != null">#{maxCombo},</if>
+            <if test="targetsHit != null">#{targetsHit},</if>
+            <if test="targetsTotal != null">#{targetsTotal},</if>
+            <if test="accuracy != null">#{accuracy},</if>
+            <if test="durationSec != null">#{durationSec},</if>
+            <if test="shotsMade != null">#{shotsMade},</if>
+            <if test="shotsTotal != null">#{shotsTotal},</if>
+            <if test="shotPct != null">#{shotPct},</if>
+            <if test="avgReleaseAngle != null">#{avgReleaseAngle},</if>
+            <if test="avgElbowAngle != null">#{avgElbowAngle},</if>
+            <if test="titleKey != null">#{titleKey},</if>
+            <if test="isRecord != null">#{isRecord},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新训练记录 -->
+    <update id="update" parameterType="BballTrainingRecord">
+        update bball_training_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="mode != null and mode != ''">mode = #{mode},</if>
+            <if test="difficulty != null">difficulty = #{difficulty},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="maxCombo != null">max_combo = #{maxCombo},</if>
+            <if test="targetsHit != null">targets_hit = #{targetsHit},</if>
+            <if test="targetsTotal != null">targets_total = #{targetsTotal},</if>
+            <if test="accuracy != null">accuracy = #{accuracy},</if>
+            <if test="durationSec != null">duration_sec = #{durationSec},</if>
+            <if test="shotsMade != null">shots_made = #{shotsMade},</if>
+            <if test="shotsTotal != null">shots_total = #{shotsTotal},</if>
+            <if test="shotPct != null">shot_pct = #{shotPct},</if>
+            <if test="avgReleaseAngle != null">avg_release_angle = #{avgReleaseAngle},</if>
+            <if test="avgElbowAngle != null">avg_elbow_angle = #{avgElbowAngle},</if>
+            <if test="titleKey != null">title_key = #{titleKey},</if>
+            <if test="isRecord != null">is_record = #{isRecord},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where record_id = #{recordId}
+    </update>
+
+    <!-- 逻辑删除 -->
+    <update id="deleteByIds" parameterType="String">
+        update bball_training_record set del_flag = '2' where record_id in
+        <foreach item="recordId" collection="array" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </update>
+
+    <!-- 逻辑删除（限定用户，防越权） -->
+    <update id="deleteByUserAndIds">
+        update bball_training_record set del_flag = '2'
+        where user_id = #{userId} and record_id in
+        <foreach item="recordId" collection="recordIds" open="(" separator="," close=")">
+            #{recordId}
+        </foreach>
+    </update>
+
+    <!-- 各模式最佳记录 -->
+    <select id="selectBestByModes" resultType="hoop.ballshow.training.vo.TrainingBestVO">
+        select
+            mode,
+            max(score) as bestScore,
+            max(accuracy) as bestAccuracy,
+            count(*) as totalSessions,
+            (select t2.title_key from bball_training_record t2
+             where t2.user_id = #{userId} and t2.mode = t.mode and t2.del_flag = '0'
+             order by t2.score desc limit 1) as bestTitleKey
+        from bball_training_record t
+        where t.user_id = #{userId} and t.del_flag = '0'
+        group by t.mode
+        order by t.mode
+    </select>
+
+    <!-- 按天聚合趋势 -->
+    <select id="selectDailyTrends" resultType="hoop.ballshow.training.vo.TrainingTrendVO">
+        select
+            DATE_FORMAT(create_time, '%Y-%m-%d') as date,
+            count(*) as sessions,
+            max(score) as bestScore,
+            round(avg(accuracy), 1) as avgAccuracy,
+            sum(duration_sec) as totalDurationSec
+        from bball_training_record
+        where user_id = #{userId}
+          and del_flag = '0'
+          and mode = #{mode}
+          and create_time >= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        group by DATE_FORMAT(create_time, '%Y-%m-%d')
+        order by date asc
+    </select>
+
+    <!-- 总训练次数 -->
+    <select id="selectTotalSessions" resultType="int">
+        select count(*) from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <!-- 总训练时长(秒) -->
+    <select id="selectTotalDurationSec" resultType="int">
+        select IFNULL(sum(duration_sec), 0) from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <!-- 查询用户训练过的不同日期列表（最近365天，按日期降序） -->
+    <select id="selectDistinctDates" resultType="String">
+        select distinct DATE_FORMAT(create_time, '%Y-%m-%d') as d
+        from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+          and create_time >= DATE_SUB(CURDATE(), INTERVAL 365 DAY)
+        order by d desc
+    </select>
+
+    <!-- 各模式统计 -->
+    <select id="selectModeStats" resultType="hoop.ballshow.training.vo.TrainingSummaryVO$ModeStatItem">
+        select
+            mode,
+            count(*) as sessions,
+            max(score) as bestScore,
+            round(avg(score)) as avgScore
+        from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+        group by mode
+        order by sessions desc
+    </select>
+
+    <!-- 已训练过的模式列表 -->
+    <select id="selectDistinctModes" resultType="String">
+        select distinct mode from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+    </select>
+
+    <!-- 今日某模式训练次数 -->
+    <select id="selectTodaySessionCount" resultType="int">
+        select count(*) from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+          and DATE(create_time) = CURDATE()
+          <if test="mode != null and mode != ''"> and mode = #{mode}</if>
+    </select>
+
+    <!-- 今日训练的不同模式数量 -->
+    <select id="selectTodayModeCount" resultType="int">
+        select count(distinct mode) from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+          and DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 今日总训练时长(秒) -->
+    <select id="selectTodayTotalDuration" resultType="int">
+        select IFNULL(sum(duration_sec), 0) from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+          and DATE(create_time) = CURDATE()
+    </select>
+
+    <!-- 指定月份各模式最佳分数（雷达图月度对比） -->
+    <select id="selectBestByModesInMonth" resultType="hoop.ballshow.training.vo.TrainingBestVO">
+        select
+            mode,
+            max(score) as bestScore,
+            max(accuracy) as bestAccuracy,
+            count(*) as totalSessions
+        from bball_training_record
+        where user_id = #{userId} and del_flag = '0'
+          and DATE_FORMAT(create_time, '%Y-%m') = #{month}
+        group by mode
+        order by mode
+    </select>
+
+</mapper>

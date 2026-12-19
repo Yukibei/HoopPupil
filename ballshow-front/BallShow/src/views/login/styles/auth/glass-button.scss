@@ -1,0 +1,199 @@
+@property --auth-angle-1 {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -75deg;
+}
+@property --auth-angle-2 {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: -45deg;
+}
+
+.auth-glass-button-wrap {
+  --anim-time: 400ms;
+  --anim-ease: cubic-bezier(0.25, 1, 0.5, 1);
+  --border-width: clamp(1px, 0.0625em, 4px);
+  position: relative;
+  display: inline-block;
+  z-index: 2;
+  border-radius: 9999px;
+  transform-style: preserve-3d;
+  transition: transform var(--anim-time) var(--anim-ease);
+}
+.auth-glass-button-wrap:has(.auth-glass-button:active) { transform: rotateX(25deg); }
+.auth-glass-button-shadow {
+  --shadow-cutoff-fix: 2em;
+  position: absolute;
+  width: calc(100% + var(--shadow-cutoff-fix));
+  height: calc(100% + var(--shadow-cutoff-fix));
+  top: calc(0% - var(--shadow-cutoff-fix) / 2);
+  left: calc(0% - var(--shadow-cutoff-fix) / 2);
+  filter: blur(clamp(2px, 0.125em, 12px));
+  transition: filter var(--anim-time) var(--anim-ease);
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-glass-button-shadow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(180deg,
+    oklch(from var(--auth-glass-shadow) l c h / 12%),
+    oklch(from var(--auth-glass-shadow) l c h / 7%));
+  width: calc(100% - var(--shadow-cutoff-fix) - 0.25em);
+  height: calc(100% - var(--shadow-cutoff-fix) - 0.25em);
+  top: calc(var(--shadow-cutoff-fix) - 0.5em);
+  left: calc(var(--shadow-cutoff-fix) - 0.875em);
+  padding: 0.125em;
+  box-sizing: border-box;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: all var(--anim-time) var(--anim-ease);
+}
+.auth-glass-button {
+  position: relative;
+  z-index: 1;
+  display: block;
+  border: 0;
+  padding: 0;
+  border-radius: 9999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  backdrop-filter: blur(clamp(1px, 0.125em, 4px));
+  transition: all var(--anim-time) var(--anim-ease);
+  background: linear-gradient(-75deg,
+    oklch(from var(--auth-glass-light) l c h / 3%),
+    oklch(from var(--auth-glass-light) l c h / 12%),
+    oklch(from var(--auth-glass-light) l c h / 3%));
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--auth-glass-shadow) l c h / 3%),
+    inset 0 -0.125em 0.125em oklch(from var(--auth-glass-light) l c h / 28%),
+    0 0.25em 0.125em -0.125em oklch(from var(--auth-glass-shadow) l c h / 12%),
+    inset 0 0 0.1em 0.25em oklch(from var(--auth-glass-light) l c h / 12%);
+}
+.auth-glass-button:hover:not(:disabled) {
+  transform: scale(0.975);
+  backdrop-filter: blur(0.01em);
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--auth-glass-shadow) l c h / 3%),
+    inset 0 -0.125em 0.125em oklch(from var(--auth-glass-light) l c h / 28%),
+    0 0.15em 0.05em -0.1em oklch(from var(--auth-glass-shadow) l c h / 25%),
+    inset 0 0 0.05em 0.1em oklch(from var(--auth-glass-light) l c h / 28%);
+}
+.auth-glass-button-text {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: inherit;
+  color: var(--auth-foreground);
+  letter-spacing: .01em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+  transition: all var(--anim-time) var(--anim-ease);
+  user-select: none;
+}
+.auth-glass-button:hover .auth-glass-button-text {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+}
+.auth-glass-button-text::after {
+  content: "";
+  opacity: .2;
+  position: absolute;
+  width: calc(100% - var(--border-width));
+  height: calc(100% - var(--border-width));
+  top: calc(var(--border-width) / 2);
+  left: calc(var(--border-width) / 2);
+  box-sizing: border-box;
+  border-radius: 9999px;
+  overflow: clip;
+  background: linear-gradient(var(--auth-angle-2), transparent 0%,
+    oklch(from var(--auth-glass-light) l c h / 28%) 40% 50%, transparent 55%);
+  z-index: 3;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  background-size: 200% 200%;
+  background-position: 0% 50%;
+  transition: background-position calc(var(--anim-time) * 1.25) var(--anim-ease),
+    --auth-angle-2 calc(var(--anim-time) * 1.25) var(--anim-ease);
+}
+.auth-glass-button:hover .auth-glass-button-text::after { background-position: 25% 50%; }
+.auth-glass-button:active .auth-glass-button-text::after {
+  background-position: 50% 15%;
+  --auth-angle-2: -15deg;
+}
+.auth-glass-button::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  border-radius: 9999px;
+  width: calc(100% + var(--border-width));
+  height: calc(100% + var(--border-width));
+  top: calc(0% - var(--border-width) / 2);
+  left: calc(0% - var(--border-width) / 2);
+  padding: var(--border-width);
+  box-sizing: border-box;
+  background:
+    conic-gradient(from var(--auth-angle-1) at 50% 50%,
+      oklch(from var(--auth-glass-shadow) l c h / 28%) 0%, transparent 5% 40%,
+      oklch(from var(--auth-glass-shadow) l c h / 28%) 50%, transparent 60% 95%,
+      oklch(from var(--auth-glass-shadow) l c h / 28%) 100%),
+    linear-gradient(180deg, oklch(from var(--auth-glass-light) l c h / 28%),
+      oklch(from var(--auth-glass-light) l c h / 28%));
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: all var(--anim-time) var(--anim-ease), --auth-angle-1 500ms ease;
+  box-shadow: inset 0 0 0 calc(var(--border-width) / 2) oklch(from var(--auth-glass-light) l c h / 28%);
+  pointer-events: none;
+}
+.auth-glass-button:hover::after { --auth-angle-1: -125deg; }
+.auth-glass-button:active::after { --auth-angle-1: -75deg; }
+.auth-glass-button-wrap:has(.auth-glass-button:hover) .auth-glass-button-shadow {
+  filter: blur(clamp(2px, 0.0625em, 6px));
+}
+.auth-glass-button-wrap:has(.auth-glass-button:hover) .auth-glass-button-shadow::after {
+  top: calc(var(--shadow-cutoff-fix) - 0.875em);
+}
+.auth-glass-button-wrap:has(.auth-glass-button:active) .auth-glass-button-shadow {
+  filter: blur(clamp(2px, 0.125em, 12px));
+}
+.auth-glass-button-wrap:has(.auth-glass-button:active) .auth-glass-button-shadow::after {
+  top: calc(var(--shadow-cutoff-fix) - 0.5em);
+  opacity: 0.75;
+}
+.auth-glass-button-wrap:has(.auth-glass-button:active) .auth-glass-button-text {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 16%);
+}
+.auth-glass-button-wrap:has(.auth-glass-button:active) .auth-glass-button {
+  box-shadow:
+    inset 0 0.125em 0.125em oklch(from var(--auth-glass-shadow) l c h / 3%),
+    inset 0 -0.125em 0.125em oklch(from var(--auth-glass-light) l c h / 28%),
+    0 0.125em 0.125em -0.125em oklch(from var(--auth-glass-shadow) l c h / 12%),
+    inset 0 0 0.1em 0.25em oklch(from var(--auth-glass-light) l c h / 12%),
+    0 0.225em 0.05em oklch(from var(--auth-glass-shadow) l c h / 3%),
+    0 0.25em 0 oklch(from var(--auth-glass-light) l c h / 35%),
+    inset 0 0.25em 0.05em oklch(from var(--auth-glass-shadow) l c h / 15%);
+}
+.auth-glass-button-wrap.is-icon .auth-glass-button,
+.auth-glass-button-wrap.is-icon .auth-glass-button-text {
+  width: 40px;
+  height: 40px;
+}
+.auth-glass-button-wrap.is-icon .auth-glass-button-text { padding: 0; }
+.auth-glass-button-text > svg { width: 20px; height: 20px; }
+.auth-glass-button:disabled { cursor: wait; opacity: 0.5; }
+.auth-glass-button:focus-visible { outline: 2px solid #d5d5d5; outline-offset: 5px; }
+
+@media (hover: none) and (pointer: coarse) {
+  .auth-glass-button::after,
+  .auth-glass-button:hover::after,
+  .auth-glass-button:active::after { --auth-angle-1: -75deg; }
+  .auth-glass-button .auth-glass-button-text::after,
+  .auth-glass-button:active .auth-glass-button-text::after { --auth-angle-2: -45deg; }
+}

@@ -1,0 +1,218 @@
+.basketball-leaderboard-actions,
+.basketball-leaderboard-actions__card,
+.basketball-leaderboard-actions__copy,
+.basketball-leaderboard-footer__head,
+.basketball-leaderboard-footer__note {
+  display: flex;
+}
+
+.basketball-leaderboard-actions,
+.basketball-leaderboard-actions__card,
+.basketball-leaderboard-footer {
+  border-radius: 34rpx;
+  background: #ffffff;
+  box-shadow: 0 20rpx 40rpx rgba(0, 47, 167, 0.06);
+}
+
+.basketball-leaderboard-actions,
+.basketball-leaderboard-footer__note {
+  gap: 16rpx;
+}
+
+.basketball-leaderboard-actions {
+  margin-top: 24rpx;
+  gap: 18rpx;
+}
+
+.basketball-leaderboard-actions__card {
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 256rpx;
+  padding: 26rpx;
+  overflow: hidden;
+  border: 2rpx solid rgba(95, 120, 181, 0.12);
+}
+
+.basketball-leaderboard-actions__card--primary {
+  background: linear-gradient(145deg, #1d3ea9 0%, #4d79ff 62%, #8ccaff 100%);
+}
+
+.basketball-leaderboard-actions__orb,
+.basketball-leaderboard-actions__grid,
+.basketball-leaderboard-actions__watermark {
+  position: absolute;
+}
+
+.basketball-leaderboard-actions__orb {
+  top: -40rpx;
+  right: -14rpx;
+  width: 180rpx;
+  height: 180rpx;
+  border-radius: 999rpx;
+  filter: blur(8rpx);
+  opacity: 0.72;
+}
+
+.basketball-leaderboard-actions__orb--primary {
+  background: radial-gradient(circle, rgba(255, 226, 125, 0.92) 0%, rgba(255, 226, 125, 0) 72%);
+}
+
+.basketball-leaderboard-actions__orb--secondary {
+  background: radial-gradient(circle, rgba(92, 142, 255, 0.34) 0%, rgba(92, 142, 255, 0) 72%);
+}
+
+.basketball-leaderboard-actions__grid {
+  inset: 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 28rpx 28rpx;
+  opacity: 0.16;
+}
+
+.basketball-leaderboard-actions__grid--light {
+  opacity: 0.08;
+}
+
+.basketball-leaderboard-actions__eyebrow {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-size: 16rpx;
+  font-weight: 900;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.basketball-leaderboard-actions__card:not(.basketball-leaderboard-actions__card--primary) .basketball-leaderboard-actions__eyebrow {
+  color: #5f7090;
+}
+
+.basketball-leaderboard-actions__icon {
+  width: 56rpx;
+  height: 56rpx;
+  margin-top: 16rpx;
+  border-radius: 18rpx;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  color: #ffffff;
+  position: relative;
+  z-index: 1;
+}
+
+.basketball-leaderboard-actions__icon-glyph {
+  width: 30rpx;
+  height: 30rpx;
+}
+
+.basketball-leaderboard-actions__icon-glyph--white {
+  color: #ffffff;
+}
+
+.basketball-leaderboard-actions__icon--light {
+  background: rgba(50, 81, 197, 0.1);
+  color: #2040b8;
+}
+
+.basketball-leaderboard-actions__title,
+.basketball-leaderboard-actions__desc,
+.basketball-leaderboard-footer__label,
+.basketball-leaderboard-footer__time,
+.basketball-leaderboard-footer__note-text {
+  display: block;
+}
+
+.basketball-leaderboard-actions__copy {
+  flex-direction: column;
+  gap: 10rpx;
+  margin-top: 48rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.basketball-leaderboard-actions__title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #20242d;
+}
+
+.basketball-leaderboard-actions__card--primary .basketball-leaderboard-actions__title,
+.basketball-leaderboard-actions__card--primary .basketball-leaderboard-actions__desc {
+  color: #ffffff;
+}
+
+.basketball-leaderboard-actions__desc {
+  font-size: 18rpx;
+  line-height: 1.6;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-actions__watermark {
+  right: 18rpx;
+  bottom: 10rpx;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 84rpx;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.16);
+}
+
+.basketball-leaderboard-actions__watermark--light {
+  color: rgba(32, 64, 184, 0.12);
+}
+
+.basketball-leaderboard-footer {
+  margin-top: 24rpx;
+  padding: 24rpx 28rpx;
+  background: #eff1f2;
+}
+
+.basketball-leaderboard-footer__head {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.basketball-leaderboard-footer__label {
+  font-size: 18rpx;
+  font-weight: 900;
+  letter-spacing: 3rpx;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-footer__time {
+  font-size: 18rpx;
+  color: #8a93a4;
+}
+
+.basketball-leaderboard-footer__note-list {
+  margin-top: 18rpx;
+}
+
+.basketball-leaderboard-footer__note + .basketball-leaderboard-footer__note {
+  margin-top: 12rpx;
+}
+
+.basketball-leaderboard-footer__note {
+  align-items: flex-start;
+}
+
+.basketball-leaderboard-footer__dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 12rpx;
+  border-radius: 999rpx;
+  background: #3251c5;
+  flex: none;
+}
+
+.basketball-leaderboard-footer__note-text {
+  font-size: 20rpx;
+  line-height: 1.7;
+  color: #5e6877;
+}

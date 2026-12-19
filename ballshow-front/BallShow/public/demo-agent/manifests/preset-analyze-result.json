@@ -1,0 +1,20 @@
+{
+  "actionType": "shoot",
+  "actionLabel": "投篮",
+  "actionScore": 82.5,
+  "finalScore": 85.3,
+  "costMs": 1240,
+  "keypoints": [],
+  "llmAdvice": "整体投篮动作流畅，出手角度约55度，接近标准弧线。建议关注：1) 起跳时左脚微偏，可加强核心稳定性训练；2) 跟手收势偏早，可延长手指指向篮筐的时间。",
+  "postureMetrics": {
+    "elbowAngle": 88.2,
+    "kneeFlexion": 42.1,
+    "shoulderAlignment": 0.93,
+    "releaseHeight": 2.35
+  },
+  "biomechanics": {
+    "jointAngles": {"elbow": 88.2, "knee": 42.1, "hip": 35.6, "shoulder": 112.3},
+    "velocityProfile": {"release": 6.8, "peak": 8.2},
+    "balanceScore": 0.87
+  }
+}

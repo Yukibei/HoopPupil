@@ -1,0 +1,40 @@
+// NProgress 主题适配样式
+@import 'nprogress/nprogress.css';
+
+:root {
+  --nprogress-color: #2563eb;
+}
+
+#nprogress {
+  .bar {
+    background: var(--nprogress-color) !important;
+    height: 3px;
+    top: 0;
+
+    .peg {
+      box-shadow: 0 0 10px var(--nprogress-color), 0 0 5px var(--nprogress-color);
+    }
+  }
+
+  .spinner {
+    top: 12px;
+    right: 15px;
+
+    .spinner-icon {
+      border-top-color: var(--nprogress-color) !important;
+      border-left-color: var(--nprogress-color) !important;
+    }
+  }
+}
+
+.dark {
+  :root {
+    --nprogress-color: #ff4d4d;
+  }
+}
+
+.light {
+  :root {
+    --nprogress-color: #2563eb;
+  }
+}

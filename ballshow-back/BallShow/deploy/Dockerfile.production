@@ -1,0 +1,22 @@
+FROM maven:3.9-eclipse-temurin-8 AS builder
+WORKDIR /src
+COPY pom.xml ./
+COPY ballshow-admin ballshow-admin
+COPY ballshow-common ballshow-common
+COPY ballshow-framework ballshow-framework
+COPY ballshow-system ballshow-system
+COPY ballshow-quartz ballshow-quartz
+COPY ballshow-generator ballshow-generator
+COPY ballshow-basketball ballshow-basketball
+RUN mvn -B -DskipTests clean package
+
+FROM eclipse-temurin:8-jre-jammy
+WORKDIR /app
+RUN groupadd --system app && useradd --system --gid app --home /app app
+COPY --from=builder /src/ballshow-admin/target/ballshow-admin.jar /app/ballshow.jar
+COPY deploy/application-production.yml /app/config/application-production.yml
+RUN mkdir -p /data/uploads /app/logs /home/ruoyi/logs && \
+    chown -R app:app /app /data/uploads /home/ruoyi
+USER app
+EXPOSE 8080
+ENTRYPOINT ["java", "-Xms256m", "-Xmx1536m", "-XX:+UseG1GC", "-Djava.security.egd=file:/dev/./urandom", "-jar", "/app/ballshow.jar", "--spring.profiles.active=druid,production", "--spring.config.additional-location=file:/app/config/application-production.yml"]

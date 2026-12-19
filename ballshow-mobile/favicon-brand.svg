@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="ballshow-favicon-bg" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0A57FF" />
+      <stop offset="1" stop-color="#19A8FF" />
+    </linearGradient>
+    <linearGradient id="ballshow-favicon-glow" x1="18" y1="14" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.38" />
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#ballshow-favicon-bg)" />
+  <rect x="6" y="6" width="52" height="52" rx="16" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="2" />
+  <path d="M18 17C26 18 34 22 39 28C44 34 47 42 46 50" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M46 17C38 18 30 22 25 28C20 34 17 42 18 50" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M19 32H45" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M32 18V46" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" />
+  <path d="M18 10H46C51.523 10 56 14.477 56 20V34C56 48.359 44.359 60 30 60H22C15.373 60 10 54.627 10 48V18C10 13.582 13.582 10 18 10Z" fill="url(#ballshow-favicon-glow)" />
+</svg>

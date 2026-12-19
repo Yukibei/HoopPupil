@@ -1,0 +1,883 @@
+<template>
+  <view class="probe-screen">
+    <view class="probe-card">
+      <text class="probe-title">NVUE V2 live-pusher 实验页</text>
+      <text class="probe-subtitle">当前自定义基座下，nvue 页面已能正常实例化；本页继续验证 live-pusher 的预览、状态事件和低频截图稳定性。</text>
+      <text class="probe-tip">先确认首屏文字可见，再手动挂载 live-pusher。</text>
+      <text class="probe-probe-id">probeTs: {{ probeTsText }}</text>
+      <text class="probe-probe-id">routeTag: live-pusher-nvue-shell-v2</text>
+    </view>
+
+    <view class="probe-stage">
+      <view v-if="!mountLivePusher" class="probe-stage__placeholder">
+        <text class="probe-stage__placeholder-title">V2 nvue 页面已进入</text>
+        <text class="probe-stage__placeholder-text">只有点击“挂载 live-pusher”后，才真正插入 native 组件。</text>
+      </view>
+      <live-pusher
+        v-else
+        :id="componentId"
+        class="probe-stage__pusher"
+        mode="SD"
+        :url="''"
+        :autopush="false"
+        :muted="true"
+        :enable-camera="true"
+        :auto-focus="true"
+        :beauty="0"
+        :whiteness="0"
+        aspect="9:16"
+        :device-position="devicePosition"
+        @statechange="handleStateChange"
+        @error="handleError"
+      />
+    </view>
+
+    <view class="probe-grid">
+      <view class="probe-chip">
+        <text class="probe-chip__label">阶段</text>
+        <text class="probe-chip__value">{{ phase }}</text>
+      </view>
+      <view class="probe-chip">
+        <text class="probe-chip__label">预览</text>
+        <text class="probe-chip__value">{{ previewStatusText }}</text>
+      </view>
+      <view class="probe-chip">
+        <text class="probe-chip__label">镜头</text>
+        <text class="probe-chip__value">{{ devicePosition }}</text>
+      </view>
+      <view class="probe-chip">
+        <text class="probe-chip__label">状态码</text>
+        <text class="probe-chip__value">{{ lastStateCodeText }}</text>
+      </view>
+      <view class="probe-chip">
+        <text class="probe-chip__label">截图数</text>
+        <text class="probe-chip__value">{{ snapshotCount }}</text>
+      </view>
+    </view>
+
+    <view class="probe-actions">
+      <button v-if="!mountLivePusher" class="probe-button probe-button--primary" @click="enableLivePusher">挂载 live-pusher</button>
+      <button class="probe-button probe-button--primary" :disabled="!canStartPreview" @click="startPreview('manual')">启动预览</button>
+      <button class="probe-button" :disabled="!canCapture" @click="snapshotOnce('manual')">单次截图</button>
+      <button class="probe-button" :disabled="!canCapture" @click="startLowFreqLoop">低频截图</button>
+      <button class="probe-button" @click="stopLowFreqLoop">停止低频</button>
+      <button class="probe-button" @click="switchCamera">切换镜头</button>
+      <button class="probe-button probe-button--danger" @click="stopAll">停止预览</button>
+    </view>
+
+    <view v-if="lastError" class="probe-card probe-card--error">
+      <text class="probe-error__title">最近错误</text>
+      <text class="probe-error__text">{{ lastError }}</text>
+    </view>
+
+    <view class="probe-card">
+      <text class="probe-log__title">最近快照</text>
+      <text class="probe-snapshot__label">原始路径</text>
+      <text class="probe-snapshot__path">{{ lastSnapshotRawPath || '--' }}</text>
+      <text class="probe-snapshot__label">预览地址</text>
+      <text class="probe-snapshot__path">{{ lastSnapshotDisplayPath || '--' }}</text>
+      <image
+        v-if="lastSnapshotDisplayPath"
+        :key="lastSnapshotPreviewKey"
+        class="probe-snapshot__image"
+        :src="lastSnapshotDisplayPath"
+        mode="aspectFit"
+        @load="handleSnapshotImageLoad"
+        @error="handleSnapshotImageError"
+      />
+      <text v-else class="probe-snapshot__hint">等待下一次 snapshot 返回图片路径</text>
+    </view>
+
+    <view class="probe-card">
+      <text class="probe-log__title">最近日志</text>
+      <view v-for="item in logs" :key="item.id" class="probe-log__item">
+        <text class="probe-log__text">{{ item.text }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+const LOG_PREFIX = '[NVUE-PROBE-V2]'
+console.log(`${LOG_PREFIX} script:loaded`)
+
+const showProbeToast = (title) => {
+  try {
+    uni.showToast({
+      title,
+      icon: 'none',
+      duration: 1400
+    })
+  } catch (error) {
+    console.log(`${LOG_PREFIX} toast:error`, error)
+  }
+}
+
+const normalizeMessage = (error, fallback) => {
+  if (!error) return fallback
+  if (typeof error === 'string') return error
+  const candidate = error
+  return candidate.errMsg || candidate.message || (candidate.code ? `${fallback}（${candidate.code}）` : fallback)
+}
+
+const normalizeState = (event) => {
+  const detail = (
+    event && typeof event === 'object' && 'detail' in event
+      ? event.detail
+      : event
+  ) || null
+  return {
+    code: detail && typeof detail.code !== 'undefined' ? detail.code : null,
+    message: detail && detail.message ? detail.message : ''
+  }
+}
+
+const resolveSnapshotPath = (result) => {
+  if (!result || typeof result !== 'object') {
+    return ''
+  }
+  const candidate = result
+  const nestedMessage = candidate.message && typeof candidate.message === 'object'
+    ? candidate.message
+    : null
+  const parsedMessage = typeof candidate.message === 'string' && candidate.message.trim().startsWith('{')
+    ? (() => {
+        try {
+          return JSON.parse(candidate.message)
+        } catch (error) {
+          return null
+        }
+      })()
+    : null
+  const directPath = [
+    candidate.tempImagePath,
+    candidate.tempFilePath,
+    candidate.filePath,
+    candidate.path,
+    candidate.imagePath,
+    candidate.savedFilePath
+  ].find((item) => typeof item === 'string' && item.trim())
+  if (directPath) {
+    return String(directPath).trim()
+  }
+  const messagePath = [
+    nestedMessage && nestedMessage.tempImagePath,
+    nestedMessage && nestedMessage.tempFilePath,
+    nestedMessage && nestedMessage.filePath,
+    nestedMessage && nestedMessage.path,
+    parsedMessage && parsedMessage.tempImagePath,
+    parsedMessage && parsedMessage.tempFilePath,
+    parsedMessage && parsedMessage.filePath,
+    parsedMessage && parsedMessage.path
+  ].find((item) => typeof item === 'string' && item.trim())
+  if (messagePath) {
+    return String(messagePath).trim()
+  }
+  if (candidate.tempImage && typeof candidate.tempImage === 'object') {
+    const nested = [
+      candidate.tempImage.path,
+      candidate.tempImage.tempFilePath,
+      candidate.tempImage.tempImagePath
+    ].find((item) => typeof item === 'string' && item.trim())
+    if (nested) {
+      return String(nested).trim()
+    }
+  }
+  return ''
+}
+
+const normalizeSnapshotPayloadForLog = (result) => {
+  if (!result || typeof result !== 'object') {
+    return result
+  }
+  const candidate = result
+  return {
+    keys: Object.keys(candidate),
+    messageType: typeof candidate.message,
+    message: candidate.message || '',
+    tempImagePath: candidate.tempImagePath || '',
+    tempFilePath: candidate.tempFilePath || '',
+    filePath: candidate.filePath || '',
+    path: candidate.path || '',
+    imagePath: candidate.imagePath || '',
+    savedFilePath: candidate.savedFilePath || '',
+    tempImage: candidate.tempImage || null,
+    raw: candidate
+  }
+}
+
+const normalizeImageEventPayload = (event) => {
+  const detail = (
+    event && typeof event === 'object' && 'detail' in event
+      ? event.detail
+      : event
+  ) || null
+  if (!detail || typeof detail !== 'object') {
+    return detail
+  }
+  return {
+    errMsg: detail.errMsg || '',
+    width: typeof detail.width === 'number' ? detail.width : null,
+    height: typeof detail.height === 'number' ? detail.height : null
+  }
+}
+
+const parseBooleanQueryFlag = (value) => value === '1' || value === 'true' || value === true
+
+const normalizeLoopInterval = (value, fallback) => {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed >= 600 ? parsed : fallback
+}
+
+const HIGH_FREQUENCY_LOG_INTERVALS = {
+  'snapshot:request': 10,
+  'snapshot:success': 10,
+  'snapshot:image:load': 10,
+  'eventChannel:emit': 10
+}
+
+export default {
+  data() {
+    return {
+      probeTsText: '--',
+      componentId: 'nvue-live-pusher-probe-v2',
+      context: null,
+      mountLivePusher: false,
+      devicePosition: 'front',
+      phase: 'idle',
+      previewPending: false,
+      previewApiCalled: false,
+      previewFrameReady: false,
+      lastError: '',
+      lastStateCode: null,
+      lastStateMessage: '',
+      snapshotCount: 0,
+      snapshotPending: false,
+      lastSnapshotRawPath: '',
+      lastSnapshotDisplayPath: '',
+      lastSnapshotPreviewKey: 0,
+      lastSnapshotSource: '',
+      lastSnapshotAtMs: 0,
+      openerEventChannel: null,
+      lastDeliveredSnapshotToken: '',
+      loopTimer: null,
+      previewAutoStartTimer: null,
+      autoSnapshotAfterFrameTimer: null,
+      autoSnapshotAfterFrameDone: false,
+      autoMountEnabled: false,
+      autoStartEnabled: false,
+      autoLoopEnabled: false,
+      loopIntervalMs: 1000,
+      runningMode: 'probe',
+      shellSessionId: '',
+      hasEmittedClosed: false,
+      tagLogCounters: {},
+      logSeed: 0,
+      logs: []
+    }
+  },
+  computed: {
+    lastStateCodeText() {
+      return this.lastStateCode === null ? '--' : String(this.lastStateCode)
+    },
+    previewStatusText() {
+      if (!this.mountLivePusher) return '未挂载'
+      if (this.previewFrameReady) return '首帧就绪'
+      if (this.previewPending) return '启动中'
+      if (this.previewApiCalled) return '等待首帧'
+      return '未启动'
+    },
+    canStartPreview() {
+      return this.mountLivePusher && !this.previewPending && !this.previewApiCalled
+    },
+    canCapture() {
+      return this.mountLivePusher && this.previewFrameReady && !this.previewPending
+    }
+  },
+  onLoad(query) {
+    this.probeTsText = query && query.probeTs ? String(query.probeTs) : '--'
+    this.autoMountEnabled = parseBooleanQueryFlag(query && query.autoMount)
+    this.autoStartEnabled = this.autoMountEnabled || parseBooleanQueryFlag(query && query.autoStart)
+    this.autoLoopEnabled = parseBooleanQueryFlag(query && query.autoLoop)
+    this.loopIntervalMs = normalizeLoopInterval(query && query.loopIntervalMs, 1000)
+    this.runningMode = query && query.mode ? String(query.mode) : 'probe'
+    this.shellSessionId = query && query.sessionId ? String(query.sessionId) : ''
+    this.hasEmittedClosed = false
+    try {
+      this.openerEventChannel = typeof this.getOpenerEventChannel === 'function'
+        ? this.getOpenerEventChannel()
+        : null
+      this.appendLog('eventChannel:ready', { available: !!this.openerEventChannel })
+      if (this.openerEventChannel && typeof this.openerEventChannel.on === 'function') {
+        this.openerEventChannel.on('probe:command', this.handleHostCommand)
+      }
+    } catch (error) {
+      this.openerEventChannel = null
+      this.appendLog('eventChannel:error', { message: normalizeMessage(error, 'getOpenerEventChannel 异常') })
+    }
+    this.emitShellStatus('page:onLoad', {
+      detail: `${this.runningMode} · autoMount=${this.autoMountEnabled ? 'Y' : 'N'} · autoLoop=${this.autoLoopEnabled ? 'Y' : 'N'}`
+    })
+    console.log(`${LOG_PREFIX} page:onLoad`, query || {})
+    showProbeToast(`nvue v2 onLoad ${this.probeTsText}`)
+    if (this.autoMountEnabled) {
+      this.enableLivePusher('auto-load')
+    }
+  },
+  onShow() {
+    console.log(`${LOG_PREFIX} page:onShow`)
+    showProbeToast(`nvue v2 onShow ${this.probeTsText}`)
+    this.emitShellStatus('page:onShow')
+    if (this.mountLivePusher && !this.previewApiCalled && !this.previewPending) {
+      this.scheduleAutoStartPreview('page:onShow', 800)
+      return
+    }
+    if (this.autoLoopEnabled && this.previewFrameReady && !this.loopTimer) {
+      setTimeout(() => {
+        this.startLowFreqLoop()
+      }, 420)
+    }
+  },
+  onHide() {
+    this.appendLog('page:onHide')
+    this.stopLowFreqLoop()
+    this.clearPreviewAutoStartTimer()
+    this.emitShellStatus('page:onHide')
+  },
+  onUnload() {
+    this.appendLog('page:onUnload')
+    this.emitShellClosed('page:onUnload')
+    this.stopAll()
+  },
+  created() {
+    console.log(`${LOG_PREFIX} page:created`)
+  },
+  mounted() {
+    this.appendLog('page:mounted')
+  },
+  beforeUnmount() {
+    this.stopAll()
+  },
+  methods: {
+    shouldSampleLog(tag) {
+      const interval = HIGH_FREQUENCY_LOG_INTERVALS[tag]
+      if (!interval) {
+        return true
+      }
+      const nextCount = (this.tagLogCounters[tag] || 0) + 1
+      this.tagLogCounters[tag] = nextCount
+      return nextCount <= 2 || nextCount % interval === 0
+    },
+    appendLog(tag, payload) {
+      if (!this.shouldSampleLog(tag)) {
+        return
+      }
+      const suffix = payload === undefined ? '' : ` ${JSON.stringify(payload)}`
+      const text = `${new Date().toLocaleTimeString()} ${tag}${suffix}`
+      console.log(`${LOG_PREFIX} ${tag}`, payload === undefined ? '' : payload)
+      this.logSeed += 1
+      this.logs.unshift({ id: this.logSeed, text })
+      this.logs = this.logs.slice(0, 20)
+    },
+    emitChannel(eventName, payload) {
+      if (!this.openerEventChannel || typeof this.openerEventChannel.emit !== 'function') {
+        return false
+      }
+      this.openerEventChannel.emit(eventName, payload)
+      return true
+    },
+    emitShellStatus(reason, extra = {}) {
+      this.emitChannel('probe:status', {
+        reason,
+        phase: this.phase,
+        detail: extra.detail || '',
+        errorMessage: this.lastError || '',
+        devicePosition: this.devicePosition,
+        previewPending: this.previewPending,
+        previewApiCalled: this.previewApiCalled,
+        previewFrameReady: this.previewFrameReady,
+        snapshotCount: this.snapshotCount,
+        lastSnapshotPath: this.lastSnapshotDisplayPath || '',
+        runningMode: this.runningMode,
+        shellSessionId: this.shellSessionId,
+        ts: Date.now(),
+        ...extra
+      })
+    },
+    emitShellError(message, extra = {}) {
+      this.emitChannel('probe:error', {
+        message,
+        phase: this.phase,
+        runningMode: this.runningMode,
+        shellSessionId: this.shellSessionId,
+        ts: Date.now(),
+        ...extra
+      })
+    },
+    emitShellClosed(detail) {
+      if (this.hasEmittedClosed) {
+        return
+      }
+      this.hasEmittedClosed = true
+      this.emitChannel('probe:closed', {
+        detail,
+        phase: this.phase,
+        runningMode: this.runningMode,
+        shellSessionId: this.shellSessionId,
+        ts: Date.now()
+      })
+    },
+    handleHostCommand(payload) {
+      const type = payload && payload.type ? String(payload.type) : ''
+      this.appendLog('host:command', { type, payload })
+      if (type === 'switch-camera') {
+        this.switchCamera()
+        return
+      }
+      if (type === 'start-low-freq-loop') {
+        this.startLowFreqLoop()
+        return
+      }
+      if (type === 'stop') {
+        this.stopAll()
+        return
+      }
+      if (type === 'close') {
+        this.stopAll()
+        uni.navigateBack({ delta: 1 })
+      }
+    },
+    clearPreviewAutoStartTimer() {
+      if (this.previewAutoStartTimer) {
+        clearTimeout(this.previewAutoStartTimer)
+        this.previewAutoStartTimer = null
+      }
+    },
+    clearAutoSnapshotAfterFrameTimer() {
+      if (this.autoSnapshotAfterFrameTimer) {
+        clearTimeout(this.autoSnapshotAfterFrameTimer)
+        this.autoSnapshotAfterFrameTimer = null
+      }
+    },
+    scheduleAutoStartPreview(reason, delayMs) {
+      if (!this.mountLivePusher) {
+        this.appendLog('preview:auto-start:skip', { reason, guard: 'not-mounted' })
+        return
+      }
+      if (this.previewApiCalled || this.previewPending) {
+        this.appendLog('preview:auto-start:skip', {
+          reason,
+          guard: this.previewApiCalled ? 'preview-called' : 'preview-pending'
+        })
+        return
+      }
+      this.clearPreviewAutoStartTimer()
+      this.appendLog('preview:auto-start:queued', { reason, delayMs })
+      this.previewAutoStartTimer = setTimeout(() => {
+        this.previewAutoStartTimer = null
+        this.appendLog('preview:auto-start', { reason })
+        this.startPreview(`auto:${reason}`)
+      }, delayMs)
+    },
+    scheduleAutoSnapshotAfterFrame(reason, delayMs) {
+      if (!this.previewFrameReady) {
+        this.appendLog('snapshot:auto:skip', { reason, guard: 'frame-not-ready' })
+        return
+      }
+      if (this.autoSnapshotAfterFrameDone) {
+        this.appendLog('snapshot:auto:skip', { reason, guard: 'already-done' })
+        return
+      }
+      this.clearAutoSnapshotAfterFrameTimer()
+      this.appendLog('snapshot:auto:queued', { reason, delayMs })
+      this.autoSnapshotAfterFrameTimer = setTimeout(() => {
+        this.autoSnapshotAfterFrameTimer = null
+        this.autoSnapshotAfterFrameDone = true
+        this.appendLog('snapshot:auto:start', { reason })
+        this.snapshotOnce(`auto:${reason}`)
+      }, delayMs)
+    },
+    ensureContext() {
+      if (!this.mountLivePusher) {
+        this.lastError = 'live-pusher 尚未挂载，请先点击“挂载 live-pusher”'
+        this.appendLog('context:blocked', { reason: 'not-mounted' })
+        return null
+      }
+      if (this.context) return this.context
+      try {
+        this.context = uni.createLivePusherContext(this.componentId, this)
+        this.appendLog('context:ready', { componentId: this.componentId })
+        return this.context
+      } catch (error) {
+        const message = normalizeMessage(error, 'createLivePusherContext 异常')
+        this.lastError = message
+        this.appendLog('context:exception', { message })
+        return null
+      }
+    },
+    enableLivePusher(reason = 'manual') {
+      this.mountLivePusher = true
+      this.phase = 'pusher-mounted'
+      this.lastError = ''
+      this.previewPending = false
+      this.previewApiCalled = false
+      this.previewFrameReady = false
+      this.autoSnapshotAfterFrameDone = false
+      this.lastSnapshotRawPath = ''
+      this.lastSnapshotDisplayPath = ''
+      this.lastSnapshotPreviewKey = 0
+      this.lastSnapshotSource = ''
+      this.lastSnapshotAtMs = 0
+      this.lastDeliveredSnapshotToken = ''
+      this.clearAutoSnapshotAfterFrameTimer()
+      this.appendLog('pusher:mount', { reason })
+      this.emitShellStatus('pusher:mount', { detail: reason })
+      this.$nextTick(() => {
+        if (this.autoStartEnabled) {
+          this.scheduleAutoStartPreview('mount', 1200)
+        }
+      })
+    },
+    handleStateChange(event) {
+      const state = normalizeState(event)
+      this.lastStateCode = state.code
+      this.lastStateMessage = state.message
+      this.phase = state.code === null ? 'preview-state' : `state:${String(state.code)}`
+      this.appendLog('statechange', state)
+      this.emitShellStatus('statechange', {
+        detail: state.message || String(state.code ?? '')
+      })
+      if ((state.code === 1007 || state.code === 1008) && !this.previewFrameReady) {
+        this.previewFrameReady = true
+        this.previewPending = false
+        this.appendLog('preview:first-frame-ready', { code: state.code, message: state.message })
+        this.scheduleAutoSnapshotAfterFrame('first-frame', 600)
+        if (this.autoLoopEnabled && !this.loopTimer) {
+          setTimeout(() => {
+            this.startLowFreqLoop()
+          }, 820)
+        }
+      }
+    },
+    handleError(event) {
+      const state = normalizeState(event)
+      this.lastError = state.message || 'live-pusher error'
+      this.appendLog('error', state)
+      this.emitShellError(this.lastError, { detail: state.message || '' })
+    },
+    startPreview(source) {
+      const context = this.ensureContext()
+      if (!context) {
+        return
+      }
+      const actualSource = source || 'manual'
+      if (this.previewPending) {
+        this.appendLog('preview:skip', { source: actualSource, reason: 'pending' })
+        return
+      }
+      if (this.previewApiCalled) {
+        this.appendLog('preview:skip', { source: actualSource, reason: 'already-called' })
+        return
+      }
+      this.clearPreviewAutoStartTimer()
+      this.lastError = ''
+      this.previewPending = true
+      this.phase = 'preview-starting'
+      this.appendLog('preview:start', { source: actualSource })
+      this.emitShellStatus('preview:start', { detail: actualSource })
+      if (!context.startPreview) {
+        this.lastError = 'context 缺少 startPreview'
+        this.previewPending = false
+        this.appendLog('preview:unsupported')
+        this.emitShellError(this.lastError)
+        return
+      }
+      try {
+        context.startPreview({
+          success: () => {
+            this.previewPending = false
+            this.previewApiCalled = true
+            this.phase = 'preview-called'
+            this.appendLog('preview:called', { source: actualSource })
+            this.emitShellStatus('preview:called', { detail: actualSource })
+          },
+          fail: (error) => {
+            this.previewPending = false
+            this.phase = 'preview-failed'
+            this.lastError = normalizeMessage(error, 'startPreview 失败')
+            this.appendLog('preview:fail', { source: actualSource, message: this.lastError })
+            this.emitShellError(this.lastError, { detail: actualSource })
+          }
+        })
+      } catch (error) {
+        this.previewPending = false
+        this.phase = 'preview-exception'
+        this.lastError = normalizeMessage(error, 'startPreview 调用异常')
+        this.appendLog('preview:exception', { source: actualSource, message: this.lastError })
+        this.emitShellError(this.lastError, { detail: actualSource })
+      }
+    },
+    snapshotOnce(source) {
+      const actualSource = source || 'manual'
+      if (this.snapshotPending) {
+        this.appendLog('snapshot:skip', { source: actualSource, reason: 'pending' })
+        return
+      }
+      if (!this.previewFrameReady) {
+        this.lastError = '首帧未就绪，已阻止截图；请先等待 1007/1008 状态事件'
+        this.appendLog('snapshot:blocked', { source: actualSource, reason: 'frame-not-ready', previewPending: this.previewPending, previewApiCalled: this.previewApiCalled })
+        return
+      }
+      const context = this.ensureContext()
+      if (!context) {
+        return
+      }
+      if (!context.snapshot) {
+        this.lastError = 'context 缺少 snapshot'
+        this.appendLog('snapshot:unsupported')
+        return
+      }
+      this.snapshotPending = true
+      this.appendLog('snapshot:request', { source: actualSource })
+      let settled = false
+      const done = () => {
+        settled = true
+        this.snapshotPending = false
+      }
+      const timer = setTimeout(() => {
+        if (settled) return
+        done()
+        this.lastError = `snapshot 超时 source=${actualSource}`
+        this.appendLog('snapshot:timeout', { source: actualSource })
+      }, 3000)
+
+      try {
+        context.snapshot({
+          success: (result) => {
+            if (settled) return
+            clearTimeout(timer)
+            done()
+            const path = resolveSnapshotPath(result)
+            this.snapshotCount += path ? 1 : 0
+            this.lastSnapshotRawPath = path
+            this.lastSnapshotDisplayPath = path
+            this.lastSnapshotSource = actualSource
+            this.lastSnapshotAtMs = path ? Date.now() : 0
+            this.lastSnapshotPreviewKey += path ? 1 : 0
+            this.appendLog('snapshot:success', {
+              source: actualSource,
+              hasPath: !!path,
+              path,
+              payload: normalizeSnapshotPayloadForLog(result)
+            })
+            if (!path) {
+              this.lastSnapshotDisplayPath = ''
+              this.lastError = 'snapshot success 但未返回可识别图片路径'
+              this.appendLog('snapshot:empty-path', {
+                source: actualSource,
+                payload: normalizeSnapshotPayloadForLog(result)
+              })
+              this.emitShellError(this.lastError, { detail: actualSource })
+              return
+            }
+            this.emitChannel('probe:snapshot-path', {
+              path,
+              source: actualSource,
+              snapshotCount: this.snapshotCount,
+              probeTs: this.probeTsText,
+              runningMode: this.runningMode,
+              shellSessionId: this.shellSessionId,
+              ts: Date.now()
+            })
+            this.emitShellStatus('snapshot:success', {
+              detail: actualSource,
+              lastSnapshotPath: path,
+              snapshotCount: this.snapshotCount
+            })
+          },
+          fail: (error) => {
+            if (settled) return
+            clearTimeout(timer)
+            done()
+            this.lastError = normalizeMessage(error, `snapshot 失败 source=${actualSource}`)
+            this.appendLog('snapshot:fail', { source: actualSource, message: this.lastError })
+            this.emitShellError(this.lastError, { detail: actualSource })
+          }
+        })
+      } catch (error) {
+        clearTimeout(timer)
+        done()
+        this.lastError = normalizeMessage(error, `snapshot 调用异常 source=${actualSource}`)
+        this.appendLog('snapshot:exception', { source: actualSource, message: this.lastError })
+        this.emitShellError(this.lastError, { detail: actualSource })
+      }
+    },
+    startLowFreqLoop() {
+      if (this.loopTimer) {
+        this.appendLog('loop:skip', { reason: 'already-running' })
+        return
+      }
+      if (!this.previewFrameReady) {
+        this.lastError = '首帧未就绪，已阻止低频截图'
+        this.appendLog('loop:blocked', { reason: 'frame-not-ready', previewPending: this.previewPending, previewApiCalled: this.previewApiCalled })
+        this.emitShellError(this.lastError, { detail: 'loop:blocked' })
+        return
+      }
+      const minImmediateSnapshotGapMs = Math.max(420, Math.floor(this.loopIntervalMs * 0.6))
+      const sinceLastSnapshotMs = this.lastSnapshotAtMs > 0
+        ? Date.now() - this.lastSnapshotAtMs
+        : Number.POSITIVE_INFINITY
+      const shouldPrimeImmediately = sinceLastSnapshotMs >= minImmediateSnapshotGapMs
+      this.appendLog('loop:start', {
+        intervalMs: this.loopIntervalMs,
+        sinceLastSnapshotMs: Number.isFinite(sinceLastSnapshotMs) ? sinceLastSnapshotMs : -1,
+        immediate: shouldPrimeImmediately
+      })
+      this.emitShellStatus('loop:start', { detail: `interval=${this.loopIntervalMs}` })
+      if (shouldPrimeImmediately) {
+        this.snapshotOnce('loop#1')
+      } else {
+        this.appendLog('loop:prime:skip', {
+          sinceLastSnapshotMs,
+          minImmediateSnapshotGapMs
+        })
+      }
+      this.loopTimer = setInterval(() => this.snapshotOnce('loop'), this.loopIntervalMs)
+    },
+    stopLowFreqLoop() {
+      if (this.loopTimer) {
+        clearInterval(this.loopTimer)
+        this.loopTimer = null
+        this.appendLog('loop:stop')
+        this.emitShellStatus('loop:stop')
+      }
+    },
+    switchCamera() {
+      const context = this.ensureContext()
+      if (!context) {
+        return
+      }
+      if (!context.switchCamera) {
+        this.lastError = 'context 缺少 switchCamera'
+        this.appendLog('camera:switch:unsupported')
+        return
+      }
+      try {
+        context.switchCamera({
+          success: () => {
+            this.devicePosition = this.devicePosition === 'front' ? 'back' : 'front'
+            this.appendLog('camera:switch', { devicePosition: this.devicePosition })
+            this.emitShellStatus('camera:switch', { detail: this.devicePosition })
+          },
+          fail: (error) => {
+            this.lastError = normalizeMessage(error, 'switchCamera 失败')
+            this.appendLog('camera:switch:fail', { message: this.lastError })
+            this.emitShellError(this.lastError, { detail: 'camera:switch' })
+          }
+        })
+      } catch (error) {
+        this.lastError = normalizeMessage(error, 'switchCamera 调用异常')
+        this.appendLog('camera:switch:exception', { message: this.lastError })
+        this.emitShellError(this.lastError, { detail: 'camera:switch' })
+      }
+    },
+    emitSnapshotReady(payload) {
+      if (!this.openerEventChannel || typeof this.openerEventChannel.emit !== 'function') {
+        this.appendLog('eventChannel:emit:skip', { reason: 'unavailable', payload })
+        return
+      }
+      this.openerEventChannel.emit('probe:snapshot-ready', payload)
+      this.appendLog('eventChannel:emit', payload)
+    },
+    handleSnapshotImageLoad(event) {
+      const payload = normalizeImageEventPayload(event)
+      const deliveryToken = `${this.lastSnapshotPreviewKey}:${this.lastSnapshotDisplayPath}`
+      this.appendLog('snapshot:image:load', {
+        src: this.lastSnapshotDisplayPath,
+        payload
+      })
+      if (this.lastSnapshotDisplayPath && deliveryToken !== this.lastDeliveredSnapshotToken) {
+        this.lastDeliveredSnapshotToken = deliveryToken
+        this.emitSnapshotReady({
+          path: this.lastSnapshotDisplayPath,
+          source: this.lastSnapshotSource || 'unknown',
+          probeTs: this.probeTsText,
+          ts: Date.now(),
+          payload
+        })
+      }
+    },
+    handleSnapshotImageError(event) {
+      const payload = normalizeImageEventPayload(event)
+      this.lastError = '快照图片加载失败'
+      this.appendLog('snapshot:image:error', {
+        src: this.lastSnapshotDisplayPath,
+        payload
+      })
+    },
+    stopAll() {
+      this.stopLowFreqLoop()
+      this.clearPreviewAutoStartTimer()
+      this.clearAutoSnapshotAfterFrameTimer()
+      this.previewPending = false
+      this.previewApiCalled = false
+      this.previewFrameReady = false
+      this.autoSnapshotAfterFrameDone = false
+      this.lastSnapshotAtMs = 0
+      if (this.context && this.context.stopPreview) {
+        try {
+          this.context.stopPreview({
+            success: () => {
+              this.appendLog('preview:stop')
+              this.emitShellStatus('preview:stop')
+            },
+            fail: (error) => {
+              this.lastError = normalizeMessage(error, 'stopPreview 失败')
+              this.appendLog('preview:stop:fail', { message: this.lastError })
+              this.emitShellError(this.lastError, { detail: 'preview:stop' })
+            }
+          })
+        } catch (error) {
+          this.lastError = normalizeMessage(error, 'stopPreview 调用异常')
+          this.appendLog('preview:stop:exception', { message: this.lastError })
+          this.emitShellError(this.lastError, { detail: 'preview:stop' })
+        }
+      }
+      this.phase = 'stopped'
+      this.emitShellStatus('stop:done')
+    }
+  }
+}
+</script>
+
+<style>
+.probe-screen { flex: 1; background-color: #0f172a; padding: 24rpx; }
+.probe-card { background-color: #f8fafc; border-radius: 24rpx; padding: 20rpx; margin-bottom: 20rpx; border-width: 4rpx; border-color: #22c55e; }
+.probe-card--error { background-color: #fff1f2; border-color: #fecdd3; }
+.probe-title { font-size: 34rpx; font-weight: 700; color: #052e16; }
+.probe-subtitle { margin-top: 10rpx; font-size: 24rpx; color: #14532d; line-height: 34rpx; }
+.probe-tip { margin-top: 18rpx; font-size: 24rpx; color: #b91c1c; line-height: 34rpx; }
+.probe-probe-id { margin-top: 12rpx; font-size: 22rpx; color: #1d4ed8; }
+.probe-stage { height: 720rpx; border-radius: 28rpx; overflow: hidden; background-color: #020617; margin-bottom: 20rpx; }
+.probe-stage__placeholder { flex: 1; justify-content: center; padding: 32rpx; }
+.probe-stage__placeholder-title { font-size: 32rpx; font-weight: 700; color: #f8fafc; }
+.probe-stage__placeholder-text { margin-top: 18rpx; font-size: 24rpx; color: #cbd5e1; line-height: 34rpx; }
+.probe-stage__pusher { width: 750rpx; height: 720rpx; }
+.probe-grid { flex-direction: row; flex-wrap: wrap; margin-bottom: 20rpx; }
+.probe-chip { width: 330rpx; background-color: #f8fafc; border-radius: 20rpx; padding: 16rpx; margin-right: 18rpx; margin-bottom: 18rpx; }
+.probe-chip__label { font-size: 22rpx; color: #64748b; }
+.probe-chip__value { margin-top: 8rpx; font-size: 28rpx; font-weight: 700; color: #1e293b; }
+.probe-actions { margin-bottom: 20rpx; }
+.probe-button { height: 84rpx; line-height: 84rpx; border-radius: 999rpx; background-color: #dbe4ff; color: #1e3a8a; font-size: 26rpx; font-weight: 700; margin-bottom: 16rpx; }
+.probe-button--primary { background-color: #2563eb; color: #ffffff; }
+.probe-button--danger { background-color: #fee2e2; color: #b91c1c; }
+.probe-error__title { font-size: 24rpx; font-weight: 700; color: #b91c1c; }
+.probe-error__text { margin-top: 8rpx; font-size: 24rpx; color: #7f1d1d; line-height: 32rpx; }
+.probe-log__title { font-size: 26rpx; font-weight: 700; color: #111827; margin-bottom: 12rpx; }
+.probe-snapshot__label { font-size: 22rpx; color: #475569; margin-top: 8rpx; }
+.probe-snapshot__path { margin-top: 8rpx; font-size: 22rpx; color: #0f172a; line-height: 32rpx; }
+.probe-snapshot__hint { margin-top: 12rpx; font-size: 22rpx; color: #64748b; }
+.probe-snapshot__image { width: 702rpx; height: 420rpx; margin-top: 16rpx; border-radius: 20rpx; background-color: #dbeafe; }
+.probe-log__item { padding-top: 10rpx; padding-bottom: 10rpx; border-bottom-width: 1rpx; border-bottom-color: #e2e8f0; }
+.probe-log__text { font-size: 22rpx; color: #334155; line-height: 30rpx; }
+</style>

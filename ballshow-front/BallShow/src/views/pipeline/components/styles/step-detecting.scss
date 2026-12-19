@@ -1,0 +1,7 @@
+.detect-status { display: grid; gap: 7px; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--chip); color: var(--droplet); font-size: .8125rem; }
+.detect-line { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
+.detect-error { margin: 0; color: #9c302b; overflow-wrap: anywhere; }
+.detect-status progress { display: block; width: 100%; height: 6px; border: 0; border-radius: 6px; background: var(--wave-soft); accent-color: var(--blue); }
+.detect-status progress::-webkit-progress-bar { border-radius: 6px; background: var(--wave-soft); }
+.detect-status progress::-webkit-progress-value { border-radius: 6px; background: var(--blue); }
+.detect-status progress::-moz-progress-bar { border-radius: 6px; background: var(--blue); }

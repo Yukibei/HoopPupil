@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballPostMapper">
+
+    <resultMap type="BballPost" id="BballPostResult">
+        <result property="postId"           column="post_id"            />
+        <result property="userId"           column="user_id"            />
+        <result property="content"          column="content"            />
+        <result property="mediaUrls"        column="media_urls"         />
+        <result property="postType"         column="post_type"          />
+        <result property="postCategory"     column="post_category"      />
+        <result property="relatedPlayerId"  column="related_player_id"  />
+        <result property="relatedMatchId"   column="related_match_id"   />
+        <result property="relatedVideoId"   column="related_video_id"   />
+        <result property="relatedGameId"    column="related_game_id"    />
+        <result property="viewCount"        column="view_count"         />
+        <result property="likeCount"        column="like_count"         />
+        <result property="commentCount"     column="comment_count"      />
+        <result property="auditStatus"      column="audit_status"       />
+        <result property="delFlag"          column="del_flag"           />
+        <result property="createBy"         column="create_by"          />
+        <result property="createTime"       column="create_time"        />
+        <result property="updateBy"         column="update_by"          />
+        <result property="updateTime"       column="update_time"       />
+        <result property="remark"           column="remark"             />
+        <result property="nickName"         column="nick_name"          />
+        <result property="avatar"           column="avatar"             />
+    </resultMap>
+
+    <sql id="selectBballPostVo">
+        select p.post_id, p.user_id, p.content, p.media_urls, p.post_type, p.post_category,
+               p.related_player_id, p.related_match_id, p.related_video_id, p.related_game_id,
+               p.view_count, p.like_count, p.comment_count, p.audit_status,
+               p.del_flag, p.create_by, p.create_time, p.update_by, p.update_time, p.remark,
+               u.nick_name, u.avatar
+        from bball_post p
+                 left join sys_user u on p.user_id = u.user_id
+    </sql>
+
+    <select id="selectBballPostList" parameterType="BballPost" resultMap="BballPostResult">
+        <include refid="selectBballPostVo"/>
+        <where>
+            <if test="userId != null"> and p.user_id = #{userId}</if>
+            <if test="postType != null and postType != ''"> and p.post_type = #{postType}</if>
+            <if test="postCategory != null and postCategory != ''"> and p.post_category = #{postCategory}</if>
+            <if test="relatedPlayerId != null"> and p.related_player_id = #{relatedPlayerId}</if>
+            <if test="relatedMatchId != null"> and p.related_match_id = #{relatedMatchId}</if>
+            <if test="relatedGameId != null and relatedGameId != ''"> and p.related_game_id = #{relatedGameId}</if>
+            <if test="auditStatus != null and auditStatus >= 0"> and p.audit_status = #{auditStatus}</if>
+            and p.del_flag = '0'
+        </where>
+        order by p.create_time desc
+    </select>
+
+    <select id="selectBballPostByPostId" parameterType="Long" resultMap="BballPostResult">
+        <include refid="selectBballPostVo"/>
+        where p.post_id = #{postId} and p.del_flag = '0'
+    </select>
+
+    <insert id="insertBballPost" parameterType="BballPost" useGeneratedKeys="true" keyProperty="postId">
+        insert into bball_post
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="content != null">content,</if>
+            <if test="mediaUrls != null">media_urls,</if>
+            <if test="postType != null">post_type,</if>
+            <if test="postCategory != null">post_category,</if>
+            <if test="relatedPlayerId != null">related_player_id,</if>
+            <if test="relatedMatchId != null">related_match_id,</if>
+            <if test="relatedVideoId != null">related_video_id,</if>
+            <if test="relatedGameId != null">related_game_id,</if>
+            <if test="auditStatus != null">audit_status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="content != null">#{content},</if>
+            <if test="mediaUrls != null">#{mediaUrls},</if>
+            <if test="postType != null">#{postType},</if>
+            <if test="postCategory != null">#{postCategory},</if>
+            <if test="relatedPlayerId != null">#{relatedPlayerId},</if>
+            <if test="relatedMatchId != null">#{relatedMatchId},</if>
+            <if test="relatedVideoId != null">#{relatedVideoId},</if>
+            <if test="relatedGameId != null">#{relatedGameId},</if>
+            <if test="auditStatus != null">#{auditStatus},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballPost" parameterType="BballPost">
+        update bball_post
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="content != null">content = #{content},</if>
+            <if test="mediaUrls != null">media_urls = #{mediaUrls},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where post_id = #{postId}
+    </update>
+
+    <update id="incrementCommentCount" parameterType="Long">
+        update bball_post set comment_count = comment_count + 1 where post_id = #{postId}
+    </update>
+
+    <update id="decrCommentCount" parameterType="Long">
+        update bball_post
+        set comment_count = case when comment_count > 0 then comment_count - 1 else 0 end
+        where post_id = #{postId}
+    </update>
+
+    <update id="incrLikeCount" parameterType="Long">
+        update bball_post set like_count = like_count + 1 where post_id = #{postId}
+    </update>
+
+    <update id="decrLikeCount" parameterType="Long">
+        update bball_post
+        set like_count = case when like_count > 0 then like_count - 1 else 0 end
+        where post_id = #{postId}
+    </update>
+
+    <update id="updateLikeCount">
+        update bball_post set like_count = like_count + #{delta} where post_id = #{postId} and del_flag = '0'
+    </update>
+
+    <update id="deleteBballPostByPostId" parameterType="Long">
+        update bball_post set del_flag = '2' where post_id = #{postId}
+    </update>
+
+    <update id="deleteBballPostByPostIds" parameterType="String">
+        update bball_post set del_flag = '2' where post_id in
+        <foreach item="postId" collection="array" open="(" separator="," close=")">
+            #{postId}
+        </foreach>
+    </update>
+
+    <!-- 大屏：统计帖子总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM bball_post WHERE del_flag = '0'
+    </select>
+
+    <!-- 大屏：最近的帖子动态 -->
+    <select id="selectRecentPostActivity" resultType="hoop.ballshow.dashboard.vo.RecentActivityVO">
+        SELECT
+            'post' AS type,
+            CONCAT('用户', p.create_by, '发布了新帖子') AS content,
+            DATE_FORMAT(p.create_time, '%Y-%m-%d %H:%i:%s') AS time
+        FROM bball_post p
+        WHERE p.del_flag = '0'
+        ORDER BY p.create_time DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

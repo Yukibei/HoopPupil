@@ -1,0 +1,306 @@
+import {
+  NativeCaptureModule,
+  NativeCaptureErrorCallback,
+  NativeCaptureErrorPayload,
+  NativeCaptureEventResult,
+  NativeCaptureFacing,
+  NativeFrameStatCallback,
+  NativeFrameStatPayload,
+  NativePoseResultCallback,
+  NativePoseResultPayload,
+  NativeCapturePhotoOptions,
+  NativeCapturePhotoResult,
+  NativeCapturePreviewSurfaceResult,
+  NativeCaptureStartOptions,
+  NativeCaptureStartResult,
+  NativeCaptureStopResult,
+  NativeCaptureSwitchResult
+} from '../interface.uts'
+import {
+  configureCamera2FrameSource,
+  resetCamera2NativeResources,
+  startCamera2FrameSource,
+  stopCamera2FrameSource,
+  switchCamera2FrameSource
+} from './camera2FrameSource.uts'
+import { configureCamera2PoseEvents } from './camera2PoseEvents.uts'
+import { releaseCamera2PreviewSurface, setCamera2PreviewSurface } from './camera2PreviewSurface.uts'
+
+const CAMERA_PERMISSION = ['android.permission.CAMERA']
+const TAKE_PHOTO_UNSUPPORTED_MESSAGE = '原生实时训练帧源不再提供 snapshot/takePhoto，阶段 1 仅回传结构化帧统计。'
+
+let frameStatCallbacks: NativeFrameStatCallback[] = []
+let poseResultCallbacks: NativePoseResultCallback[] = []
+let errorCallbacks: NativeCaptureErrorCallback[] = []
+let currentPreviewSurfaceViewId = ''
+let lifecycleRegistered = false
+
+const emitFrameStat = (payload: NativeFrameStatPayload) => {
+  const callbacks = frameStatCallbacks.slice()
+  for (let index = 0; index < callbacks.length; index++) {
+    try {
+      callbacks[index](payload)
+    } catch (error) {
+      console.error('[NATIVE-CAM] android:onFrameStat:callback-error', {
+        message: error != null ? error.toString() : ''
+      })
+    }
+  }
+}
+
+const emitError = (payload: NativeCaptureErrorPayload) => {
+  const callbacks = errorCallbacks.slice()
+  for (let index = 0; index < callbacks.length; index++) {
+    try {
+      callbacks[index](payload)
+    } catch (error) {
+      console.error('[NATIVE-CAM] android:onError:callback-error', {
+        message: error != null ? error.toString() : ''
+      })
+    }
+  }
+}
+
+const emitPoseResult = (payload: NativePoseResultPayload) => {
+  const callbacks = poseResultCallbacks.slice()
+  for (let index = 0; index < callbacks.length; index++) {
+    try {
+      callbacks[index](payload)
+    } catch (error) {
+      console.error('[NATIVE-POSE] android:onPoseResult:callback-error', {
+        message: error != null ? error.toString() : ''
+      })
+    }
+  }
+}
+
+configureCamera2FrameSource(emitFrameStat, emitError)
+configureCamera2PoseEvents(emitPoseResult)
+
+const buildPermissionDeniedMessage = (doNotAskAgain: boolean): string => {
+  return doNotAskAgain
+    ? '请在系统设置中开启摄像头权限后重试。'
+    : '请允许摄像头权限后重试。'
+}
+
+const ensureLifecycle = () => {
+  if (lifecycleRegistered) return
+  lifecycleRegistered = true
+  UTSAndroid.onAppActivityDestroy(() => {
+    console.log('[NATIVE-CAM] android:lifecycle:destroy-stop')
+    stopCamera2FrameSource()
+  })
+}
+
+const ensureCameraPermission = async (): Promise<NativeCaptureStartResult> => {
+  const activity = UTSAndroid.getUniActivity()
+  if (activity == null) {
+    return {
+      ok: false,
+      errorMessage: '当前无法获取 Activity 实例。'
+    }
+  }
+
+  return await new Promise((resolve) => {
+    UTSAndroid.requestSystemPermission(
+      activity,
+      CAMERA_PERMISSION,
+      function(allRight: boolean, _grantedList: string[]) {
+        if (allRight) {
+          resolve({ ok: true })
+        } else {
+          resolve({
+            ok: false,
+            errorMessage: '摄像头权限请求未全部通过。'
+          })
+        }
+      },
+      function(doNotAskAgain: boolean, _grantedList: string[]) {
+        resolve({
+          ok: false,
+          errorMessage: buildPermissionDeniedMessage(doNotAskAgain)
+        })
+      }
+    )
+  })
+}
+
+const addFrameStatCallback = (callback: NativeFrameStatCallback): NativeCaptureEventResult => {
+  if (callback == null) {
+    return {
+      ok: false,
+      errorMessage: 'callback 不能为空。'
+    }
+  }
+  if (frameStatCallbacks.indexOf(callback) < 0) frameStatCallbacks.push(callback)
+  return { ok: true }
+}
+
+const removeFrameStatCallback = (callback: NativeFrameStatCallback | null): NativeCaptureEventResult => {
+  if (callback == null) {
+    frameStatCallbacks.splice(0, frameStatCallbacks.length)
+    return { ok: true }
+  }
+  const index = frameStatCallbacks.indexOf(callback)
+  if (index >= 0) frameStatCallbacks.splice(index, 1)
+  return { ok: true }
+}
+
+const addPoseResultCallback = (callback: NativePoseResultCallback): NativeCaptureEventResult => {
+  if (callback == null) {
+    return {
+      ok: false,
+      errorMessage: 'callback 不能为空。'
+    }
+  }
+  if (poseResultCallbacks.indexOf(callback) < 0) poseResultCallbacks.push(callback)
+  return { ok: true }
+}
+
+const removePoseResultCallback = (callback: NativePoseResultCallback | null): NativeCaptureEventResult => {
+  if (callback == null) {
+    poseResultCallbacks.splice(0, poseResultCallbacks.length)
+    return { ok: true }
+  }
+  const index = poseResultCallbacks.indexOf(callback)
+  if (index >= 0) poseResultCallbacks.splice(index, 1)
+  return { ok: true }
+}
+
+const addErrorCallback = (callback: NativeCaptureErrorCallback): NativeCaptureEventResult => {
+  if (callback == null) {
+    return {
+      ok: false,
+      errorMessage: 'callback 不能为空。'
+    }
+  }
+  if (errorCallbacks.indexOf(callback) < 0) errorCallbacks.push(callback)
+  return { ok: true }
+}
+
+const removeErrorCallback = (callback: NativeCaptureErrorCallback | null): NativeCaptureEventResult => {
+  if (callback == null) {
+    errorCallbacks.splice(0, errorCallbacks.length)
+    return { ok: true }
+  }
+  const index = errorCallbacks.indexOf(callback)
+  if (index >= 0) errorCallbacks.splice(index, 1)
+  return { ok: true }
+}
+
+export function onFrameStat(callback: NativeFrameStatCallback): NativeCaptureEventResult {
+  return addFrameStatCallback(callback)
+}
+
+export function offFrameStat(callback: NativeFrameStatCallback | null = null): NativeCaptureEventResult {
+  return removeFrameStatCallback(callback)
+}
+
+export function onPoseResult(callback: NativePoseResultCallback): NativeCaptureEventResult {
+  return addPoseResultCallback(callback)
+}
+
+export function offPoseResult(callback: NativePoseResultCallback | null = null): NativeCaptureEventResult {
+  return removePoseResultCallback(callback)
+}
+
+export function onError(callback: NativeCaptureErrorCallback): NativeCaptureEventResult {
+  return addErrorCallback(callback)
+}
+
+export function offError(callback: NativeCaptureErrorCallback | null = null): NativeCaptureEventResult {
+  return removeErrorCallback(callback)
+}
+
+export async function setPreviewSurface(viewId: string): Promise<NativeCapturePreviewSurfaceResult> {
+  resetCamera2NativeResources('setPreviewSurface:replace-page')
+  releaseCamera2PreviewSurface()
+  currentPreviewSurfaceViewId = viewId != null ? viewId : ''
+  const result = await setCamera2PreviewSurface(currentPreviewSurfaceViewId)
+  console.log('[NATIVE-CAM] android:setPreviewSurface', result)
+  return result
+}
+
+export async function start(options: NativeCaptureStartOptions | null = null): Promise<NativeCaptureStartResult> {
+  ensureLifecycle()
+  const permissionResult = await ensureCameraPermission()
+  if (!permissionResult.ok) {
+    console.error('[NATIVE-CAM] android:start:permission-denied', permissionResult)
+    return permissionResult
+  }
+  const result = startCamera2FrameSource(options)
+  console.log('[NATIVE-CAM] android:start:result', {
+    ok: result.ok,
+    backend: result.backend,
+    cameraFacing: result.cameraFacing,
+    width: result.width,
+    height: result.height,
+    fps: result.fps,
+    errorMessage: result.errorMessage,
+    previewSurfaceViewId: currentPreviewSurfaceViewId
+  })
+  return result
+}
+
+export async function stop(): Promise<NativeCaptureStopResult> {
+  const result = stopCamera2FrameSource()
+  releaseCamera2PreviewSurface()
+  console.log('[NATIVE-CAM] android:stop:result', result)
+  return result
+}
+
+export async function reset(reason: string | null = null): Promise<NativeCaptureStopResult> {
+  const result = resetCamera2NativeResources(reason != null ? reason : 'android:reset')
+  releaseCamera2PreviewSurface()
+  console.log('[NATIVE-CAM] android:reset:result', {
+    reason,
+    ok: result.ok,
+    errorMessage: result.errorMessage
+  })
+  return result
+}
+
+export async function switchCamera(
+  facing: NativeCaptureFacing | null = null
+): Promise<NativeCaptureSwitchResult> {
+  const result = switchCamera2FrameSource(facing)
+  console.log('[NATIVE-CAM] android:switchCamera:result', result)
+  return result
+}
+
+export async function startPreview(options: NativeCaptureStartOptions | null = null): Promise<NativeCaptureStartResult> {
+  console.log('[NATIVE-CAM] android:startPreview:alias', options)
+  return start(options)
+}
+
+export async function stopPreview(): Promise<NativeCaptureStopResult> {
+  console.log('[NATIVE-CAM] android:stopPreview:alias')
+  return stop()
+}
+
+export async function takePhoto(_options: NativeCapturePhotoOptions | null = null): Promise<NativeCapturePhotoResult> {
+  console.warn('[NATIVE-CAM] android:takePhoto:unsupported')
+  return {
+    ok: false,
+    errorMessage: TAKE_PHOTO_UNSUPPORTED_MESSAGE
+  }
+}
+
+const UniNativeCapture: NativeCaptureModule = {
+  start: (options: NativeCaptureStartOptions | null): Promise<NativeCaptureStartResult> => start(options),
+  stop: (): Promise<NativeCaptureStopResult> => stop(),
+  setPreviewSurface: (viewId: string): Promise<NativeCapturePreviewSurfaceResult> => setPreviewSurface(viewId),
+  reset: (reason: string | null): Promise<NativeCaptureStopResult> => reset(reason),
+  onFrameStat: (callback: NativeFrameStatCallback): NativeCaptureEventResult => onFrameStat(callback),
+  offFrameStat: (callback: NativeFrameStatCallback | null): NativeCaptureEventResult => offFrameStat(callback),
+  onPoseResult: (callback: NativePoseResultCallback): NativeCaptureEventResult => onPoseResult(callback),
+  offPoseResult: (callback: NativePoseResultCallback | null): NativeCaptureEventResult => offPoseResult(callback),
+  onError: (callback: NativeCaptureErrorCallback): NativeCaptureEventResult => onError(callback),
+  offError: (callback: NativeCaptureErrorCallback | null): NativeCaptureEventResult => offError(callback),
+  startPreview: (options: NativeCaptureStartOptions | null): Promise<NativeCaptureStartResult> => startPreview(options),
+  stopPreview: (): Promise<NativeCaptureStopResult> => stopPreview(),
+  takePhoto: (options: NativeCapturePhotoOptions | null): Promise<NativeCapturePhotoResult> => takePhoto(options),
+  switchCamera: (facing: NativeCaptureFacing | null): Promise<NativeCaptureSwitchResult> => switchCamera(facing)
+}
+
+export default UniNativeCapture

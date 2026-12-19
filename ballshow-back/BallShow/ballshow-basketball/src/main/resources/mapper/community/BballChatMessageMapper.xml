@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballChatMessageMapper">
+
+    <resultMap type="hoop.ballshow.community.domain.BballChatMessage" id="ChatMessageResult">
+        <result property="id" column="id" />
+        <result property="senderId" column="sender_id" />
+        <result property="senderName" column="sender_name" />
+        <result property="senderAvatar" column="sender_avatar" />
+        <result property="receiverId" column="receiver_id" />
+        <result property="content" column="content" />
+        <result property="msgType" column="msg_type" />
+        <result property="isRead" column="is_read" />
+        <result property="sendTime" column="send_time" />
+    </resultMap>
+
+    <resultMap type="hoop.ballshow.community.domain.BballChatMessage" id="ContactResult" extends="ChatMessageResult">
+        <result property="contactId" column="contact_id" />
+        <result property="contactNickName" column="contact_nick_name" />
+        <result property="contactAvatar" column="contact_avatar" />
+        <result property="unreadCount" column="unread_count" />
+        <result property="isMuted" column="is_muted" />
+        <result property="isPinned" column="is_pinned" />
+    </resultMap>
+
+    <insert id="insertMessage" parameterType="hoop.ballshow.community.domain.BballChatMessage" useGeneratedKeys="true" keyProperty="id">
+        insert into bball_chat_message (sender_id, sender_name, sender_avatar, receiver_id, content, msg_type, is_read, send_time)
+        values (#{senderId}, #{senderName}, #{senderAvatar}, #{receiverId}, #{content}, #{msgType}, #{isRead}, #{sendTime})
+    </insert>
+
+    <select id="selectChatHistory" resultMap="ChatMessageResult">
+        select id, sender_id, sender_name, sender_avatar, receiver_id, content, msg_type, is_read, send_time
+        from bball_chat_message
+        where (sender_id = #{userId} and receiver_id = #{targetId})
+           or (sender_id = #{targetId} and receiver_id = #{userId})
+        order by send_time desc
+    </select>
+
+    <select id="selectRecentContacts" resultMap="ContactResult">
+        select m.id, m.sender_id, m.sender_name, m.sender_avatar, m.receiver_id,
+               m.content, m.msg_type, m.is_read, m.send_time,
+               if(m.sender_id = #{userId}, m.receiver_id, m.sender_id) as contact_id,
+               u.nick_name as contact_nick_name,
+               u.avatar as contact_avatar,
+               ifnull(unread.cnt, 0) as unread_count,
+               ifnull(cs.is_muted, 0) as is_muted,
+               ifnull(cs.is_pinned, 0) as is_pinned
+        from bball_chat_message m
+        inner join (
+            select max(id) as max_id
+            from (
+                select id,
+                       if(sender_id = #{userId}, receiver_id, sender_id) as peer_id
+                from bball_chat_message
+                where sender_id = #{userId} or receiver_id = #{userId}
+            ) t
+            group by peer_id
+        ) latest on m.id = latest.max_id
+        left join sys_user u on u.user_id = if(m.sender_id = #{userId}, m.receiver_id, m.sender_id)
+        left join (
+            select sender_id, count(*) as cnt
+            from bball_chat_message
+            where receiver_id = #{userId} and is_read = 0
+            group by sender_id
+        ) unread on unread.sender_id = if(m.sender_id = #{userId}, m.receiver_id, m.sender_id)
+        left join bball_chat_setting cs on cs.user_id = #{userId}
+            and cs.target_id = if(m.sender_id = #{userId}, m.receiver_id, m.sender_id)
+        order by ifnull(cs.is_pinned, 0) desc, m.send_time desc
+    </select>
+
+    <update id="markAsRead">
+        update bball_chat_message
+        set is_read = 1
+        where receiver_id = #{userId} and sender_id = #{senderId} and is_read = 0
+    </update>
+
+    <select id="selectUnreadCount" resultType="int">
+        select count(*)
+        from bball_chat_message
+        where receiver_id = #{userId} and is_read = 0
+    </select>
+
+    <delete id="deleteChatHistory">
+        delete from bball_chat_message
+        where (sender_id = #{userId} and receiver_id = #{targetId})
+           or (sender_id = #{targetId} and receiver_id = #{userId})
+    </delete>
+
+</mapper>

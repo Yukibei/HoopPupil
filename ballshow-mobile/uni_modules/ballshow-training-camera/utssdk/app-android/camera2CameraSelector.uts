@@ -1,0 +1,170 @@
+import Context from 'android.content.Context'
+import ImageFormat from 'android.graphics.ImageFormat'
+import CameraCharacteristics from 'android.hardware.camera2.CameraCharacteristics'
+import CameraManager from 'android.hardware.camera2.CameraManager'
+import StreamConfigurationMap from 'android.hardware.camera2.params.StreamConfigurationMap'
+import Size from 'android.util.Size'
+import Surface from 'android.view.Surface'
+import { NativeCaptureFacing } from '../interface.uts'
+
+export const resolveCameraManager = (): CameraManager | null => {
+  const activity = UTSAndroid.getUniActivity()
+  if (activity == null) return null
+  const service = activity.getSystemService(Context.CAMERA_SERVICE)
+  return service as CameraManager | null
+}
+
+const resolveLensFacing = (facing: NativeCaptureFacing): Int => {
+  return facing == 'front'
+    ? CameraCharacteristics.LENS_FACING_FRONT
+    : CameraCharacteristics.LENS_FACING_BACK
+}
+
+export const findCameraId = (
+  manager: CameraManager,
+  facing: NativeCaptureFacing
+): string => {
+  const desiredLensFacing = resolveLensFacing(facing)
+  const ids = manager.getCameraIdList()
+  let fallbackId = ''
+  for (let index: Int = 0; index < ids.size; index++) {
+    const cameraId: string = ids[index]
+    if (fallbackId.length <= 0) fallbackId = cameraId
+    const characteristics = manager.getCameraCharacteristics(cameraId)
+    const lensFacing = characteristics.get(CameraCharacteristics.LENS_FACING) as Int | null
+    if (lensFacing != null && lensFacing == desiredLensFacing) return cameraId
+  }
+  return fallbackId
+}
+
+const absInt = (value: Int): Int => {
+  return value < 0 ? -value : value
+}
+
+const absFloat = (value: Float): Float => {
+  return value < 0 ? -value : value
+}
+
+// ratio 偏差权重远大于尺寸像素差，确保优先选择宽高比接近请求的候选，再用尺寸差作为 tiebreaker。
+// 例如请求 1280x720 (16:9 = 1.778)：1280x720 score=0；640x480 (4:3 = 1.333) ratioDelta=0.445 → 445+；
+// 1280x960 (4:3) ratioDelta=0.445 → 445+；1920x1080 (16:9) ratioDelta=0 → 仅尺寸差 1280。
+// 旧实现只看像素差会把 4:3 排在前面，触发预览拉伸/裁切。
+// 注：UTS 5.07 不会把 `1000.0` 字面量推断为 Float（默认是 Double），必须显式 toFloat() 否则插件编译失败。
+// 也不能写 `1000.toFloat()` —— 整数后直接接点号会被解析为浮点字面量缺小数部分，触发 const 未初始化。
+// 项目里已有 `1.0.toFloat()` 先例（camera2PreviewSurface.uts），用同模式 `1000.0.toFloat()` 最稳。
+const RATIO_WEIGHT: Float = 1000.0.toFloat()
+
+const scoreSize = (
+  size: Size,
+  requestedWidth: Int,
+  requestedHeight: Int,
+  requestedRatio: Float
+): Float => {
+  const sizeRatio = size.getWidth().toFloat() / size.getHeight().toFloat()
+  const ratioDelta = absFloat(sizeRatio - requestedRatio)
+  const sizeDelta = absInt(size.getWidth() - requestedWidth) + absInt(size.getHeight() - requestedHeight)
+  return ratioDelta * RATIO_WEIGHT + sizeDelta.toFloat()
+}
+
+export const chooseOutputSize = (
+  manager: CameraManager,
+  cameraId: string,
+  requestedWidth: Int,
+  requestedHeight: Int
+): Size => {
+  try {
+    const characteristics = manager.getCameraCharacteristics(cameraId)
+    const streamMap = characteristics.get(
+      CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP
+    ) as StreamConfigurationMap | null
+    const sizes = streamMap?.getOutputSizes(ImageFormat.YUV_420_888)
+    if (sizes == null || sizes.size <= 0) {
+      console.warn('[NATIVE-CAM] camera2:size:no-candidates', {
+        cameraId,
+        requestedWidth,
+        requestedHeight
+      })
+      return new Size(requestedWidth, requestedHeight)
+    }
+    const requestedRatio = requestedWidth.toFloat() / requestedHeight.toFloat()
+    let bestSize = sizes[0]
+    let bestScore = scoreSize(bestSize, requestedWidth, requestedHeight, requestedRatio)
+    for (let index: Int = 1; index < sizes.size; index++) {
+      const candidate = sizes[index]
+      const candidateScore = scoreSize(candidate, requestedWidth, requestedHeight, requestedRatio)
+      if (candidateScore < bestScore) {
+        bestSize = candidate
+        bestScore = candidateScore
+      }
+    }
+    const candidatesSummary: string[] = []
+    for (let i: Int = 0; i < sizes.size; i++) {
+      const s = sizes[i]
+      candidatesSummary.push(`${s.getWidth()}x${s.getHeight()}`)
+    }
+    const selectedRatio = bestSize.getWidth().toFloat() / bestSize.getHeight().toFloat()
+    console.log('[NATIVE-CAM] camera2:size:selected', {
+      cameraId,
+      requested: `${requestedWidth}x${requestedHeight}@${requestedRatio}`,
+      selected: `${bestSize.getWidth()}x${bestSize.getHeight()}@${selectedRatio}`,
+      bestScore,
+      totalCandidates: sizes.size,
+      candidates: candidatesSummary
+    })
+    return bestSize
+  } catch (error) {
+    console.warn('[NATIVE-CAM] camera2:size:exception', {
+      message: error != null ? error.toString() : 'chooseOutputSize-failed',
+      requestedWidth,
+      requestedHeight
+    })
+    return new Size(requestedWidth, requestedHeight)
+  }
+}
+
+const displayRotationToDegrees = (rotation: Int): Int => {
+  if (rotation == Surface.ROTATION_90) return 90
+  if (rotation == Surface.ROTATION_180) return 180
+  if (rotation == Surface.ROTATION_270) return 270
+  return 0
+}
+
+export const resolvePreviewRotationDegrees = (
+  manager: CameraManager,
+  cameraId: string
+): Int => {
+  try {
+    const activity = UTSAndroid.getUniActivity()
+    const displayRotation = activity?.getWindowManager()?.getDefaultDisplay()?.getRotation()
+    const displayDegrees = displayRotationToDegrees(displayRotation == null ? Surface.ROTATION_0 : displayRotation)
+    const characteristics = manager.getCameraCharacteristics(cameraId)
+    const sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) as Int | null
+    const sensorDegrees = sensorOrientation == null ? 0 : sensorOrientation
+    console.log('[NATIVE-CAM] camera2:preview-rotation', {
+      sensorDegrees,
+      displayDegrees
+    })
+    return displayDegrees
+  } catch (_error) {
+    return 0
+  }
+}
+
+export const resolveImageRotationDegrees = (
+  manager: CameraManager,
+  cameraId: string,
+  facing: NativeCaptureFacing
+): Int => {
+  try {
+    const characteristics = manager.getCameraCharacteristics(cameraId)
+    const sensorOrientation = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) as Int | null
+    const activity = UTSAndroid.getUniActivity()
+    const displayRotation = activity?.getWindowManager()?.getDefaultDisplay()?.getRotation()
+    const displayDegrees = displayRotationToDegrees(displayRotation == null ? Surface.ROTATION_0 : displayRotation)
+    const sensorDegrees = sensorOrientation == null ? 0 : sensorOrientation
+    if (facing == 'front') return (sensorDegrees + displayDegrees) % 360
+    return (sensorDegrees - displayDegrees + 360) % 360
+  } catch (_error) {
+    return 0
+  }
+}

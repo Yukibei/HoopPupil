@@ -1,0 +1,203 @@
+@use '../../_components/mobile-ios.scss' as ios;
+
+.team-detail-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 30%),
+    radial-gradient(circle at 8% 12%, rgba(37, 99, 235, 0.12), transparent 24%),
+    linear-gradient(180deg, #fbfcff 0%, #f4f7fb 42%, #eef2f6 100%);
+}
+
+.team-detail-header-action {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(228, 232, 239, 0.96);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16rpx 32rpx rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2453ff;
+}
+
+.team-detail-header-action__icon {
+  font-size: 32rpx;
+}
+
+.team-detail-page__shell :deep(.feature-page) {
+  min-height: 100vh;
+  padding: calc(124rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 22rpx 48rpx;
+  background: transparent;
+}
+
+.team-detail-page__shell :deep(.feature-page__hero) {
+  border-color: rgba(15, 23, 42, 0.05);
+  background:
+    linear-gradient(158deg, rgba(17, 63, 173, 0.94) 0%, rgba(44, 111, 255, 0.9) 44%, rgba(245, 158, 11, 0.6) 138%),
+    rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24rpx 48rpx rgba(34, 67, 124, 0.14);
+}
+
+.team-detail-page__shell :deep(.feature-page__hero::after) {
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(245, 158, 11, 0.08));
+}
+
+.team-detail-page__shell :deep(.feature-page__hero::before) {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.team-detail-page__shell :deep(.feature-page__eyebrow) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.team-detail-page__shell :deep(.feature-page__title),
+.team-detail-page__shell :deep(.feature-page__desc),
+.team-detail-page__shell :deep(.workbench-page-shell__footnote) {
+  color: #ffffff;
+}
+
+.team-detail-page__shell :deep(.feature-page__desc) {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.team-detail-page__shell :deep(.feature-page__hero-footer) {
+  border-top-color: rgba(255, 255, 255, 0.16);
+}
+
+.team-detail-page__shell :deep(.metric-strip--inverse .metric-strip__item) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.team-detail-page__shell :deep(.metric-strip--inverse .metric-strip__value),
+.team-detail-page__shell :deep(.metric-strip--inverse .metric-strip__label),
+.team-detail-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: #ffffff;
+}
+
+.team-detail-page__shell :deep(.metric-strip--inverse .metric-strip__hint) {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.team-detail-hero__toolbar {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.team-detail-hero__badge {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.team-detail-hero__badge--ghost {
+  background: rgba(11, 26, 70, 0.24);
+}
+
+.team-detail-hero {
+  display: flex;
+  gap: 14rpx;
+  width: 100%;
+}
+
+.team-detail-hero__identity,
+.team-detail-hero__focus {
+  @include ios.surface-card(rgba(255, 255, 255, 0.14), 28rpx);
+
+  min-width: 0;
+  padding: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16rpx);
+  box-shadow: none;
+}
+
+.team-detail-hero__identity {
+  display: flex;
+  flex: 1.2;
+  gap: 20rpx;
+  background: rgba(9, 24, 74, 0.24);
+}
+
+.team-detail-hero__focus {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.team-detail-hero__logo {
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 28rpx;
+  overflow: hidden;
+  border: 2rpx solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.team-detail-hero__logo-image {
+  width: 100%;
+  height: 100%;
+}
+
+.team-detail-hero__logo-text {
+  font-size: 42rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.team-detail-hero__copy,
+.team-detail-hero__focus {
+  min-width: 0;
+}
+
+.team-detail-hero__eyebrow,
+.team-detail-hero__focus-label {
+  display: block;
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.team-detail-hero__title,
+.team-detail-hero__focus-value {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  line-height: 1.22;
+  color: #ffffff;
+}
+
+.team-detail-hero__meta,
+.team-detail-hero__remark,
+.team-detail-hero__focus-text {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+@media (max-width: 640rpx) {
+  .team-detail-hero {
+    flex-direction: column;
+  }
+}

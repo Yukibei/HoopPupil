@@ -1,0 +1,176 @@
+.basketball-leaderboard-podium,
+.basketball-leaderboard-podium__card,
+.basketball-leaderboard-podium__meta,
+.basketball-leaderboard-podium__score-row {
+  display: flex;
+}
+
+.basketball-leaderboard-podium {
+  margin-top: 26rpx;
+  flex-direction: column;
+}
+
+.basketball-leaderboard-podium__card {
+  border-radius: 34rpx;
+  background: #ffffff;
+  box-shadow: 0 20rpx 40rpx rgba(0, 47, 167, 0.06);
+}
+
+.basketball-leaderboard-podium__card {
+  position: relative;
+  align-items: center;
+  gap: 28rpx;
+  padding: 26rpx 28rpx;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+}
+
+.basketball-leaderboard-podium__card + .basketball-leaderboard-podium__card {
+  margin-top: 18rpx;
+}
+
+.basketball-leaderboard-podium__rank,
+.basketball-leaderboard-podium__team,
+.basketball-leaderboard-podium__name,
+.basketball-leaderboard-podium__context,
+.basketball-leaderboard-podium__supporting,
+.basketball-leaderboard-podium__value,
+.basketball-leaderboard-podium__unit,
+.basketball-leaderboard-podium__metric-tag {
+  display: block;
+}
+
+.basketball-leaderboard-podium__rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  min-height: 56rpx;
+  border-radius: 18rpx;
+  background: #f3f6fb;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 22rpx;
+  font-weight: 900;
+  color: #5f6d82;
+  flex: none;
+}
+
+.basketball-leaderboard-podium__avatar {
+  position: relative;
+  width: 136rpx;
+  height: 136rpx;
+  border-radius: 34rpx;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: none;
+  flex: none;
+}
+
+.basketball-leaderboard-podium__avatar-image,
+.basketball-leaderboard-podium__avatar-fallback,
+.basketball-leaderboard-list__avatar-image,
+.basketball-leaderboard-list__avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.basketball-leaderboard-podium__avatar-fallback,
+.basketball-leaderboard-list__avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.basketball-leaderboard-podium__avatar-fallback-text,
+.basketball-leaderboard-list__avatar-fallback-text {
+  color: inherit;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.basketball-leaderboard-podium__avatar-fallback-text {
+  font-size: 44rpx;
+}
+
+.basketball-leaderboard-list__avatar-fallback-text {
+  font-size: 28rpx;
+}
+
+.basketball-leaderboard-podium__body,
+.basketball-leaderboard-podium__score-row {
+  min-width: 0;
+  flex: 1;
+}
+
+.basketball-leaderboard-podium__meta {
+  align-items: center;
+  gap: 10rpx;
+  flex-wrap: wrap;
+}
+
+.basketball-leaderboard-podium__team {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 1.6rpx;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-podium__context {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #edf3ff;
+  font-size: 16rpx;
+  font-weight: 800;
+  color: #3656ca;
+}
+
+.basketball-leaderboard-podium__name {
+  margin-top: 8rpx;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #20242d;
+}
+
+.basketball-leaderboard-podium__supporting {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  line-height: 1.5;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-podium__score-row {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 14rpx;
+}
+
+.basketball-leaderboard-podium__value {
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-weight: 900;
+  color: #2040b8;
+}
+
+.basketball-leaderboard-podium__value {
+  font-size: 42rpx;
+  line-height: 1;
+}
+
+.basketball-leaderboard-podium__unit {
+  padding-bottom: 4rpx;
+  font-size: 18rpx;
+  font-weight: 800;
+  color: #7e8796;
+}
+
+.basketball-leaderboard-podium__metric-tag {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  background: #eef3ff;
+  font-size: 16rpx;
+  font-weight: 900;
+  letter-spacing: 2rpx;
+  color: #3656ca;
+}

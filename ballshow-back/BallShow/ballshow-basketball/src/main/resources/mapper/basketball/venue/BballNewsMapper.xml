@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.venue.mapper.BballNewsMapper">
+
+    <resultMap type="BballNews" id="BballNewsResult">
+        <result property="newsId"     column="news_id"     />
+        <result property="title"      column="title"       />
+        <result property="content"    column="content"     />
+        <result property="coverImg"   column="cover_img"   />
+        <result property="newsType"   column="news_type"   />
+        <result property="teamId"     column="team_id"     />
+        <result property="teamName"   column="team_name"   />
+        <result property="matchId"    column="match_id"    />
+        <result property="externalNewsId" column="external_news_id" />
+        <result property="source"     column="source"      />
+        <result property="url"        column="url"         />
+        <result property="publishedTime" column="published_time" />
+        <result property="recordSource" column="record_source" />
+        <result property="isTop"      column="is_top"      />
+        <result property="viewCount"  column="view_count"  />
+        <result property="status"     column="status"      />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy"   column="update_by"   />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectBballNewsVo">
+        select news_id, title, content, cover_img, news_type, team_id, team_name, match_id,
+               external_news_id, source, url, published_time, record_source, is_top, view_count,
+               status, del_flag, create_by, create_time, update_by, update_time
+        from bball_news
+    </sql>
+
+    <select id="selectBballNewsList" parameterType="BballNews" resultMap="BballNewsResult">
+        <include refid="selectBballNewsVo"/>
+        <where>
+            <if test="title != null and title != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="newsType != null and newsType != ''"> and news_type = #{newsType}</if>
+            <if test="teamId != null"> and team_id = #{teamId}</if>
+            <if test="source != null and source != ''"> and source = #{source}</if>
+            <if test="recordSource != null and recordSource != ''"> and record_source = #{recordSource}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by is_top desc, ifnull(published_time, create_time) desc
+    </select>
+
+    <select id="selectBballNewsByNewsId" parameterType="Long" resultMap="BballNewsResult">
+        <include refid="selectBballNewsVo"/>
+        where news_id = #{newsId} and del_flag = '0'
+    </select>
+
+    <insert id="insertBballNews" parameterType="BballNews" useGeneratedKeys="true" keyProperty="newsId">
+        insert into bball_news
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="content != null">content,</if>
+            <if test="coverImg != null">cover_img,</if>
+            <if test="newsType != null">news_type,</if>
+            <if test="teamId != null">team_id,</if>
+            <if test="teamName != null">team_name,</if>
+            <if test="matchId != null">match_id,</if>
+            <if test="externalNewsId != null">external_news_id,</if>
+            <if test="source != null">source,</if>
+            <if test="url != null">url,</if>
+            <if test="publishedTime != null">published_time,</if>
+            <if test="recordSource != null">record_source,</if>
+            <if test="isTop != null">is_top,</if>
+            <if test="viewCount != null">view_count,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="content != null">#{content},</if>
+            <if test="coverImg != null">#{coverImg},</if>
+            <if test="newsType != null">#{newsType},</if>
+            <if test="teamId != null">#{teamId},</if>
+            <if test="teamName != null">#{teamName},</if>
+            <if test="matchId != null">#{matchId},</if>
+            <if test="externalNewsId != null">#{externalNewsId},</if>
+            <if test="source != null">#{source},</if>
+            <if test="url != null">#{url},</if>
+            <if test="publishedTime != null">#{publishedTime},</if>
+            <if test="recordSource != null">#{recordSource},</if>
+            <if test="isTop != null">#{isTop},</if>
+            <if test="viewCount != null">#{viewCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballNews" parameterType="BballNews">
+        update bball_news
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="coverImg != null">cover_img = #{coverImg},</if>
+            <if test="newsType != null">news_type = #{newsType},</if>
+            <if test="teamId != null">team_id = #{teamId},</if>
+            <if test="teamName != null">team_name = #{teamName},</if>
+            <if test="matchId != null">match_id = #{matchId},</if>
+            <if test="externalNewsId != null">external_news_id = #{externalNewsId},</if>
+            <if test="source != null">source = #{source},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="publishedTime != null">published_time = #{publishedTime},</if>
+            <if test="recordSource != null">record_source = #{recordSource},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="viewCount != null">view_count = #{viewCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where news_id = #{newsId}
+    </update>
+
+    <select id="selectBballNewsBySourceUrl" parameterType="String" resultMap="BballNewsResult">
+        <include refid="selectBballNewsVo"/>
+        where url = #{url} and record_source = 'feed' and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectBballNewsByExternalNewsId" parameterType="String" resultMap="BballNewsResult">
+        <include refid="selectBballNewsVo"/>
+        where external_news_id = #{externalNewsId} and record_source = 'feed' and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectRecentFeedNews" resultMap="BballNewsResult">
+        <include refid="selectBballNewsVo"/>
+        <where>
+            status = '1'
+            and del_flag = '0'
+            and record_source = 'feed'
+            and ifnull(published_time, create_time) &gt;= #{publishedAfter}
+            <if test="source != null and source != ''">
+                and source = #{source}
+            </if>
+        </where>
+        order by ifnull(published_time, create_time) desc
+        limit #{limit}
+    </select>
+
+    <select id="countRecentFeedNews" resultType="int">
+        select count(1)
+        from bball_news
+        <where>
+            status = '1'
+            and del_flag = '0'
+            and record_source = 'feed'
+            and ifnull(published_time, create_time) &gt;= #{publishedAfter}
+            <if test="source != null and source != ''">
+                and source = #{source}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectRecentFeedSources" resultType="String">
+        select distinct source
+        from bball_news
+        <where>
+            status = '1'
+            and del_flag = '0'
+            and record_source = 'feed'
+            and ifnull(published_time, create_time) &gt;= #{publishedAfter}
+            and source is not null
+            and source != ''
+        </where>
+        order by source asc
+    </select>
+
+    <update id="deleteBballNewsByNewsIds" parameterType="String">
+        update bball_news set del_flag = '2' where news_id in
+        <foreach item="newsId" collection="array" open="(" separator="," close=")">
+            #{newsId}
+        </foreach>
+    </update>
+
+    <update id="clearExpiredFeedNews">
+        update bball_news
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = #{updateTime}
+        where record_source = 'feed'
+          and del_flag = '0'
+          and ifnull(published_time, create_time) &lt; #{expireBefore}
+    </update>
+</mapper>

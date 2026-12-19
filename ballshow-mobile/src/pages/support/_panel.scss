@@ -1,0 +1,244 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.support-panel {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18rpx;
+  margin-top: -54rpx;
+  padding: 28rpx 24rpx calc(56rpx + env(safe-area-inset-bottom));
+  border-radius: 46rpx 46rpx 0 0;
+  background: #f5f6f7;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* #ifdef APP-PLUS */
+.support-panel {
+  margin-top: 0;
+  padding-top: 56rpx;
+}
+/* #endif */
+
+.support-tabs {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.support-tab,
+.support-card {
+  border-radius: 30rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.05);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18rpx 36rpx rgba(15, 23, 42, 0.05);
+}
+
+.support-tab {
+  width: calc(50% - 6rpx);
+  padding: 20rpx 22rpx;
+  box-sizing: border-box;
+}
+
+.support-tab--active {
+  border-color: rgba(50, 81, 197, 0.18);
+  background: linear-gradient(180deg, rgba(235, 243, 255, 0.96) 0%, rgba(255, 255, 255, 0.98) 100%);
+}
+
+.support-tab__label {
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.support-tab__desc,
+.support-card__desc,
+.support-step__text,
+.support-note__text {
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #5f6670;
+}
+
+.support-tab__desc {
+  margin-top: 8rpx;
+}
+
+.support-card {
+  flex-direction: column;
+  padding: 26rpx 24rpx;
+  gap: 14rpx;
+}
+
+.support-card--focus {
+  background:
+    radial-gradient(circle at top right, rgba(132, 154, 255, 0.18), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 247, 255, 0.98) 100%);
+}
+
+.support-card__title {
+  font-size: 30rpx;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #1f2937;
+}
+
+.support-card__title--sub {
+  margin-top: 12rpx;
+}
+
+.support-field,
+.support-plain-input,
+.support-plain-textarea {
+  box-sizing: border-box;
+}
+
+.support-field {
+  align-items: center;
+  gap: 14rpx;
+  min-height: 92rpx;
+  padding: 0 24rpx;
+  border-radius: 24rpx;
+  background: #eff1f2;
+}
+
+.support-field__icon {
+  align-items: center;
+  justify-content: center;
+  width: 32rpx;
+  height: 32rpx;
+  color: #757778;
+}
+
+.support-field__icon :deep(.auth-field-icon) {
+  width: 100%;
+  height: 100%;
+}
+
+.support-field__input,
+.support-plain-input,
+.support-plain-textarea {
+  width: 100%;
+  padding: 22rpx 24rpx;
+  border: none;
+  border-radius: 24rpx;
+  background: #eff1f2;
+  font-size: 22rpx;
+  color: #1f2937;
+}
+
+.support-field__input {
+  flex: 1;
+  height: 92rpx;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.support-plain-textarea {
+  min-height: 220rpx;
+}
+
+.support-actions,
+.support-chip-row {
+  gap: 12rpx;
+  flex-wrap: wrap;
+}
+
+.support-button {
+  @include ios.press-feedback();
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 86rpx;
+  padding: 0 28rpx;
+  border: none;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.support-button::after {
+  border: none;
+}
+
+.support-button--primary {
+  flex: 1;
+  background: linear-gradient(135deg, #3251c5 0%, #849aff 100%);
+  box-shadow: 0 18rpx 36rpx rgba(50, 81, 197, 0.22);
+  color: #ffffff;
+}
+
+.support-button--ghost,
+.support-chip {
+  background: rgba(50, 81, 197, 0.07);
+  color: #3251c5;
+}
+
+.support-button--ghost {
+  flex: 1;
+  border: 2rpx solid rgba(50, 81, 197, 0.14);
+}
+
+.support-button--inline {
+  flex: none;
+  min-width: 323rpx;
+  min-height: 92rpx;
+  padding: 0 42rpx;
+  align-self: flex-start;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  box-shadow: 0 16rpx 32rpx rgba(50, 81, 197, 0.18);
+}
+
+.support-chip {
+  padding: 14rpx 22rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(50, 81, 197, 0.08);
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.support-chip--active {
+  background: rgba(50, 81, 197, 0.14);
+  border-color: rgba(50, 81, 197, 0.16);
+}
+
+.support-step-list,
+.support-note-list {
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.support-step,
+.support-note {
+  align-items: flex-start;
+  gap: 14rpx;
+}
+
+.support-step__dot {
+  width: 14rpx;
+  height: 14rpx;
+  flex-shrink: 0;
+  margin-top: 10rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #3251c5 0%, #79dfff 100%);
+}
+
+.support-note__icon {
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  flex-shrink: 0;
+  border-radius: 14rpx;
+  background: rgba(50, 81, 197, 0.08);
+  color: #3251c5;
+}
+
+.support-note__icon :deep(.auth-field-icon) {
+  width: 24rpx;
+  height: 24rpx;
+}

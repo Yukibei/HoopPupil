@@ -1,0 +1,267 @@
+@use '../../../_components/mobile-ios.scss' as ios;
+
+.ai-tool-showcase,
+.ai-avatar-card__chips {
+  display: flex;
+}
+
+.ai-tool-showcase {
+  flex-direction: column;
+  gap: 18rpx;
+  margin-bottom: 30rpx;
+}
+
+.ai-avatar-card {
+  @include ios.press-feedback;
+
+  position: relative;
+  min-height: 360rpx;
+  padding: 32rpx;
+  border-radius: 44rpx;
+  overflow: hidden;
+  background: linear-gradient(140deg, #04070f 0%, #091126 36%, #10214d 78%, #16377e 100%);
+  box-shadow: var(--ai-shadow-soft);
+}
+
+.ai-avatar-card__bg,
+.ai-avatar-card__shade {
+  position: absolute;
+  inset: 0;
+}
+
+.ai-avatar-card__bg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+  filter: saturate(1.08) contrast(1.06) brightness(1.02);
+}
+
+.ai-avatar-card__shade {
+  background:
+    radial-gradient(circle at top right, rgba(255, 255, 255, 0.12), transparent 26%),
+    linear-gradient(90deg, rgba(4, 7, 15, 0.16), rgba(4, 7, 15, 0.42) 54%, rgba(4, 7, 15, 0.1) 100%);
+}
+
+.ai-avatar-card__copy,
+.ai-avatar-card__preview {
+  position: relative;
+  z-index: 1;
+}
+
+.ai-avatar-card__copy {
+  max-width: 320rpx;
+}
+
+.ai-avatar-card__eyebrow,
+.ai-avatar-card__title,
+.ai-avatar-card__desc,
+.ai-avatar-card__preview-label {
+  display: block;
+}
+
+.ai-avatar-card__eyebrow {
+  font-size: 18rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ai-avatar-card__title {
+  margin-top: 12rpx;
+  font-family: var(--ai-headline);
+  font-size: 44rpx;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -1.2rpx;
+  color: #ffffff;
+}
+
+.ai-avatar-card__desc {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  line-height: 1.58;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.ai-avatar-card__cta {
+  display: inline-flex;
+  margin-top: 24rpx;
+  padding: 18rpx 28rpx;
+  border-radius: var(--ai-radius-pill);
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.ai-avatar-card__cta-text {
+  font-size: 20rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: var(--ai-primary-strong);
+}
+
+.ai-avatar-card__preview {
+  position: absolute;
+  top: 22rpx;
+  right: 12rpx;
+  width: 248rpx;
+  padding: 18rpx 18rpx 18rpx;
+  border-radius: 36rpx;
+  background: linear-gradient(180deg, rgba(6, 10, 22, 0.82), rgba(10, 18, 38, 0.72));
+  backdrop-filter: blur(20rpx);
+  -webkit-backdrop-filter: blur(20rpx);
+  box-shadow:
+    inset 0 0 0 2rpx rgba(255, 255, 255, 0.08),
+    0 18rpx 42rpx rgba(4, 7, 15, 0.28);
+}
+
+.ai-avatar-card__preview-label {
+  font-family: var(--ai-headline);
+  font-size: 19rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.ai-avatar-card__chips {
+  flex-wrap: wrap;
+  gap: 10rpx 8rpx;
+  margin-top: 12rpx;
+}
+
+.ai-avatar-card__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34rpx;
+  padding: 0 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 2rpx rgba(255, 255, 255, 0.06);
+}
+
+.ai-avatar-card__chip-text {
+  display: block;
+  font-size: 14rpx;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 1.4rpx;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+.ai-avatar-card__portrait {
+  position: relative;
+  width: 176rpx;
+  height: 220rpx;
+  margin-top: 14rpx;
+  border-radius: 40rpx;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(11, 20, 43, 0.96), rgba(8, 15, 32, 0.98));
+  box-shadow:
+    inset 0 0 0 2rpx rgba(255, 255, 255, 0.08),
+    0 14rpx 32rpx rgba(4, 7, 15, 0.3);
+}
+
+.ai-avatar-card__portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at top center, rgba(255, 255, 255, 0.18), transparent 34%),
+    linear-gradient(180deg, transparent 0%, rgba(4, 7, 15, 0.18) 55%, rgba(4, 7, 15, 0.6) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ai-avatar-card__portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 0;
+  object-position: center top;
+}
+
+.ai-avatar-card__portrait-placeholder,
+.ai-avatar-card__portrait-glow,
+.ai-avatar-card__portrait-head,
+.ai-avatar-card__portrait-jersey {
+  position: absolute;
+}
+
+.ai-avatar-card__portrait-placeholder {
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(94, 143, 255, 0.28), transparent 30%),
+    linear-gradient(180deg, #0f1831 0%, #0a1021 100%);
+}
+
+.ai-avatar-card__portrait-glow {
+  top: 26rpx;
+  left: 50%;
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(107, 159, 255, 0.42), rgba(107, 159, 255, 0));
+  transform: translateX(-50%);
+}
+
+.ai-avatar-card__portrait-head {
+  top: 42rpx;
+  left: 50%;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f8fbff 0%, #bdd1ff 100%);
+  box-shadow: 0 10rpx 26rpx rgba(95, 150, 255, 0.2);
+  transform: translateX(-50%);
+}
+
+.ai-avatar-card__portrait-jersey {
+  left: 50%;
+  bottom: -10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150rpx;
+  height: 118rpx;
+  border-radius: 46rpx 46rpx 30rpx 30rpx;
+  background:
+    linear-gradient(180deg, rgba(39, 86, 211, 0.96), rgba(19, 53, 144, 0.98)),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.2), transparent);
+  box-shadow:
+    inset 0 0 0 2rpx rgba(255, 255, 255, 0.14),
+    0 18rpx 34rpx rgba(7, 15, 37, 0.28);
+  transform: translateX(-50%);
+}
+
+.ai-avatar-card__portrait-monogram {
+  position: relative;
+  z-index: 2;
+  font-family: var(--ai-headline);
+  font-size: 46rpx;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 4rpx;
+  color: #f8fbff;
+  text-shadow: 0 8rpx 18rpx rgba(4, 7, 15, 0.24);
+}
+
+.ai-avatar-card__number {
+  position: absolute;
+  right: 14rpx;
+  bottom: 14rpx;
+  z-index: 3;
+  min-width: 68rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10rpx 24rpx rgba(4, 7, 15, 0.18);
+  font-family: var(--ai-headline);
+  font-size: 22rpx;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  color: var(--ai-primary-strong);
+}

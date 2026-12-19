@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballLikeMapper">
+
+    <resultMap type="BballLike" id="BballLikeResult">
+        <result property="likeId"     column="like_id"     />
+        <result property="userId"     column="user_id"     />
+        <result property="targetType" column="target_type" />
+        <result property="targetId"   column="target_id"   />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <select id="selectLike" resultMap="BballLikeResult">
+        select like_id, user_id, target_type, target_id, create_time
+        from bball_like
+        where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+    <select id="selectLikeCount" resultType="int">
+        select count(*) from bball_like where target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+    <insert id="insertBballLike" parameterType="BballLike" useGeneratedKeys="true" keyProperty="likeId">
+        insert into bball_like (user_id, target_type, target_id, create_time)
+        values (#{userId}, #{targetType}, #{targetId}, #{createTime})
+    </insert>
+
+    <delete id="deleteBballLike">
+        delete from bball_like where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </delete>
+</mapper>

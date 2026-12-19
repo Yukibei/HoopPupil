@@ -1,0 +1,135 @@
+@use './layout.scss';
+@use './form.scss';
+@use '../../_components/mobile-ios.scss' as ios;
+
+.page {
+  --auth-ink: var(--app-ink, #132238);
+  --auth-card: rgba(255, 255, 255, 0.96);
+  --auth-surface: transparent;
+  --auth-line: rgba(45, 109, 246, 0.08);
+  --auth-muted: #5f7894;
+  --auth-subtle: #7f92ab;
+
+  min-height: 100vh;
+  background: transparent;
+  font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+.auth-page {
+  padding: 0 24rpx 56rpx;
+}
+
+.auth-shell {
+  margin: 0 auto;
+  padding-top: calc(8rpx + var(--app-safe-top-space, 0px));
+}
+
+.auth-shell__topbar {
+  margin-bottom: 14rpx;
+}
+
+.auth-panel-wrap {
+  position: relative;
+  z-index: 2;
+  margin-top: -38rpx;
+  padding: 0 8rpx;
+}
+
+.auth-panel {
+  @include ios.surface-card(var(--auth-card), 40rpx, var(--auth-line), 0 18rpx 44rpx rgba(44, 47, 50, 0.05));
+
+  padding: 26rpx;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8rpx;
+  padding: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.auth-tabs__item,
+.auth-panel__eyebrow,
+.auth-panel__title,
+.auth-panel__desc,
+.auth-legal,
+.auth-bottom__text,
+.auth-bottom__link {
+  display: block;
+}
+
+.auth-tabs__item {
+  @include ios.press-feedback();
+
+  flex: 1;
+  padding: 16rpx 0;
+  border-radius: 999rpx;
+  text-align: center;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: rgba(16, 34, 61, 0.5);
+}
+
+.auth-tabs__item--active {
+  background: linear-gradient(135deg, #0846ed, #003cd3);
+  box-shadow: 0 10rpx 24rpx rgba(8, 70, 237, 0.16);
+  color: #ffffff;
+}
+
+.auth-panel__heading {
+  margin-top: 28rpx;
+}
+
+.auth-panel__eyebrow {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: rgba(95, 111, 131, 0.82);
+}
+
+.auth-panel__title {
+  margin-top: 12rpx;
+  font-family: var(--app-display-font, 'Avenir Next', 'PingFang SC', sans-serif);
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--auth-ink);
+}
+
+.auth-panel__desc {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.68;
+  color: var(--auth-muted);
+}
+
+.auth-legal {
+  margin-top: 18rpx;
+  text-align: center;
+  font-size: 20rpx;
+  line-height: 1.7;
+  color: var(--auth-subtle);
+}
+
+.auth-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 22rpx 12rpx 0;
+}
+
+.auth-bottom__text {
+  flex: 1;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--auth-muted);
+}
+
+.auth-bottom__link {
+  width: fit-content;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #0846ed;
+}

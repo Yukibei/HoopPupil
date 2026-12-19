@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.store.mapper.StoreOrderMapper">
+    <resultMap id="StoreOrderResult" type="hoop.ballshow.market.store.StoreOrder"
+               extends="hoop.ballshow.payment.mapper.BballOrderMapper.OrderResult">
+        <result property="unitPrice" column="unit_price" />
+        <result property="quantity" column="quantity" />
+        <result property="color" column="color" />
+        <result property="size" column="size" />
+        <result property="address" column="address" />
+    </resultMap>
+
+    <sql id="displayStatus">
+        CASE WHEN o.status = 0 AND o.expire_time &lt;= sysdate() THEN 2 ELSE o.status END
+    </sql>
+    <sql id="selectStoreOrder">
+        select o.order_id, o.order_no, o.user_id, o.order_type, o.product_code, o.product_name,
+               o.amount, o.pay_amount, <include refid="displayStatus"/> as status,
+               o.pay_channel, o.pay_trade_no, o.pay_time, o.expire_time, o.del_flag,
+               o.create_time, o.update_time, d.unit_price, d.quantity, d.color, d.size, d.address
+        from bball_order o join bball_store_order d on d.order_id = o.order_id
+        where o.order_type = 'store' and o.del_flag = '0' and o.user_id = #{userId}
+    </sql>
+
+    <select id="selectByUser" resultMap="StoreOrderResult">
+        <include refid="selectStoreOrder"/>
+        <if test="status != null">and (<include refid="displayStatus"/>) = #{status}</if>
+        order by o.create_time desc, o.order_id desc
+    </select>
+    <select id="selectByOrderNo" resultMap="StoreOrderResult">
+        <include refid="selectStoreOrder"/> and o.order_no = #{orderNo}
+    </select>
+    <select id="lockByOrderNo" resultMap="StoreOrderResult">
+        <include refid="selectStoreOrder"/> and o.order_no = #{orderNo} for update
+    </select>
+    <insert id="insertDetail">
+        insert into bball_store_order(order_id, unit_price, quantity, color, size, address)
+        values (#{orderId}, #{unitPrice}, #{quantity}, #{color}, #{size}, #{address})
+    </insert>
+</mapper>

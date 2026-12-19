@@ -1,0 +1,138 @@
+name: hooppupil
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ballshow
+      MYSQL_USER: ballshow
+      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - ${HOOPPUPIL_DATA_DIR}/mysql:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    mem_limit: 1536m
+    cpus: 1.5
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes:
+      - ${HOOPPUPIL_DATA_DIR}/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a $$REDIS_PASSWORD ping | grep PONG"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+    mem_limit: 384m
+    cpus: 0.5
+
+  reid:
+    build:
+      context: ../../ballshow-reid-service
+      dockerfile: deploy/Dockerfile.production
+    restart: unless-stopped
+    environment:
+      BALLSHOW_REID_CONFIG: /app/deploy/service.production.yml
+      TRANSREID_DEVICE: cpu
+      BALLSHOW_LIGHTWEIGHT_MODE: "true"
+      NEWS_LOCALIZATION_ENABLED: "false"
+      TZ: Asia/Shanghai
+    volumes:
+      - ${HOOPPUPIL_DATA_DIR}/reid-uploads:/app/data/uploads
+      - ${HOOPPUPIL_LOG_DIR}/reid:/app/logs
+    ports:
+      - 127.0.0.1:18001:8000
+    mem_limit: 5g
+    cpus: 4.0
+
+  rocketmq-namesrv:
+    image: apache/rocketmq:4.9.7
+    restart: unless-stopped
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-Xms128m -Xmx128m -Xmn64m"
+      TZ: Asia/Shanghai
+    mem_limit: 256m
+    cpus: 0.25
+
+  rocketmq-storage-init:
+    image: apache/rocketmq:4.9.7
+    user: "0:0"
+    command: ["sh", "-c", "chown -R 3000:3000 /store"]
+    volumes:
+      - ${HOOPPUPIL_DATA_DIR}/rocketmq:/store
+    restart: "no"
+    mem_limit: 64m
+    cpus: 0.1
+
+  rocketmq-broker:
+    image: apache/rocketmq:4.9.7
+    restart: unless-stopped
+    command: sh mqbroker -n rocketmq-namesrv:9876 -c /home/rocketmq/rocketmq-4.9.7/conf/broker.conf
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m -Xmn128m"
+      TZ: Asia/Shanghai
+    volumes:
+      - ${HOOPPUPIL_DATA_DIR}/rocketmq:/home/rocketmq/store
+      - ./rocketmq/broker.conf:/home/rocketmq/rocketmq-4.9.7/conf/broker.conf:ro
+    depends_on:
+      rocketmq-namesrv:
+        condition: service_started
+      rocketmq-storage-init:
+        condition: service_completed_successfully
+    mem_limit: 640m
+    cpus: 0.5
+
+  api:
+    build:
+      context: ../../ballshow-back/BallShow
+      dockerfile: deploy/Dockerfile.production
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      reid:
+        condition: service_started
+      rocketmq-broker:
+        condition: service_started
+    environment:
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ROCKETMQ_NAMESRV: rocketmq-namesrv:9876
+      TZ: Asia/Shanghai
+    volumes:
+      - ${HOOPPUPIL_DATA_DIR}/uploads:/data/uploads
+      - ${HOOPPUPIL_LOG_DIR}/api:/home/ruoyi/logs
+      - ../../ballshow-back/BallShow/deploy/application-production.yml:/app/config/application-production.yml:ro
+      - ../../ballshow-reid-service/vendor/transreid/data/BallShow/bounding_box_test:/models/transreid/data/BallShow/bounding_box_test:ro
+    ports:
+      - 127.0.0.1:18080:8080
+    mem_limit: 2304m
+    cpus: 2.0
+
+  web:
+    build:
+      context: ../../ballshow-front/BallShow
+      dockerfile: deploy/Dockerfile.production
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - 127.0.0.1:14080:80
+    mem_limit: 256m
+    cpus: 0.5

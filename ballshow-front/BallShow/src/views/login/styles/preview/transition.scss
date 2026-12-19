@@ -1,0 +1,54 @@
+.landing-transition { position: relative; height: 170svh; margin-top: -1px; background: #0b0d10; }
+.landing-transition-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
+.landing-transition-light {
+  position: absolute; inset: 0; background: #f0f8fc; overflow: hidden; transform-origin: center bottom;
+  background-image: radial-gradient(ellipse at 50% 50%, #fff 0%, transparent 65%);
+}
+.landing-transition-copy {
+  position: absolute; inset: 0; font-family: "Inter","Segoe UI",system-ui,sans-serif;
+  color: #101820; padding: 130px 7vw 80px;
+}
+.landing-transition-copy > p { font-size: 12px; letter-spacing: .22em; color: #6b6c72; margin: 0; }
+.landing-transition-copy h2 { position: absolute; inset: 0; margin: 0; font-family: inherit; }
+.landing-transition-line {
+  position: absolute; display: block; font-size: clamp(46px, 6.5vw, 100px);
+  font-weight: 500; line-height: 1.2; letter-spacing: -.05em; white-space: nowrap;
+}
+.landing-transition-line.is-from { left: 12%; top: 29%; }
+.landing-transition-line.is-to { right: 10%; top: 63%; color: #0179da; }
+.landing-ball-story {
+  position: relative; padding: clamp(80px, 12vh, 140px) 24px clamp(80px, 12vh, 140px);
+  background: #f0f8fc; color: #17232b; text-align: center;
+  font-family: "Inter","Segoe UI",system-ui,sans-serif;
+}
+.landing-ball-story-label { font-size: 11px; letter-spacing: .15em; color: #81939d; margin: 0 0 64px; }
+.landing-ball-story-text {
+  max-width: min(920px, 72vw); margin: 0 auto; font-size: clamp(26px, 2.8vw, 42px);
+  font-weight: 450; line-height: 1.65; letter-spacing: -.025em; text-align: center;
+}
+.landing-story-chapters { max-width: 1120px; margin: 72px auto 0; text-align: left; }
+.landing-story-chapter { width: min(800px, 76vw); }
+.landing-story-chapter + .landing-story-chapter { margin-top: 64px; margin-left: auto; }
+.landing-story-english { margin: 0 0 24px; color: #58717f; font: italic 400 clamp(23px, 2.4vw, 34px)/1.3 Georgia, serif; letter-spacing: -.025em; }
+.landing-story-body { margin: 0; font-size: clamp(23px, 2.15vw, 31px); line-height: 1.75; letter-spacing: -.025em; color: #344953; }
+.is-basketball-flow { position: relative; }
+.basketball-flow-glyph { position: absolute; top: 0; left: 0; white-space: pre; }
+.landing-screen [data-ball-avoid] { translate: var(--ball-shift-x, 0px) var(--ball-shift-y, 0px); }
+@media (max-width: 760px) {
+  .landing-transition { height: 150svh; }
+  .landing-transition-copy { padding-top: 110px; }
+  .landing-transition-line { font-size: clamp(36px, 8vw, 58px); }
+  .landing-transition-line.is-from { left: 10%; top: 27%; }
+  .landing-transition-line.is-to { right: 7%; top: 68%; }
+  .landing-ball-story { padding-inline: 18px; }
+  .landing-ball-story-text { max-width: 70vw; font-size: clamp(21px, 4vw, 28px); line-height: 1.7; }
+  .landing-story-chapters { margin-top: 48px; }
+  .landing-story-chapter { width: 72vw; }
+  .landing-story-chapter + .landing-story-chapter { margin-top: 44px; }
+  .landing-story-english { margin-bottom: 20px; font-size: 23px; }
+  .landing-story-body { font-size: 20px; line-height: 1.75; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-transition { height: 100svh; }
+  .landing-transition-stage { position: relative; height: 100%; }
+}

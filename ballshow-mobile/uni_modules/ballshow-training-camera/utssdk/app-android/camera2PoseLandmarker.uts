@@ -1,0 +1,370 @@
+import Bitmap from 'android.graphics.Bitmap'
+import Image from 'android.media.Image'
+import SystemClock from 'android.os.SystemClock'
+import BitmapImageBuilder from 'com.google.mediapipe.framework.image.BitmapImageBuilder'
+import MPImage from 'com.google.mediapipe.framework.image.MPImage'
+import BaseOptions from 'com.google.mediapipe.tasks.core.BaseOptions'
+import Delegate from 'com.google.mediapipe.tasks.core.Delegate'
+import ImageProcessingOptions from 'com.google.mediapipe.tasks.vision.core.ImageProcessingOptions'
+import RunningMode from 'com.google.mediapipe.tasks.vision.core.RunningMode'
+import NormalizedLandmark from 'com.google.mediapipe.tasks.components.containers.NormalizedLandmark'
+import PoseLandmarker from 'com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker'
+import PoseLandmarkerResult from 'com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult'
+import RuntimeException from 'java.lang.RuntimeException'
+import { NativeCaptureBackend, NativeCaptureFacing, NativeCaptureStartOptions, NativePoseKeypoint } from '../interface.uts'
+import { emitNativeError } from './camera2FrameEvents.uts'
+import { emitPoseResult } from './camera2PoseEvents.uts'
+import { getLatestBallResult } from './camera2BallEvents.uts'
+import { POSE_LANDMARK_NAMES } from './camera2PoseNames.uts'
+import { recordPoseInferCost, resetPosePerformanceWindow } from './camera2PosePerformance.uts'
+
+const DEFAULT_MODEL_ASSET_PATH = 'pose_landmarker_lite.task'
+const DEFAULT_TARGET_FPS: Int = 15
+const MIN_TARGET_FPS: Int = 5
+const MAX_TARGET_FPS: Int = 30
+const DEFAULT_CONFIDENCE: Float = 0.5.toFloat()
+
+let poseLandmarker: PoseLandmarker | null = null
+let poseImageOptions: ImageProcessingOptions | null = null
+let poseRunning = false
+let posePending = false
+let poseTargetIntervalMs: Long = Math.round(1000 / DEFAULT_TARGET_FPS).toLong()
+let poseLastSubmitAtMs: Long = 0
+let poseLastTimestampMs: Long = 0
+let poseFrameId: Int = 0
+let poseFrameTs: number = 0
+let poseFrameWidth: Int = 0
+let poseFrameHeight: Int = 0
+let poseFacing: NativeCaptureFacing = 'front'
+let poseMirrored = true
+let poseBackend: NativeCaptureBackend = 'camera2'
+let poseRotationDegrees = 0
+let poseModelAssetPath = DEFAULT_MODEL_ASSET_PATH
+let poseInputBitmap: Bitmap | null = null
+let landmarkerGeneration: Int = 0
+
+const clamp01 = (value: number): number => {
+  if (!Number.isFinite(value)) return 0
+  if (value < 0) return 0
+  if (value > 1) return 1
+  return value
+}
+
+const normalizeConfidence = (value: number): number => {
+  if (!Number.isFinite(value)) return 0
+  return clamp01(value)
+}
+
+const normalizeTargetFps = (value: number | null): Int => {
+  const rawValue = value == null ? DEFAULT_TARGET_FPS : value
+  if (!Number.isFinite(rawValue)) return DEFAULT_TARGET_FPS
+  if (rawValue < MIN_TARGET_FPS) return MIN_TARGET_FPS
+  if (rawValue > MAX_TARGET_FPS) return MAX_TARGET_FPS
+  return Math.round(rawValue).toInt()
+}
+
+const normalizeThreshold = (value: number | null): Float => {
+  const rawValue = value == null ? DEFAULT_CONFIDENCE : value
+  if (!Number.isFinite(rawValue)) return DEFAULT_CONFIDENCE
+  return clamp01(rawValue).toFloat()
+}
+
+const clampByte = (value: Int): Int => {
+  if (value < 0) return 0
+  if (value > 255) return 255
+  return value
+}
+
+const byteToUnsignedInt = (value: Byte): Int => value.toInt() & 0xff
+
+export const yuv420ImageToBitmap = (image: Image): Bitmap => {
+  const width: Int = image.getWidth()
+  const height: Int = image.getHeight()
+  const planes = image.getPlanes()
+  const yPlane = planes[0]
+  const uPlane = planes[1]
+  const vPlane = planes[2]
+  const yBuffer = yPlane.getBuffer()
+  const uBuffer = uPlane.getBuffer()
+  const vBuffer = vPlane.getBuffer()
+  const yRowStride: Int = yPlane.getRowStride()
+  const yPixelStride: Int = yPlane.getPixelStride()
+  const uRowStride: Int = uPlane.getRowStride()
+  const uPixelStride: Int = uPlane.getPixelStride()
+  const vRowStride: Int = vPlane.getRowStride()
+  const vPixelStride: Int = vPlane.getPixelStride()
+  const pixels = new IntArray(width * height)
+
+  for (let row: Int = 0; row < height; row++) {
+    const uvRow: Int = row / 2
+    for (let col: Int = 0; col < width; col++) {
+      const uvCol: Int = col / 2
+      const yValue: Int = byteToUnsignedInt(yBuffer.get(row * yRowStride + col * yPixelStride))
+      const uValue: Int = byteToUnsignedInt(uBuffer.get(uvRow * uRowStride + uvCol * uPixelStride)) - 128
+      const vValue: Int = byteToUnsignedInt(vBuffer.get(uvRow * vRowStride + uvCol * vPixelStride)) - 128
+      const y1192: Int = 1192 * (yValue < 16 ? 16 : yValue - 16)
+      const r: Int = clampByte((y1192 + 1634 * vValue) >> 10)
+      const g: Int = clampByte((y1192 - 833 * vValue - 400 * uValue) >> 10)
+      const b: Int = clampByte((y1192 + 2066 * uValue) >> 10)
+      pixels[row * width + col] = (255 << 24) | (r << 16) | (g << 8) | b
+    }
+  }
+
+  const bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+  bitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+  return bitmap
+}
+
+const closeInputImage = (input: MPImage | null) => {
+  if (input != null) {
+    try {
+      input.close()
+    } catch (_error) {
+    }
+  }
+  if (poseInputBitmap != null) {
+    try {
+      poseInputBitmap!.recycle()
+    } catch (_error) {
+    }
+    poseInputBitmap = null
+  }
+}
+
+const closeStaleInputImage = (input: MPImage | null) => {
+  if (input == null) return
+  try {
+    input.close()
+  } catch (_error) {
+  }
+}
+
+const readLandmarkConfidence = (landmark: NormalizedLandmark): number => {
+  try {
+    const visibility = landmark.visibility()
+    if (visibility != null && visibility.isPresent()) {
+      return normalizeConfidence(visibility.get())
+    }
+  } catch (_error) {
+  }
+  try {
+    const presence = landmark.presence()
+    if (presence != null && presence.isPresent()) {
+      return normalizeConfidence(presence.get())
+    }
+  } catch (_error) {
+  }
+  return 1
+}
+
+const toKeypoint = (landmark: NormalizedLandmark, index: Int): NativePoseKeypoint => {
+  const rawX = clamp01(landmark.x())
+  const x = poseMirrored ? 1 - rawX : rawX
+  return {
+    name: index < POSE_LANDMARK_NAMES.length.toInt() ? POSE_LANDMARK_NAMES[index] : `landmark_${index}`,
+    x: clamp01(x),
+    y: clamp01(landmark.y()),
+    confidence: readLandmarkConfidence(landmark)
+  }
+}
+
+const extractKeypoints = (result: PoseLandmarkerResult): NativePoseKeypoint[] => {
+  const groups = result.landmarks()
+  if (groups == null || groups.size <= 0) return []
+  const landmarks = groups.get(0)
+  const keypoints: NativePoseKeypoint[] = []
+  const landmarkCount: Int = landmarks.size
+  const nameCount: Int = POSE_LANDMARK_NAMES.length.toInt()
+  const maxCount: Int = landmarkCount < nameCount ? landmarkCount : nameCount
+  for (let index: Int = 0; index < maxCount; index++) {
+    keypoints.push(toKeypoint(landmarks.get(index), index))
+  }
+  return keypoints
+}
+
+const emitPoseError = (code: string, msg: string) => {
+  console.error('[NATIVE-POSE] error', { code, msg })
+  emitNativeError(code, msg)
+}
+
+const handlePoseResult = (result: PoseLandmarkerResult, input: MPImage) => {
+  const elapsedMs = (SystemClock.uptimeMillis() - result.timestampMs()).toInt()
+  const inferCostMs: Int = elapsedMs < 0 ? 0 : elapsedMs
+  const keypoints = extractKeypoints(result)
+  let confidenceSum = 0
+  for (let index: Int = 0; index < keypoints.length; index++) {
+    confidenceSum += keypoints[index].confidence
+  }
+  const avgConfidence = keypoints.length > 0 ? confidenceSum / keypoints.length : 0
+  closeInputImage(input)
+  posePending = false
+  recordPoseInferCost(poseFrameId, inferCostMs)
+  console.log('[NATIVE-POSE] infer', {
+    frameId: poseFrameId,
+    inferCostMs,
+    avgConfidence
+  })
+  const ballResult = getLatestBallResult()
+  emitPoseResult({
+    frameId: poseFrameId,
+    ts: poseFrameTs,
+    keypoints,
+    avgConfidence,
+    inferCostMs,
+    width: poseFrameWidth,
+    height: poseFrameHeight,
+    cameraFacing: poseFacing,
+    mirrored: poseMirrored,
+    backend: poseBackend,
+    rotationDegrees: poseRotationDegrees,
+    modelAssetPath: poseModelAssetPath,
+    ballDetected: ballResult.detected,
+    ballBox: ballResult.box
+  })
+}
+
+const handlePoseError = (error: RuntimeException) => {
+  const msg = error.message != null ? error.message! : 'MediaPipe Pose Landmarker 推理失败'
+  closeInputImage(null)
+  posePending = false
+  emitPoseError('POSE_LANDMARKER_RUNTIME_ERROR', msg)
+}
+
+const isActiveLandmarkerGeneration = (generation: Int): boolean => {
+  return poseRunning && generation == landmarkerGeneration
+}
+
+export const startCamera2PoseLandmarker = (
+  options: NativeCaptureStartOptions | null,
+  width: Int,
+  height: Int,
+  facing: NativeCaptureFacing,
+  backend: NativeCaptureBackend,
+  rotationDegrees: Int
+): boolean => {
+  stopCamera2PoseLandmarker()
+  if (options?.poseEnabled == false) {
+    console.log('[NATIVE-POSE] disabled')
+    return false
+  }
+  const configuredModelAssetPath = options?.poseModelAssetPath
+  poseModelAssetPath = configuredModelAssetPath != null ? configuredModelAssetPath : DEFAULT_MODEL_ASSET_PATH
+  poseTargetIntervalMs = Math.round(1000 / normalizeTargetFps(options?.poseTargetFps)).toLong()
+  poseFrameWidth = width
+  poseFrameHeight = height
+  poseFacing = facing
+  poseMirrored = facing == 'front'
+  poseBackend = backend
+  poseRotationDegrees = rotationDegrees
+  poseImageOptions = ImageProcessingOptions.builder().setRotationDegrees(rotationDegrees).build()
+  landmarkerGeneration += 1
+  const myGeneration = landmarkerGeneration
+  try {
+    const baseOptions = BaseOptions.builder()
+      .setDelegate(Delegate.CPU)
+      .setModelAssetPath(poseModelAssetPath)
+      .build()
+    const landmarkerOptions = PoseLandmarker.PoseLandmarkerOptions.builder()
+      .setBaseOptions(baseOptions)
+      .setRunningMode(RunningMode.LIVE_STREAM)
+      .setNumPoses(1)
+      .setMinPoseDetectionConfidence(normalizeThreshold(options?.poseMinDetectionConfidence))
+      .setMinTrackingConfidence(normalizeThreshold(options?.poseMinTrackingConfidence))
+      .setMinPosePresenceConfidence(normalizeThreshold(options?.poseMinPresenceConfidence))
+      .setResultListener(function(result: PoseLandmarkerResult, input: MPImage) {
+        if (!isActiveLandmarkerGeneration(myGeneration)) {
+          closeStaleInputImage(input)
+          return
+        }
+        handlePoseResult(result, input)
+      })
+      .setErrorListener(function(error: RuntimeException) {
+        if (!isActiveLandmarkerGeneration(myGeneration)) return
+        handlePoseError(error)
+      })
+      .build()
+    const activity = UTSAndroid.getUniActivity()
+    if (activity == null) {
+      emitPoseError('POSE_ACTIVITY_MISSING', '当前无法获取 Activity，无法初始化 MediaPipe Pose。')
+      return false
+    }
+    poseLandmarker = PoseLandmarker.createFromOptions(activity, landmarkerOptions)
+    poseRunning = true
+    console.log('[NATIVE-POSE] start', {
+      modelAssetPath: poseModelAssetPath,
+      width,
+      height,
+      targetIntervalMs: poseTargetIntervalMs,
+      rotationDegrees
+    })
+    return true
+  } catch (error) {
+    poseLandmarker = null
+    poseRunning = false
+    emitPoseError('POSE_LANDMARKER_INIT_FAILED', error != null ? error.toString() : 'MediaPipe Pose 初始化失败')
+    return false
+  }
+}
+
+export const submitCamera2PoseImage = (
+  image: Image,
+  frameId: Int,
+  captureTs: number,
+  width: Int,
+  height: Int,
+  facing: NativeCaptureFacing,
+  backend: NativeCaptureBackend
+): boolean => {
+  if (!poseRunning || poseLandmarker == null || poseImageOptions == null) return false
+  const nowMs: Long = SystemClock.uptimeMillis()
+  if (posePending || nowMs - poseLastSubmitAtMs < poseTargetIntervalMs) return false
+  let timestampMs: Long = nowMs
+  if (timestampMs <= poseLastTimestampMs) timestampMs = poseLastTimestampMs + 1
+  try {
+    const bitmap = yuv420ImageToBitmap(image)
+    try {
+      image.close()
+    } catch (_closeError) {
+    }
+    const mpImage = new BitmapImageBuilder(bitmap).build()
+    poseInputBitmap = bitmap
+    posePending = true
+    poseLastSubmitAtMs = nowMs
+    poseLastTimestampMs = timestampMs
+    poseFrameId = frameId
+    poseFrameTs = captureTs
+    poseFrameWidth = width
+    poseFrameHeight = height
+    poseFacing = facing
+    poseMirrored = facing == 'front'
+    poseBackend = backend
+    poseLandmarker!.detectAsync(mpImage, poseImageOptions, timestampMs)
+    return true
+  } catch (error) {
+    try {
+      image.close()
+    } catch (_closeError) {
+    }
+    closeInputImage(null)
+    posePending = false
+    emitPoseError('POSE_SUBMIT_FAILED', error != null ? error.toString() : '提交 MediaPipe Pose 帧失败')
+    return false
+  }
+}
+
+export const stopCamera2PoseLandmarker = () => {
+  landmarkerGeneration += 1
+  poseRunning = false
+  posePending = false
+  resetPosePerformanceWindow()
+  closeInputImage(null)
+  if (poseLandmarker != null) {
+    try {
+      poseLandmarker!.close()
+    } catch (_error) {
+    }
+    poseLandmarker = null
+  }
+  poseImageOptions = null
+  console.log('[NATIVE-POSE] stop')
+}

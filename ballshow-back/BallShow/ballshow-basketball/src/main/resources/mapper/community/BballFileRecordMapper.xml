@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.community.mapper.BballFileRecordMapper">
+
+    <resultMap id="BballFileRecordResult" type="BballFileRecord">
+        <id property="fileId" column="file_id"/>
+        <result property="fileKey" column="file_key"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileType" column="file_type"/>
+        <result property="contentType" column="content_type"/>
+        <result property="md5" column="md5"/>
+        <result property="storageType" column="storage_type"/>
+        <result property="uploaderId" column="uploader_id"/>
+        <result property="bizType" column="biz_type"/>
+        <result property="bizId" column="biz_id"/>
+        <result property="url" column="url"/>
+        <result property="thumbnailUrl" column="thumbnail_url"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectBballFileRecordVo">
+        select file_id, file_key, file_name, file_size, file_type, content_type, md5,
+               storage_type, uploader_id, biz_type, biz_id, url, thumbnail_url,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_file_record
+    </sql>
+
+    <insert id="insertBballFileRecord" parameterType="BballFileRecord" useGeneratedKeys="true" keyProperty="fileId">
+        insert into bball_file_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fileKey != null">file_key,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="contentType != null">content_type,</if>
+            <if test="md5 != null">md5,</if>
+            <if test="storageType != null">storage_type,</if>
+            <if test="uploaderId != null">uploader_id,</if>
+            <if test="bizType != null">biz_type,</if>
+            <if test="bizId != null">biz_id,</if>
+            <if test="url != null">url,</if>
+            <if test="thumbnailUrl != null">thumbnail_url,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fileKey != null">#{fileKey},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="contentType != null">#{contentType},</if>
+            <if test="md5 != null">#{md5},</if>
+            <if test="storageType != null">#{storageType},</if>
+            <if test="uploaderId != null">#{uploaderId},</if>
+            <if test="bizType != null">#{bizType},</if>
+            <if test="bizId != null">#{bizId},</if>
+            <if test="url != null">#{url},</if>
+            <if test="thumbnailUrl != null">#{thumbnailUrl},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <select id="selectBballFileRecordListByBiz" resultMap="BballFileRecordResult">
+        <include refid="selectBballFileRecordVo"/>
+        where biz_type = #{bizType}
+          and biz_id = #{bizId}
+          and del_flag = '0'
+        order by create_time asc
+    </select>
+
+    <update id="bindFilesToBizByUrls">
+        update bball_file_record
+        set biz_type = #{bizType},
+            biz_id = #{bizId},
+            update_time = now()
+        where uploader_id = #{uploaderId}
+          and url in
+          <foreach item="url" collection="urls" open="(" separator="," close=")">
+              #{url}
+          </foreach>
+          and del_flag = '0'
+          and (biz_id is null or biz_id = '' or (biz_type = #{bizType} and biz_id = #{bizId}))
+    </update>
+
+    <update id="clearBizBindingByExcludedUrls">
+        update bball_file_record
+        set biz_type = null,
+            biz_id = null,
+            update_time = now()
+        where biz_type = #{bizType}
+          and biz_id = #{bizId}
+          and del_flag = '0'
+        <if test="urls != null and urls.size() > 0">
+            and url not in
+            <foreach item="url" collection="urls" open="(" separator="," close=")">
+                #{url}
+            </foreach>
+        </if>
+    </update>
+</mapper>

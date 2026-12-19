@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.ai.mapper.BballAiReportMapper">
+
+    <resultMap type="BballAiReport" id="BballAiReportResult">
+        <result property="reportId"       column="report_id"       />
+        <result property="userId"         column="user_id"         />
+        <result property="playerId"       column="player_id"       />
+        <result property="season"         column="season"          />
+        <result property="reportType"     column="report_type"     />
+        <result property="content"        column="content"         />
+        <result property="evidenceJson" column="evidence_json" />
+        <result property="strengths"      column="strengths"       />
+        <result property="weaknesses"     column="weaknesses"      />
+        <result property="overallRating"  column="overall_rating"  />
+        <result property="aiModel"        column="ai_model"        />
+        <result property="aiCostMs"       column="ai_cost_ms"      />
+        <result property="status"         column="status"          />
+        <result property="errorMsg"       column="error_msg"       />
+        <result property="delFlag"        column="del_flag"        />
+        <result property="createBy"       column="create_by"       />
+        <result property="createTime"     column="create_time"     />
+        <result property="updateBy"       column="update_by"       />
+        <result property="updateTime"     column="update_time"     />
+        <result property="remark"         column="remark"          />
+    </resultMap>
+
+    <sql id="selectBballAiReportVo">
+        select report_id, user_id, player_id, season, report_type, content, evidence_json, strengths, weaknesses,
+               overall_rating, ai_model, ai_cost_ms, status, error_msg,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_ai_report
+    </sql>
+
+    <select id="selectBballAiReportList" parameterType="BballAiReport" resultMap="BballAiReportResult">
+        <include refid="selectBballAiReportVo"/>
+        <where>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="playerId != null"> and player_id = #{playerId}</if>
+            <if test="season != null and season != ''"> and season = #{season}</if>
+            <if test="reportType != null and reportType != ''"> and report_type = #{reportType}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBballAiReportByReportId" parameterType="Long" resultMap="BballAiReportResult">
+        <include refid="selectBballAiReportVo"/>
+        where report_id = #{reportId}
+    </select>
+
+    <insert id="insertBballAiReport" parameterType="BballAiReport" useGeneratedKeys="true" keyProperty="reportId">
+        insert into bball_ai_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="playerId != null">player_id,</if>
+            <if test="season != null">season,</if>
+            <if test="reportType != null">report_type,</if>
+            <if test="content != null">content,</if>
+            <if test="evidenceJson != null">evidence_json,</if>
+            <if test="strengths != null">strengths,</if>
+            <if test="weaknesses != null">weaknesses,</if>
+            <if test="overallRating != null">overall_rating,</if>
+            <if test="aiModel != null">ai_model,</if>
+            <if test="aiCostMs != null">ai_cost_ms,</if>
+            <if test="status != null">status,</if>
+            <if test="errorMsg != null">error_msg,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="playerId != null">#{playerId},</if>
+            <if test="season != null">#{season},</if>
+            <if test="reportType != null">#{reportType},</if>
+            <if test="content != null">#{content},</if>
+            <if test="evidenceJson != null">#{evidenceJson},</if>
+            <if test="strengths != null">#{strengths},</if>
+            <if test="weaknesses != null">#{weaknesses},</if>
+            <if test="overallRating != null">#{overallRating},</if>
+            <if test="aiModel != null">#{aiModel},</if>
+            <if test="aiCostMs != null">#{aiCostMs},</if>
+            <if test="status != null">#{status},</if>
+            <if test="errorMsg != null">#{errorMsg},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballAiReport" parameterType="BballAiReport">
+        update bball_ai_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="playerId != null">player_id = #{playerId},</if>
+            <if test="season != null">season = #{season},</if>
+            <if test="reportType != null">report_type = #{reportType},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="evidenceJson != null">evidence_json = #{evidenceJson},</if>
+            <if test="strengths != null">strengths = #{strengths},</if>
+            <if test="weaknesses != null">weaknesses = #{weaknesses},</if>
+            <if test="overallRating != null">overall_rating = #{overallRating},</if>
+            <if test="aiModel != null">ai_model = #{aiModel},</if>
+            <if test="aiCostMs != null">ai_cost_ms = #{aiCostMs},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="errorMsg != null">error_msg = #{errorMsg},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where report_id = #{reportId}
+    </update>
+
+    <delete id="deleteBballAiReportByReportId" parameterType="Long">
+        delete from bball_ai_report where report_id = #{reportId}
+    </delete>
+
+    <delete id="deleteBballAiReportByReportIds" parameterType="String">
+        delete from bball_ai_report where report_id in
+        <foreach item="reportId" collection="array" open="(" separator="," close=")">
+            #{reportId}
+        </foreach>
+    </delete>
+</mapper>

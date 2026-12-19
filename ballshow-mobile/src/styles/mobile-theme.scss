@@ -1,0 +1,143 @@
+:root,
+page {
+  --app-bg: #eef3f8;
+  --app-bg-soft: #f8fafd;
+  --app-bg-elevated: #ffffff;
+  --app-card: rgba(255, 255, 255, 0.9);
+  --app-card-strong: #ffffff;
+  --app-card-muted: #f1f5f9;
+  --app-line: rgba(15, 23, 42, 0.08);
+  --app-line-strong: rgba(8, 70, 237, 0.14);
+  --app-ink: #10223d;
+  --app-body: #52657f;
+  --app-muted: #7a879a;
+  --app-blue: #0846ed;
+  --app-blue-strong: #003cd3;
+  --app-blue-soft: rgba(8, 70, 237, 0.08);
+  --app-cyan-soft: rgba(121, 223, 255, 0.16);
+  --app-warm-soft: rgba(247, 144, 224, 0.14);
+  --app-shadow: 0 24rpx 68rpx rgba(44, 47, 50, 0.08);
+  --app-shadow-soft: 0 16rpx 40rpx rgba(44, 47, 50, 0.05);
+  --app-display-font: 'Avenir Next', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --app-body-font: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --surface-card: var(--app-card);
+  --surface-card-strong: var(--app-card-strong);
+  --surface-card-border: var(--app-line);
+  --surface-card-shadow: var(--app-shadow-soft);
+  --shell-text-strong: var(--app-ink);
+  --shell-text-body: var(--app-body);
+  --shell-text-muted: var(--app-muted);
+  --shell-accent: var(--app-blue);
+  --shell-accent-strong: var(--app-blue-strong);
+  --shell-pill-background: rgba(45, 109, 246, 0.1);
+  --shell-pill-border: rgba(45, 109, 246, 0.14);
+  --radius-card: 32rpx;
+  --radius-pill: 999rpx;
+  --app-runtime-top-inset: 0px;
+  --app-runtime-bottom-inset: 0px;
+  --app-page-edge-x: 24rpx;
+  --app-brand-header-body-height: 114rpx;
+  --app-home-header-body-height: 108rpx;
+  --app-brand-header-flow-offset: 0px;
+  --page-shell-background:
+    radial-gradient(circle at top left, rgba(133, 154, 255, 0.16), transparent 24%),
+    radial-gradient(circle at top right, rgba(121, 223, 255, 0.18), transparent 20%),
+    linear-gradient(180deg, #f8fafd 0%, #f1f5f9 48%, #f6f8fb 100%);
+
+  /* #ifdef APP-PLUS */
+  --app-safe-top-offset: 0px;
+  --app-safe-topbar-right-offset: 0rpx;
+  --app-page-edge-x: 40rpx;
+  /* #endif */
+
+  /* #ifdef H5 */
+  --app-safe-top-offset: 0px;
+  --app-safe-topbar-right-offset: 0rpx;
+  /* #endif */
+
+  /* #ifdef MP-WEIXIN */
+  --app-safe-top-offset: calc(var(--status-bar-height, 0px) + 32rpx);
+  --app-safe-topbar-right-offset: 176rpx;
+  --app-page-edge-x: 28rpx;
+  /* #endif */
+
+  --app-overlay-safe-top-space: max(
+    var(--app-runtime-top-inset, 0px),
+    calc(env(safe-area-inset-top) + var(--app-safe-top-offset, 0px))
+  );
+  --app-page-safe-top-space: var(--app-overlay-safe-top-space);
+  --app-safe-top-space: var(--app-page-safe-top-space);
+  --app-brand-header-total-height: calc(
+    var(--app-page-safe-top-space) + var(--app-brand-header-body-height)
+  );
+  --app-home-header-total-height: calc(
+    var(--app-page-safe-top-space) + var(--app-home-header-body-height)
+  );
+}
+
+/* #ifdef APP-PLUS */
+:root,
+page {
+  /*
+   App-Plus 真机状态栏并未被页面层完全避让。
+   页面 header / topbar 仍需读取真实安全区，避免品牌区与系统时间重叠。
+   */
+  --app-brand-header-flow-offset: calc(-1 * var(--app-brand-header-body-height));
+  --app-page-safe-top-space: max(
+    var(--app-runtime-top-inset, 0px),
+    max(env(safe-area-inset-top), var(--status-bar-height, 0px))
+  );
+  --app-safe-top-space: var(--app-page-safe-top-space);
+  --app-page-edge-x: 40rpx;
+  --app-brand-header-total-height: calc(
+    var(--app-page-safe-top-space) + var(--app-brand-header-body-height)
+  );
+  --app-home-header-total-height: calc(
+    var(--app-page-safe-top-space) + var(--app-home-header-body-height)
+  );
+}
+/* #endif */
+
+page {
+  min-height: 100%;
+  background: var(--page-shell-background);
+  color: var(--app-ink);
+  font-family: var(--app-body-font);
+}
+
+/* #ifndef MP-WEIXIN */
+html.ballshow-safe-effects,
+body.ballshow-safe-effects {
+  --app-shadow: 0 18rpx 40rpx rgba(44, 47, 50, 0.06);
+  --app-shadow-soft: 0 12rpx 28rpx rgba(44, 47, 50, 0.04);
+}
+
+html.ballshow-safe-effects *,
+body.ballshow-safe-effects * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+/* #endif */
+
+view,
+text,
+button,
+input,
+textarea {
+  box-sizing: border-box;
+}
+
+button {
+  font-family: inherit;
+}
+
+.mobile-primary-page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx calc(184rpx + env(safe-area-inset-bottom));
+  background: transparent;
+}
+
+.mobile-primary-page--shell {
+  padding-bottom: calc(176rpx + env(safe-area-inset-bottom));
+}

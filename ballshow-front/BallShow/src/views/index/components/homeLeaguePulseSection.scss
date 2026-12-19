@@ -1,0 +1,277 @@
+.league-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.league-pulse-card {
+  --pulse-accent: rgba(59, 130, 246, 0.28);
+  --pulse-badge-text: rgba(19, 30, 53, 0.9);
+  position: relative;
+  overflow: hidden;
+  min-height: 276px;
+  padding: 18px 18px 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 247, 252, 0.92));
+  border-radius: 22px !important;
+  box-shadow:
+    0 18px 36px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 20px 42px rgba(15, 23, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.94);
+  }
+}
+
+.league-pulse-card--team {
+  --pulse-accent: rgba(37, 99, 235, 0.24);
+}
+
+.league-pulse-card--player {
+  --pulse-accent: rgba(249, 115, 22, 0.22);
+}
+
+.league-pulse-card__glow {
+  position: absolute;
+  top: -72px;
+  right: -34px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--pulse-accent);
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+.league-pulse-card__top,
+.league-pulse-card__hero,
+.league-pulse-list {
+  position: relative;
+  z-index: 1;
+}
+
+.league-pulse-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.league-pulse-card__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.league-pulse-card__eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bs-text-tertiary);
+}
+
+.league-pulse-card__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--bs-text-primary);
+  letter-spacing: -0.03em;
+}
+
+.league-pulse-card__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 20px -14px rgba(15, 23, 42, 0.3);
+  color: var(--pulse-badge-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  backdrop-filter: blur(10px);
+}
+
+.league-pulse-card__hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.league-pulse-card__hero-image {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.league-pulse-card--player .league-pulse-card__hero-image {
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16);
+}
+
+.league-pulse-card__hero-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.league-pulse-card__headline,
+.league-pulse-card__meta {
+  margin: 0;
+}
+
+.league-pulse-card__headline {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--bs-text-primary);
+  line-height: 1.15;
+}
+
+.league-pulse-card__meta {
+  font-size: 12px;
+  color: var(--bs-text-secondary);
+  line-height: 1.45;
+}
+
+.league-pulse-list {
+  display: grid;
+  gap: 10px;
+}
+
+.league-pulse-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 12px 12px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px solid rgba(226, 232, 240, 0.84);
+  backdrop-filter: blur(10px);
+}
+
+.league-pulse-item__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.league-pulse-item__image {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.league-pulse-card--player .league-pulse-item__image {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.league-pulse-item__copy,
+.league-pulse-item__right {
+  display: flex;
+  flex-direction: column;
+}
+
+.league-pulse-item__copy {
+  min-width: 0;
+  gap: 2px;
+}
+
+.league-pulse-item__right {
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.league-pulse-item__label,
+.league-pulse-item__detail {
+  font-size: 11px;
+  color: var(--bs-text-tertiary);
+}
+
+.league-pulse-item__name,
+.league-pulse-item__value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bs-text-primary);
+}
+
+.league-pulse-item__name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.league-pulse-item__value {
+  color: var(--bs-primary);
+}
+
+html.dark .league-pulse-card,
+html.theme-dark .league-pulse-card,
+body.theme-dark .league-pulse-card,
+.theme-dark .league-pulse-card {
+  background: linear-gradient(180deg, rgba(24, 14, 17, 0.96), rgba(13, 9, 12, 0.94));
+  border: 1px solid rgba(255, 77, 77, 0.12);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html.dark .league-pulse-card__badge,
+html.theme-dark .league-pulse-card__badge,
+body.theme-dark .league-pulse-card__badge,
+.theme-dark .league-pulse-card__badge,
+html.dark .league-pulse-item,
+html.theme-dark .league-pulse-item,
+body.theme-dark .league-pulse-item,
+.theme-dark .league-pulse-item {
+  background: rgba(255, 77, 77, 0.06);
+  border-color: rgba(255, 77, 77, 0.12);
+}
+
+html.dark .league-pulse-card--player .league-pulse-card__hero-image,
+html.theme-dark .league-pulse-card--player .league-pulse-card__hero-image,
+body.theme-dark .league-pulse-card--player .league-pulse-card__hero-image,
+.theme-dark .league-pulse-card--player .league-pulse-card__hero-image {
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.28);
+}
+
+html.dark .league-pulse-card--team,
+html.theme-dark .league-pulse-card--team,
+body.theme-dark .league-pulse-card--team,
+.theme-dark .league-pulse-card--team {
+  --pulse-accent: rgba(255, 77, 77, 0.22);
+  --pulse-badge-text: rgba(255, 224, 224, 0.92);
+}
+
+html.dark .league-pulse-card--player,
+html.theme-dark .league-pulse-card--player,
+body.theme-dark .league-pulse-card--player,
+.theme-dark .league-pulse-card--player {
+  --pulse-accent: rgba(255, 107, 53, 0.18);
+  --pulse-badge-text: rgba(255, 232, 224, 0.92);
+}
+
+@media (max-width: 960px) {
+  .league-pulse-grid {
+    grid-template-columns: 1fr;
+  }
+}

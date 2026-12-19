@@ -1,0 +1,221 @@
+@use '../../_components/mobile-ios.scss' as ios;
+
+.player-detail-page,
+.player-detail-page__shell {
+  display: flex;
+}
+
+.player-detail-hero,
+.player-detail-hero__main,
+.player-detail-hero__content,
+.player-detail-hero__identity-row,
+.player-detail-hero__meta-row,
+.player-detail-hero__stat-row {
+  display: flex;
+}
+
+.player-detail-hero__name,
+.player-detail-hero__team,
+.player-detail-hero__remark,
+.player-detail-hero__meta-value,
+.player-detail-hero__meta-label,
+.player-detail-hero__stat-value,
+.player-detail-hero__stat-label {
+  display: block;
+}
+
+.player-detail-page {
+  min-height: 100vh;
+  background: #f3f5f8;
+  flex-direction: column;
+}
+
+.player-detail-page__shell {
+  flex-direction: column;
+  gap: 22rpx;
+  padding: 0 24rpx 48rpx;
+}
+
+.player-detail-page__shell--state {
+  padding-top: calc(132rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+}
+
+.player-detail-hero-shell {
+  position: relative;
+  padding: calc(132rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px)) 28rpx 144rpx;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.12) 2rpx, transparent 2rpx),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.12) 2rpx, transparent 2rpx),
+    radial-gradient(circle at 18% 24%, rgba(255, 255, 255, 0.52) 0, rgba(255, 255, 255, 0.22) 110rpx, transparent 180rpx),
+    radial-gradient(circle at 86% 18%, rgba(92, 178, 255, 0.5) 0, rgba(92, 178, 255, 0.2) 150rpx, transparent 220rpx),
+    linear-gradient(145deg, #4ea9ff 0%, #79c3ff 30%, #9fd6ff 64%, #63b4ff 100%);
+  background-size: 36rpx 36rpx, 36rpx 36rpx, auto, auto, auto;
+  background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+  overflow: hidden;
+}
+
+.player-detail-hero-shell::before,
+.player-detail-hero-shell::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.player-detail-hero-shell::before {
+  top: 20rpx;
+  right: -92rpx;
+  width: 420rpx;
+  height: 420rpx;
+  border-radius: 50%;
+  border: 4rpx solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 0 0 26rpx rgba(255, 255, 255, 0.06),
+    inset 0 0 0 96rpx rgba(43, 138, 255, 0.08);
+}
+
+.player-detail-hero-shell::after {
+  left: -36rpx;
+  bottom: 18rpx;
+  width: 340rpx;
+  height: 220rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.24);
+  border-right: 0;
+  border-radius: 220rpx 0 0 220rpx;
+  transform: rotate(-8deg);
+}
+
+.player-detail-hero {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex-direction: column;
+  color: #ffffff;
+  text-shadow: 0 8rpx 22rpx rgba(19, 82, 168, 0.26);
+}
+
+.player-detail-hero__main {
+  width: 100%;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 22rpx;
+}
+
+.player-detail-hero__avatar-wrap {
+  flex: 0 0 168rpx;
+  width: 168rpx;
+}
+
+.player-detail-hero__avatar {
+  width: 168rpx;
+  height: 208rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.28);
+  border: 2rpx solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 18rpx 40rpx rgba(49, 123, 210, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-detail-hero__avatar-image {
+  width: 100%;
+  height: 100%;
+}
+
+.player-detail-hero__avatar-text {
+  font-size: 64rpx;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.player-detail-hero__content {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-top: 8rpx;
+}
+
+.player-detail-hero__name {
+  width: 100%;
+  font-size: 46rpx;
+  font-weight: 800;
+  line-height: 1.18;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.player-detail-hero__team {
+  width: 100%;
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.player-detail-hero__identity-row {
+  width: 100%;
+  margin-top: 18rpx;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.player-detail-hero__identity-pill {
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.player-detail-hero__meta-row,
+.player-detail-hero__stat-row {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 12rpx;
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.16);
+}
+
+.player-detail-hero__meta-item,
+.player-detail-hero__stat-item {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.player-detail-hero__meta-value,
+.player-detail-hero__stat-value {
+  font-size: 36rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.player-detail-hero__meta-label,
+.player-detail-hero__stat-label {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.player-detail-hero__remark {
+  width: 100%;
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  line-height: 1.72;
+  color: rgba(255, 255, 255, 0.84);
+}

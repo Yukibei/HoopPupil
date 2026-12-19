@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.ai.assistant.mapper.BballAiAssistantMessageMapper">
+
+    <resultMap id="AssistantMessageResult" type="hoop.ballshow.ai.assistant.domain.BballAiAssistantMessage">
+        <result property="messageId" column="message_id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="role" column="role"/>
+        <result property="content" column="content"/>
+        <result property="modelName" column="model_name"/>
+        <result property="streamStatus" column="stream_status"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="toolTraceJson" column="tool_trace_json"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectMessagesBySessionId" resultMap="AssistantMessageResult">
+        select message_id, session_id, user_id, role, content, model_name, stream_status, error_message, tool_trace_json, create_time
+        from bball_ai_assistant_message
+        where session_id = #{sessionId}
+        order by create_time asc, message_id asc
+    </select>
+
+    <select id="selectRecentCompletedMessages" resultMap="AssistantMessageResult">
+        select recent.* from (
+            select message_id, session_id, user_id, role, content, model_name, stream_status,
+                error_message, tool_trace_json, create_time
+            from bball_ai_assistant_message
+            where session_id=#{sessionId} and user_id=#{userId} and message_id &lt;&gt; #{currentMessageId}
+                and stream_status='done' and role in ('user','assistant')
+            order by message_id desc limit 12
+        ) recent order by message_id asc
+    </select>
+
+    <insert id="insertMessage" parameterType="hoop.ballshow.ai.assistant.domain.BballAiAssistantMessage"
+            useGeneratedKeys="true" keyProperty="messageId">
+        insert into bball_ai_assistant_message
+        (session_id, user_id, role, content, model_name, stream_status, error_message, tool_trace_json, create_time)
+        values
+        (#{sessionId}, #{userId}, #{role}, #{content}, #{modelName}, #{streamStatus}, #{errorMessage}, #{toolTraceJson}, #{createTime})
+    </insert>
+
+    <update id="updateMessage" parameterType="hoop.ballshow.ai.assistant.domain.BballAiAssistantMessage">
+        update bball_ai_assistant_message
+        set content=#{content}, model_name=#{modelName}, stream_status=#{streamStatus},
+            error_message=#{errorMessage}, tool_trace_json=#{toolTraceJson}
+        where message_id=#{messageId} and user_id=#{userId} and session_id=#{sessionId}
+    </update>
+
+    <update id="stopMessages">
+        update bball_ai_assistant_message set stream_status='stopped', error_message='任务已停止'
+        where session_id=#{sessionId} and user_id=#{userId} and stream_status='streaming'
+    </update>
+
+    <delete id="deleteMessagesBySessionId">
+        delete from bball_ai_assistant_message
+        where session_id = #{sessionId}
+    </delete>
+
+</mapper>

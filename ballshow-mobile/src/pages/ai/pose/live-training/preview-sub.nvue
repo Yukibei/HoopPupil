@@ -1,0 +1,742 @@
+<template>
+  <view class="preview-sub" :class="{ 'preview-sub--expanded': isExpanded }">
+    <live-pusher v-if="mounted" ref="pusherRef" :id="componentId" class="preview-sub__pusher" :style="pusherStyle" mode="SD" :url="''" :autopush="false" :muted="true" :enable-camera="true" :auto-focus="true" :beauty="0" :whiteness="0" :aspect="pusherAspect" :orientation="pusherOrientation" :device-position="devicePosition" @statechange="handleStateChange" @error="handleError" />
+
+    <view v-if="mounted && !previewReady" class="preview-sub__loading">
+      <text class="preview-sub__loading-title">正在接入摄像头</text>
+      <text class="preview-sub__loading-text">{{ statusText }}</text>
+    </view>
+
+    <view v-for="target in targetViews" :key="target.id" class="preview-sub__target" :class="{ 'preview-sub__target--active': target.status === 'active' }" :style="target.style">
+      <view class="preview-sub__target-halo"></view>
+      <view class="preview-sub__target-core">
+        <text class="preview-sub__target-index">{{ target.id }}</text>
+      </view>
+    </view>
+
+    <view v-if="mounted && !isExpanded" class="preview-sub__tap-layer" :style="pusherStyle" @click="requestExpanded"></view>
+
+    <view v-if="isExpanded" class="preview-sub__topbar">
+      <view>
+        <text class="preview-sub__eyebrow">BALLSHOW LIVE</text>
+        <text class="preview-sub__title">{{ modeLabel }}</text>
+      </view>
+      <view class="preview-sub__status">
+        <text class="preview-sub__status-dot"></text>
+        <text class="preview-sub__status-text">{{ previewReady ? '横屏预览中' : '连接中' }}</text>
+      </view>
+    </view>
+
+    <view v-if="isExpanded" class="preview-sub__hud">
+      <text class="preview-sub__hud-title">{{ phaseLabel }}</text>
+      <text class="preview-sub__hud-text">{{ statusText }}</text>
+    </view>
+
+    <view v-if="isExpanded" class="preview-sub__actions">
+      <button class="preview-sub__button" @click="requestEmbedded">退出全屏</button>
+      <button class="preview-sub__button" @click="switchCamera">翻转镜头</button>
+      <button class="preview-sub__button preview-sub__button--danger" @click="finishByUser">结束训练</button>
+    </view>
+  </view>
+</template>
+
+<script>
+import { buildTrainingShellTargetViews, normalizeMessage, normalizeState, normalizeTrainingShellConfig } from '../live-training-shell/trainingShellSupport'
+
+console.log('[LIVE-TRAIN-SUB] module-eval-start')
+
+const DEFAULT_VIEWPORT_HEIGHT_RPX = 560
+const VIEWPORT_WIDTH_RPX = 750
+const COMMAND_EVENT = 'live-training-sub:command'
+const STATUS_EVENT = 'live-training-sub:status'
+const GLOBAL_COMMAND_HANDLER = '__LIVE_TRAINING_PREVIEW_SUB_HANDLE_COMMAND__'
+const LATENCY_FRAME_T5_TIMEOUT_MS = 1200
+
+export default {
+  data() {
+    return {
+      componentId: 'live-training-preview-sub-pusher',
+      context: null,
+      contextSource: '',
+      subNVue: null,
+      mounted: false,
+      previewPending: false,
+      previewCalled: false,
+      previewReady: false,
+      contextUnavailable: false,
+      hostVisible: false,
+      pendingStartSource: '',
+      previewWatchdogTimer: null,
+      previewStartTimer: null,
+      layoutRestartTimer: null,
+      devicePosition: 'front',
+      phase: 'idle',
+      lastError: '',
+      lastStateMessage: '',
+      closedEmitted: false,
+      guidanceTimer: null,
+      loopTimer: null,
+      snapshotPending: false,
+      snapshotCount: 0,
+      lastSnapshotAtMs: 0,
+      snapshotIntervalMs: 160,
+      previewMirrored: true,
+      snapshotMirrored: true,
+      overlayMirrorX: false,
+      latencyFrameSeq: 0,
+      latencyActiveFrameId: 0,
+      latencyActiveFrameStartedAt: 0,
+      latencyLastAckFrameId: 0,
+      latencyDroppedCount: 0,
+      modeLabel: '实时训练',
+      targetHint: '保持手机稳定，按目标点顺序完成动作。',
+      targets: [],
+      activeTargetIndex: 0,
+      elapsedSeconds: 0,
+      isExpanded: false,
+      viewportHeightRpx: DEFAULT_VIEWPORT_HEIGHT_RPX,
+      viewportWidthPx: 0,
+      viewportHeightPx: 0,
+      commandBusBound: false
+    }
+  },
+  computed: {
+    phaseLabel() {
+      if (this.lastError) return '摄像头异常'
+      if (this.previewReady) return '画面已接入'
+      if (this.previewPending) return '正在启动预览'
+      if (this.previewCalled) return '等待首帧'
+      return '准备摄像头'
+    },
+    statusText() {
+      if (this.lastError) return this.lastError
+      if (this.previewReady) return this.targetHint
+      if (this.lastStateMessage) return this.lastStateMessage
+      return '首次进入可能需要几秒钟。'
+    },
+    pusherLayout() {
+      const viewportHeight = Math.max(260, Number(this.viewportHeightRpx) || DEFAULT_VIEWPORT_HEIGHT_RPX)
+      return { left: 0, top: 0, width: VIEWPORT_WIDTH_RPX, height: viewportHeight }
+    },
+    pusherStyle() {
+      if (this.viewportWidthPx > 0 && this.viewportHeightPx > 0) {
+        return `left:0px;top:0px;width:${Math.round(this.viewportWidthPx)}px;height:${Math.round(this.viewportHeightPx)}px;`
+      }
+      const layout = this.pusherLayout
+      return `left:${layout.left}rpx;top:${layout.top}rpx;width:${layout.width}rpx;height:${layout.height}rpx;`
+    },
+    pusherAspect() { return '9:16' },
+    pusherOrientation() { return this.isExpanded ? 'horizontal' : 'vertical' },
+    targetViews() {
+      return this.mounted
+        ? buildTrainingShellTargetViews(this.targets, this.activeTargetIndex, true, this.viewportHeightRpx)
+        : []
+    }
+  },
+  onLoad() {
+    console.log('[LIVE-TRAIN-SUB] onLoad')
+    try { uni.$emit('live-training-sub:lifecycle', { event: 'onLoad', ts: Date.now() }) } catch {}
+    this.bindGlobalCommandHandler()
+    this.bindHostCommandBus()
+  },
+  onUnload() {
+    this.unbindGlobalCommandHandler()
+    this.unbindHostCommandBus()
+    this.stopPreview()
+  },
+  onReady() {
+    console.log('[LIVE-TRAIN-SUB] onReady')
+    try { uni.$emit('live-training-sub:lifecycle', { event: 'onReady', ts: Date.now() }) } catch {}
+    this.bindSubNVue()
+    this.emitStatus('shell:ready')
+    this.emitStatus('shell:config-request')
+  },
+  methods: {
+    bindGlobalCommandHandler() {
+      try {
+        const root = typeof globalThis !== 'undefined' ? globalThis : null
+        if (!root) return
+        root[GLOBAL_COMMAND_HANDLER] = (message) => this.handleHostMessage(message)
+        console.log('[LIVE-TRAIN-SUB] globalCommand:bound')
+      } catch (error) {
+        console.log('[LIVE-TRAIN-SUB] globalCommand:error', error)
+      }
+    },
+    unbindGlobalCommandHandler() {
+      try {
+        const root = typeof globalThis !== 'undefined' ? globalThis : null
+        if (root && root[GLOBAL_COMMAND_HANDLER]) delete root[GLOBAL_COMMAND_HANDLER]
+      } catch {}
+    },
+    bindHostCommandBus() {
+      if (this.commandBusBound) return
+      this.commandBusBound = true
+      try {
+        uni.$on(COMMAND_EVENT, this.handleHostMessage)
+        console.log('[LIVE-TRAIN-SUB] commandBus:bound')
+      } catch (error) {
+        console.log('[LIVE-TRAIN-SUB] commandBus:error', error)
+      }
+    },
+    unbindHostCommandBus() {
+      if (!this.commandBusBound) return
+      this.commandBusBound = false
+      try { uni.$off(COMMAND_EVENT, this.handleHostMessage) } catch {}
+    },
+    bindSubNVue() {
+      try {
+        const api = uni
+        this.subNVue = typeof api.getCurrentSubNVue === 'function' ? api.getCurrentSubNVue() : null
+        console.log('[LIVE-TRAIN-SUB] bindSubNVue', { found: !!this.subNVue, hasOnMsg: typeof this.subNVue?.onMessage === 'function', hasPostMsg: typeof this.subNVue?.postMessage === 'function' })
+        if (this.subNVue && typeof this.subNVue.onMessage === 'function') {
+          this.subNVue.onMessage(this.handleHostMessage)
+        }
+      } catch (error) {
+        console.log('[LIVE-TRAIN-SUB] bindSubNVue error', error)
+        this.lastError = normalizeMessage(error, '预览窗通信初始化失败')
+      }
+    },
+    emitEvent(eventName, payload) {
+      const message = { eventName, payload }
+      try { uni.$emit(STATUS_EVENT, message) } catch {}
+      if (this.subNVue && typeof this.subNVue.postMessage === 'function') {
+        this.subNVue.postMessage(message)
+      }
+    },
+    emitStatus(reason, extra = {}) {
+      this.emitEvent('probe:status', {
+        reason,
+        phase: this.phase,
+        detail: extra.detail || '',
+        errorMessage: this.lastError,
+        devicePosition: this.devicePosition,
+        previewPending: this.previewPending,
+        previewApiCalled: this.previewCalled,
+        previewFrameReady: this.previewReady,
+        previewMirrored: this.previewMirrored,
+        snapshotMirrored: this.snapshotMirrored,
+        overlayMirrorX: this.overlayMirrorX,
+        ts: Date.now(),
+        ...extra
+      })
+    },
+    emitSnapshot(tempImagePath, timestampMs, frameId = 0, t0 = 0, t1 = timestampMs) {
+      console.log('[LIVE-TRAIN-SUB] snapshot:emit', {
+        frameId,
+        hasPath: !!tempImagePath,
+        timestampMs,
+        previewMirrored: this.previewMirrored,
+        snapshotMirrored: this.snapshotMirrored,
+        overlayMirrorX: this.overlayMirrorX
+      })
+      this.emitEvent('probe:snapshot', {
+        tempImagePath,
+        timestampMs,
+        frameId,
+        t0,
+        t1,
+        snapshotMirrored: this.snapshotMirrored,
+        ts: timestampMs
+      })
+    },
+    emitError(message, extra = {}) {
+      this.emitEvent('probe:error', {
+        message,
+        phase: this.phase,
+        ts: Date.now(),
+        ...extra
+      })
+    },
+    emitClosed(detail) {
+      if (this.closedEmitted) return
+      this.closedEmitted = true
+      this.emitEvent('probe:closed', {
+        detail,
+        phase: this.phase,
+        ts: Date.now()
+      })
+    },
+    normalizeHostMessage(message) {
+      const data = message && typeof message.data === 'object' ? message.data : message || {}
+      return data.payload && typeof data.payload === 'object' ? data.payload : data
+    },
+    handleHostMessage(message) {
+      const payload = this.normalizeHostMessage(message)
+      const type = payload && payload.type ? String(payload.type) : ''
+      console.log('[LIVE-TRAIN-SUB] command', { type, reason: payload && payload.reason ? String(payload.reason) : '' })
+      if (type === 'configure') { this.applyShellConfig(payload.config); return }
+      if (type === 'layout') { this.applyLayout(payload); return }
+      if (type === 'start-preview') { this.activateAndStart(type); return }
+      if (type === 'latency-frame-complete') { this.completeLatencyFrame(payload); return }
+      if (type === 'switch-camera') { this.switchCamera(); return }
+      if (type === 'stop' || type === 'close') this.finishTraining(type)
+    },
+    applyShellConfig(config) {
+      const nextConfig = normalizeTrainingShellConfig(config)
+      this.modeKey = nextConfig.modeKey
+      this.modeLabel = nextConfig.modeLabel
+      this.targetHint = nextConfig.targetHint
+      this.targets = nextConfig.targets
+      this.activeTargetIndex = 0
+    },
+    syncMirrorState(reason) {
+      this.previewMirrored = this.devicePosition === 'front'
+      this.snapshotMirrored = this.previewMirrored
+      this.overlayMirrorX = this.previewMirrored !== this.snapshotMirrored
+      this.emitStatus('mirror:state', { detail: reason })
+    },
+    completeLatencyFrame(payload) {
+      const frameId = Number(payload && payload.frameId ? payload.frameId : 0)
+      if (!Number.isFinite(frameId) || frameId <= 0) return
+      const activeFrameId = Number(this.latencyActiveFrameId || 0)
+      if (activeFrameId > 0 && frameId !== activeFrameId) return
+      if (activeFrameId <= 0 && frameId <= Number(this.latencyLastAckFrameId || 0)) return
+      this.latencyLastAckFrameId = Math.max(Number(this.latencyLastAckFrameId || 0), frameId)
+      if (frameId === activeFrameId) {
+        this.latencyActiveFrameId = 0
+        this.latencyActiveFrameStartedAt = 0
+      }
+      console.log('[LATENCY] source:t5-ack', {
+        frameId,
+        activeFrameId: this.latencyActiveFrameId
+      })
+    },
+    releaseActiveLatencyFrame(source, reason, extra = {}) {
+      const activeFrameId = Number(this.latencyActiveFrameId || 0)
+      if (activeFrameId <= 0) return false
+      this.latencyActiveFrameId = 0
+      this.latencyActiveFrameStartedAt = 0
+      this.latencyDroppedCount += 1
+      console.log('[LATENCY] dropped', {
+        frameId: activeFrameId,
+        source,
+        reason,
+        droppedCount: this.latencyDroppedCount,
+        ...extra
+      })
+      return true
+    },
+    releaseStaleLatencyFrame(source) {
+      const activeFrameId = Number(this.latencyActiveFrameId || 0)
+      if (activeFrameId <= 0) return false
+      const startedAt = Number(this.latencyActiveFrameStartedAt || 0)
+      const ageMs = startedAt > 0 ? Date.now() - startedAt : LATENCY_FRAME_T5_TIMEOUT_MS + 1
+      if (ageMs < LATENCY_FRAME_T5_TIMEOUT_MS) return false
+      return this.releaseActiveLatencyFrame(source, 'previous-frame-t5-timeout-release', {
+        ageMs: Math.max(0, ageMs)
+      })
+    },
+    applyLayout(payload) {
+      const width = Number(payload.viewportWidth)
+      const height = Number(payload.viewportHeight)
+      const wasExpanded = this.isExpanded
+      if (Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0) {
+        this.viewportWidthPx = width
+        this.viewportHeightPx = height
+        this.viewportHeightRpx = Math.max(260, Math.round((height / width) * 750))
+      }
+      this.isExpanded = payload.expanded === true
+      this.hostVisible = payload.reason !== 'hide'
+      console.log('[LIVE-TRAIN-SUB] layout', {
+        reason: payload.reason || '',
+        expanded: this.isExpanded,
+        viewportHeightRpx: this.viewportHeightRpx,
+        pusher: this.pusherLayout,
+        aspect: this.pusherAspect,
+        orientation: this.pusherOrientation
+      })
+      this.emitStatus('shell:layout', { detail: this.isExpanded ? 'expanded' : 'embedded' })
+      if (payload.config && typeof payload.config === 'object') {
+        this.applyShellConfig(payload.config)
+      }
+      if (wasExpanded !== this.isExpanded && this.hostVisible) {
+        this.schedulePreviewRestartForLayout(String(payload.reason || 'layout'))
+      }
+      if (payload.autoStartPreview === true) {
+        this.activateAndStart(`layout:${payload.reason || 'start'}`)
+      }
+    },
+    clearLayoutRestartTimer() {
+      if (this.layoutRestartTimer) {
+        clearTimeout(this.layoutRestartTimer)
+        this.layoutRestartTimer = null
+      }
+    },
+    schedulePreviewRestartForLayout(source) {
+      if (!this.mounted || (!this.previewCalled && !this.previewReady) || this.previewPending) return
+      this.clearLayoutRestartTimer()
+      this.layoutRestartTimer = setTimeout(() => {
+        this.layoutRestartTimer = null
+        this.restartPreviewForLayout(source)
+      }, this.isExpanded ? 380 : 280)
+    },
+    restartPreviewForLayout(source) {
+      if (!this.mounted || !this.hostVisible) return
+      const context = this.ensureContext()
+      if (!context || !context.startPreview) return
+      console.log('[LIVE-TRAIN-SUB] layoutPreviewRestart', { source, expanded: this.isExpanded })
+      this.clearPreviewStartTimer()
+      this.clearPreviewWatchdog()
+      try {
+        if (context.stopPreview) context.stopPreview({})
+      } catch (error) {
+        try { context.stopPreview && context.stopPreview() } catch {}
+      }
+      this.previewPending = false
+      this.previewCalled = false
+      this.previewReady = false
+      this.phase = 'preview-layout-restarting'
+      this.emitStatus('preview:layout-restart', { detail: source })
+      this.scheduleStartPreview(`layout-restart:${source}`, 220)
+    },
+    clearPreviewWatchdog() {
+      if (this.previewWatchdogTimer) {
+        clearTimeout(this.previewWatchdogTimer)
+        this.previewWatchdogTimer = null
+      }
+    },
+    schedulePreviewWatchdog(source) {
+      this.clearPreviewWatchdog()
+      this.previewWatchdogTimer = setTimeout(() => {
+        this.previewWatchdogTimer = null
+        if (!this.previewPending || this.previewReady) return
+        console.log('[LIVE-TRAIN-SUB] startPreview:watchdog', { source, contextRef: this.context === this.$refs?.pusherRef })
+        try {
+          const ref = Array.isArray(this.$refs?.pusherRef) ? this.$refs.pusherRef[0] : this.$refs?.pusherRef
+          if (ref && typeof ref.startPreview === 'function') {
+            ref.startPreview()
+            this.emitStatus('preview:retry-no-callback', { detail: source })
+          }
+        } catch (error) {
+          console.log('[LIVE-TRAIN-SUB] startPreview:watchdog-error', error)
+        }
+      }, 900)
+    },
+    clearPreviewStartTimer() {
+      if (this.previewStartTimer) {
+        clearTimeout(this.previewStartTimer)
+        this.previewStartTimer = null
+      }
+    },
+    scheduleStartPreview(source, delayMs = 220) {
+      if (this.previewPending || (this.previewCalled && !this.contextUnavailable)) return
+      this.pendingStartSource = source
+      if (this.previewStartTimer) return
+      this.previewStartTimer = setTimeout(() => {
+        this.previewStartTimer = null
+        const nextSource = this.pendingStartSource || source
+        this.pendingStartSource = ''
+        this.startPreview(nextSource)
+      }, delayMs)
+    },
+    ensureContext() {
+      if (this.context) return this.context
+      const candidates = [
+        { label: 'no-owner', owner: undefined },
+        { label: 'page-vm', owner: this },
+        { label: 'scope', owner: this.$scope },
+        { label: 'page', owner: this.$page }
+      ].filter((item) => item.label === 'no-owner' || item.owner)
+      for (let index = 0; index < candidates.length; index += 1) {
+        const candidate = candidates[index]
+        try {
+          this.context = candidate.owner
+            ? uni.createLivePusherContext(this.componentId, candidate.owner)
+            : uni.createLivePusherContext(this.componentId)
+          this.contextSource = candidate.label
+          this.contextUnavailable = false
+          this.lastError = ''
+          console.log('[LIVE-TRAIN-SUB] ensureContext', { label: candidate.label, found: !!this.context, hasStartPreview: typeof this.context?.startPreview === 'function' })
+          return this.context
+        } catch (error) {
+          console.log('[LIVE-TRAIN-SUB] ensureContext:attempt-error', { label: candidate.label, message: normalizeMessage(error, 'createLivePusherContext failed') })
+        }
+      }
+      const pusherRef = Array.isArray(this.$refs?.pusherRef) ? this.$refs.pusherRef[0] : this.$refs?.pusherRef
+      console.log('[LIVE-TRAIN-SUB] ensureContext:ref-probe', {
+        found: !!pusherRef,
+        hasStartPreview: typeof pusherRef?.startPreview === 'function',
+        hasSwitchCamera: typeof pusherRef?.switchCamera === 'function',
+        hasStopPreview: typeof pusherRef?.stopPreview === 'function',
+        keys: pusherRef ? Object.keys(pusherRef) : []
+      })
+      if (pusherRef && typeof pusherRef.startPreview === 'function') {
+        this.context = pusherRef
+        this.contextSource = 'ref'
+        this.contextUnavailable = false
+        this.lastError = ''
+        return this.context
+      }
+      this.contextUnavailable = true
+      this.phase = 'preview-context-unavailable'
+      this.emitStatus('preview:context-unavailable', { detail: '等待原生 live-pusher 状态事件' })
+      return null
+    },
+    activateAndStart(source) {
+      console.log('[LIVE-TRAIN-SUB] activateAndStart', { source, mounted: this.mounted, previewPending: this.previewPending, previewCalled: this.previewCalled })
+      this.closedEmitted = false
+      if (!this.hostVisible) {
+        this.pendingStartSource = source
+        this.emitStatus('preview:queued-until-layout', { detail: source })
+        return
+      }
+      if (!this.mounted) {
+        this.mounted = true
+        this.$nextTick(() => this.scheduleStartPreview(source, 260))
+        return
+      }
+      this.scheduleStartPreview(source, 180)
+    },
+    startPreview(source) {
+      console.log('[LIVE-TRAIN-SUB] startPreview:enter', { source, previewPending: this.previewPending, previewCalled: this.previewCalled })
+      if (this.previewPending || (this.previewCalled && !this.contextUnavailable)) return
+      const context = this.ensureContext()
+      if (!context || !context.startPreview) {
+        this.previewPending = false
+        this.previewCalled = !this.contextUnavailable
+        this.phase = this.contextUnavailable ? 'preview-native-wait' : 'preview-context-missing'
+        this.emitStatus(this.phase, { detail: source })
+        return
+      }
+      this.previewPending = true
+      this.phase = 'preview-starting'
+      this.emitStatus('preview:start', { detail: source })
+      this.schedulePreviewWatchdog(source)
+      try {
+        if (this.contextSource === 'ref') {
+          context.startPreview()
+          this.previewCalled = true
+          this.phase = 'preview-called-ref'
+          this.emitStatus('preview:called-ref', { detail: source })
+          return
+        }
+        context.startPreview({
+          success: () => {
+            this.clearPreviewWatchdog()
+            console.log('[LIVE-TRAIN-SUB] startPreview:success')
+            this.previewPending = false
+            this.previewCalled = true
+            this.phase = 'preview-called'
+            this.emitStatus('preview:called', { detail: source })
+          },
+          fail: (error) => {
+            this.clearPreviewWatchdog()
+            console.log('[LIVE-TRAIN-SUB] startPreview:fail', error)
+            this.previewPending = false
+            this.phase = 'preview-failed'
+            this.lastError = normalizeMessage(error, '启动摄像头预览失败')
+            this.emitError(this.lastError, { detail: source })
+          }
+        })
+      } catch (error) {
+        this.clearPreviewWatchdog()
+        console.log('[LIVE-TRAIN-SUB] startPreview:exception', error)
+        this.previewPending = false
+        this.phase = 'preview-exception'
+        this.lastError = normalizeMessage(error, '调用摄像头预览异常')
+        this.emitError(this.lastError, { detail: source })
+      }
+    },
+    handleStateChange(event) {
+      const state = normalizeState(event)
+      this.lastStateMessage = state.message
+      this.phase = state.code === null ? 'preview-state' : `state:${String(state.code)}`
+      if ((state.code === 1007 || state.code === 1008) && !this.previewReady) {
+        this.clearPreviewWatchdog()
+        this.previewReady = true
+        this.previewPending = false
+        this.phase = 'preview-ready'
+        this.startGuidanceTimer()
+        setTimeout(() => {
+          this.scheduleSnapshotLoop('preview-ready')
+        }, 120)
+      }
+      this.emitStatus('statechange', {
+        detail: state.message || String(state.code || ''),
+        stateCode: state.code
+      })
+    },
+    handleError(event) {
+      const state = normalizeState(event)
+      this.lastError = state.message || 'live-pusher error'
+      this.phase = 'preview-error'
+      this.emitError(this.lastError, { stateCode: state.code })
+    },
+    requestExpanded() { this.emitEvent('probe:set-expanded', { expanded: true }) },
+    requestEmbedded() { this.emitEvent('probe:set-expanded', { expanded: false }) },
+    switchCamera() {
+      const context = this.ensureContext()
+      if (!context || !context.switchCamera) return
+      context.switchCamera({
+        success: () => {
+          this.devicePosition = this.devicePosition === 'front' ? 'back' : 'front'
+          this.syncMirrorState('camera:switch')
+          this.emitStatus('camera:switch', { detail: this.devicePosition })
+        },
+        fail: (error) => {
+          this.lastError = normalizeMessage(error, '切换镜头失败')
+          this.emitError(this.lastError)
+        }
+      })
+    },
+    clearGuidanceTimer() {
+      if (this.guidanceTimer) { clearInterval(this.guidanceTimer); this.guidanceTimer = null }
+    },
+    clearSnapshotLoop() {
+      if (this.loopTimer) {
+        clearInterval(this.loopTimer)
+        this.loopTimer = null
+      }
+      this.snapshotPending = false
+    },
+    snapshotOnce(source = 'loop') {
+      const actualSource = source || 'loop'
+      if (this.snapshotPending) return
+      if (!this.previewReady) return
+      if (this.latencyActiveFrameId > 0) {
+        const released = this.releaseStaleLatencyFrame(actualSource)
+        if (!released) {
+          return
+        }
+      }
+      const context = this.ensureContext()
+      if (!context || !context.snapshot) {
+        return
+      }
+      this.snapshotPending = true
+      const frameId = this.latencyFrameSeq + 1
+      this.latencyFrameSeq = frameId
+      this.latencyActiveFrameId = frameId
+      const t0 = Date.now()
+      this.latencyActiveFrameStartedAt = t0
+      console.log('[LATENCY] t0:snapshot-request', {
+        frameId,
+        source: actualSource
+      })
+      let settled = false
+      const done = () => {
+        settled = true
+        this.snapshotPending = false
+      }
+      const timer = setTimeout(() => {
+        if (settled) return
+        done()
+        if (this.latencyActiveFrameId === frameId) {
+          this.latencyActiveFrameId = 0
+          this.latencyActiveFrameStartedAt = 0
+        }
+        console.log('[LATENCY] dropped', {
+          frameId,
+          source: actualSource,
+          reason: 'snapshot-timeout'
+        })
+      }, 900)
+      try {
+        context.snapshot({
+          success: (result) => {
+            if (settled) return
+            clearTimeout(timer)
+            done()
+            const tempImagePath = String(result && result.tempImagePath ? result.tempImagePath : '').trim()
+            if (!tempImagePath) {
+              if (this.latencyActiveFrameId === frameId) {
+                this.latencyActiveFrameId = 0
+                this.latencyActiveFrameStartedAt = 0
+              }
+              console.log('[LATENCY] dropped', {
+                frameId,
+                source: actualSource,
+                reason: 'snapshot-empty-path'
+              })
+              return
+            }
+            this.snapshotCount += 1
+            const t1 = Date.now()
+            this.lastSnapshotAtMs = t1
+            console.log('[LATENCY] t1:snapshot-path', {
+              frameId,
+              source: actualSource,
+              dt: Math.max(0, t1 - t0)
+            })
+            this.emitSnapshot(tempImagePath, this.lastSnapshotAtMs, frameId, t0, t1)
+          },
+          fail: () => {
+            if (settled) return
+            clearTimeout(timer)
+            done()
+            if (this.latencyActiveFrameId === frameId) {
+              this.latencyActiveFrameId = 0
+              this.latencyActiveFrameStartedAt = 0
+            }
+            console.log('[LATENCY] dropped', {
+              frameId,
+              source: actualSource,
+              reason: 'snapshot-fail'
+            })
+          }
+        })
+      } catch {
+        clearTimeout(timer)
+        done()
+        if (this.latencyActiveFrameId === frameId) {
+          this.latencyActiveFrameId = 0
+          this.latencyActiveFrameStartedAt = 0
+        }
+        console.log('[LATENCY] dropped', {
+          frameId,
+          source: actualSource,
+          reason: 'snapshot-exception'
+        })
+      }
+    },
+    scheduleSnapshotLoop(source = 'preview-ready') {
+      this.clearSnapshotLoop()
+      if (!this.previewReady || !this.hostVisible) return
+      const sinceLastSnapshotMs = this.lastSnapshotAtMs > 0 ? Date.now() - this.lastSnapshotAtMs : Number.POSITIVE_INFINITY
+      if (sinceLastSnapshotMs >= 120) {
+        this.snapshotOnce(`${source}#1`)
+      }
+      this.loopTimer = setInterval(() => this.snapshotOnce('loop'), this.snapshotIntervalMs)
+    },
+    startGuidanceTimer() {
+      this.clearGuidanceTimer()
+      this.elapsedSeconds = 0
+      this.activeTargetIndex = 0
+      this.guidanceTimer = setInterval(() => {
+        this.elapsedSeconds += 1
+        if (this.targets.length > 1) this.activeTargetIndex = Math.floor(this.elapsedSeconds / 2) % this.targets.length
+      }, 1000)
+    },
+    stopPreview() {
+      this.clearLayoutRestartTimer()
+      this.clearPreviewStartTimer()
+      this.clearPreviewWatchdog()
+      this.clearGuidanceTimer()
+      this.clearSnapshotLoop()
+      if (this.context && this.context.stopPreview) {
+        try { this.context.stopPreview({}) } catch {}
+      }
+      this.mounted = false
+      this.previewPending = false
+      this.previewCalled = false
+      this.previewReady = false
+      this.contextUnavailable = false
+      this.contextSource = ''
+      this.hostVisible = false
+      this.pendingStartSource = ''
+      this.latencyActiveFrameId = 0
+      this.latencyActiveFrameStartedAt = 0
+      this.latencyLastAckFrameId = 0
+      this.phase = 'stopped'
+    },
+    finishByUser() { this.finishTraining('user-close') },
+    finishTraining(detail = 'user-close') {
+      const closeDetail = typeof detail === 'string' ? detail : 'user-close'
+      this.emitClosed(closeDetail)
+      this.stopPreview()
+    }
+  }
+}
+</script>
+
+<style src="./preview-sub.css"></style>

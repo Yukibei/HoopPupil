@@ -1,0 +1,11 @@
+.git
+.env*
+!.env.production
+node_modules
+dist
+logs
+tests
+eval
+private_assets
+*.zip
+

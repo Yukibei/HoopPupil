@@ -1,0 +1,198 @@
+.pose-analyze-page {
+  --pose-video-panel-height: 482px;
+  --pose-video-scrollbar-thumb: rgba(148, 163, 184, 0.28);
+}
+
+.pose-analyze-page .enhance-row--video-evidence {
+  --pose-panel-min-height: var(--pose-video-panel-height);
+}
+
+.pose-analyze-page .video-posture-slot,
+.pose-analyze-page .video-motion-slot {
+  display: flex;
+}
+
+.pose-analyze-page .video-posture-slot > *,
+.pose-analyze-page .video-motion-slot > * {
+  width: 100%;
+  height: var(--pose-video-panel-height);
+  min-height: var(--pose-video-panel-height);
+  max-height: var(--pose-video-panel-height);
+}
+
+.pose-analyze-page .result-area--video .video-judge-slot .joint-panel,
+.pose-analyze-page .video-motion-slot .joint-overview {
+  height: var(--pose-video-panel-height);
+  min-height: var(--pose-video-panel-height);
+  max-height: var(--pose-video-panel-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pose-video-scrollbar-thumb) transparent;
+}
+
+.pose-analyze-page .result-area--video .video-judge-slot .joint-panel::-webkit-scrollbar,
+.pose-analyze-page .video-motion-slot .joint-overview::-webkit-scrollbar {
+  width: 6px;
+}
+
+.pose-analyze-page .result-area--video .video-judge-slot .joint-panel::-webkit-scrollbar-thumb,
+.pose-analyze-page .video-motion-slot .joint-overview::-webkit-scrollbar-thumb {
+  background: var(--pose-video-scrollbar-thumb);
+  border-radius: 999px;
+}
+
+.pose-analyze-page .result-area--video .video-judge-slot .joint-panel::-webkit-scrollbar-track,
+.pose-analyze-page .video-motion-slot .joint-overview::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pose-analyze-page .result-area--video .video-judge-slot {
+  width: 100%;
+}
+
+.pose-analyze-page .result-area--video .video-judge-slot .joint-panel__candidates {
+  align-content: start;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__main {
+  gap: 14px;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__card--canvas {
+  max-width: 216px;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__canvas {
+  height: 194px;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__summary-grid {
+  gap: 8px;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__summary-card,
+.pose-analyze-page .result-area--video .video-judge-slot .joint-panel__candidate {
+  min-height: 92px;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__timeline {
+  min-height: 126px;
+}
+
+.pose-analyze-page .video-motion-slot .joint-overview__tick {
+  height: 112px;
+}
+
+html.dark .pose-analyze-page,
+html.theme-dark .pose-analyze-page {
+  --pose-video-scrollbar-thumb: rgba(248, 113, 113, 0.34);
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel,
+html.dark .pose-analyze-page .video-motion-slot .joint-overview,
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview {
+  background: linear-gradient(165deg, rgba(10, 11, 14, 0.98), rgba(25, 16, 19, 0.95)) !important;
+  border-color: rgba(248, 113, 113, 0.18) !important;
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel :is(.joint-panel__title, .joint-panel__candidate-name, .joint-panel__candidate-score),
+html.dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__title, .joint-overview__summary-value, .joint-overview__zone-head, .joint-overview__focus, .joint-overview__legend-item),
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel :is(.joint-panel__title, .joint-panel__candidate-name, .joint-panel__candidate-score),
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__title, .joint-overview__summary-value, .joint-overview__zone-head, .joint-overview__focus, .joint-overview__legend-item) {
+  color: #fff7f7 !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel :is(.joint-panel__subtitle, .joint-panel__reason, .joint-panel__note),
+html.dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__subtitle, .joint-overview__label, .joint-overview__caption, .joint-overview__summary-label, .joint-overview__summary-note, .joint-overview__tick-time, .joint-overview__tick-phase, .joint-overview__timeline-empty, .joint-overview__phase-chip, .joint-overview__chip),
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel :is(.joint-panel__subtitle, .joint-panel__reason, .joint-panel__note),
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__subtitle, .joint-overview__label, .joint-overview__caption, .joint-overview__summary-label, .joint-overview__summary-note, .joint-overview__tick-time, .joint-overview__tick-phase, .joint-overview__timeline-empty, .joint-overview__phase-chip, .joint-overview__chip) {
+  color: rgba(255, 228, 230, 0.82) !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__badge,
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__badge {
+  color: #ffe4e6 !important;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.42), rgba(91, 18, 18, 0.24)) !important;
+  border-color: rgba(248, 113, 113, 0.26) !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__badge.is-offline,
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__badge.is-offline {
+  color: rgba(255, 241, 242, 0.8) !important;
+  background: rgba(71, 85, 105, 0.3) !important;
+  border-color: rgba(148, 163, 184, 0.26) !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__candidate,
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__candidate {
+  background: linear-gradient(155deg, rgba(24, 16, 19, 0.94), rgba(13, 14, 18, 0.92)) !important;
+  border-color: rgba(248, 113, 113, 0.12) !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__candidate.is-active,
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel .joint-panel__candidate.is-active {
+  border-color: rgba(248, 113, 113, 0.26) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 14px 28px rgba(127, 29, 29, 0.22) !important;
+}
+
+html.dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel :is(.joint-panel__reason, .joint-panel__note),
+html.theme-dark .pose-analyze-page .result-area--video .video-judge-slot .joint-panel :is(.joint-panel__reason, .joint-panel__note) {
+  background: rgba(127, 29, 29, 0.16) !important;
+  border-color: rgba(248, 113, 113, 0.18) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__card, .joint-overview__summary-card, .joint-overview__chip, .joint-overview__phase-chip, .joint-overview__legend-item),
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__card, .joint-overview__summary-card, .joint-overview__chip, .joint-overview__phase-chip, .joint-overview__legend-item) {
+  background: linear-gradient(160deg, rgba(21, 14, 17, 0.9), rgba(16, 16, 20, 0.92)) !important;
+  border-color: rgba(248, 113, 113, 0.14) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__canvas,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__canvas {
+  background: linear-gradient(180deg, rgba(17, 10, 13, 0.98), rgba(10, 11, 14, 0.98)) !important;
+  border-color: rgba(248, 113, 113, 0.22) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__zone-track, .joint-overview__tick),
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview :is(.joint-overview__zone-track, .joint-overview__tick) {
+  background: rgba(69, 22, 29, 0.54) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick:hover,
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick.is-active,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick:hover,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick.is-active {
+  box-shadow: 0 12px 24px rgba(127, 29, 29, 0.26) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__zone-fill,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__zone-fill {
+  background: linear-gradient(90deg, rgba(251, 113, 133, 0.56), rgba(220, 38, 38, 0.88)) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__zone-fill.is-active,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__zone-fill.is-active {
+  background: linear-gradient(90deg, rgba(253, 164, 175, 0.82), rgba(239, 68, 68, 1)) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick-fill.is-load,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick-fill.is-load {
+  background: linear-gradient(180deg, rgba(251, 113, 133, 0.76), rgba(220, 38, 38, 0.94)) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick-fill.is-release,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick-fill.is-release {
+  background: linear-gradient(180deg, rgba(251, 146, 60, 0.78), rgba(234, 88, 12, 0.96)) !important;
+}
+
+html.dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick-fill.is-finish,
+html.theme-dark .pose-analyze-page .video-motion-slot .joint-overview .joint-overview__tick-fill.is-finish {
+  background: linear-gradient(180deg, rgba(253, 186, 116, 0.8), rgba(244, 63, 94, 0.98)) !important;
+}

@@ -1,0 +1,248 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+// ============================================================
+// 赛事资讯首页 — stitch sports_news_feed 风格
+//
+// 页面级样式：Glassmorphism Nav + Category Chips + News Feed Cards
+// Featured Card / Discussion List 样式已移入子组件
+// ============================================================
+
+// --- 页面根 ---
+
+.news-page {
+  --page-accent: #3251c5;
+  --page-accent-dim: #2344b9;
+  --page-accent-glow: rgba(50, 81, 197, 0.2);
+  --page-surface: #f5f6f7;
+  --page-surface-low: #eff1f2;
+  --page-surface-high: #e0e3e4;
+  --page-on-surface: #2c2f30;
+  --page-on-surface-variant: #595c5d;
+  --page-outline: #757778;
+  --page-error: #b41340;
+
+  min-height: 100vh;
+  padding-top: calc(126rpx + var(--app-safe-top-space, 0px) + var(--app-brand-header-flow-offset, 0px));
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+  background: var(--page-surface);
+  font-family: var(--app-body-font, 'PingFang SC', 'Manrope', sans-serif);
+  color: var(--page-on-surface);
+}
+
+.news-page :deep(.app-page-header) {
+  background: rgba(245, 246, 247, 0.86);
+  box-shadow: 0 16rpx 34rpx rgba(15, 23, 42, 0.05);
+}
+
+/* #ifdef APP-PLUS */
+.news-page {
+  padding-top: 0;
+}
+
+.news-page :deep(.app-page-header--app) {
+  padding-top: calc(var(--app-page-safe-top-space, var(--app-safe-top-space, 0px)) - 6rpx);
+  background: rgba(245, 246, 247, 0.94);
+}
+
+.news-page :deep(.app-page-header--app::before) {
+  display: block;
+}
+
+.news-page :deep(.app-page-header--app .app-page-header__brand) {
+  transform: translate(-4rpx, -8rpx);
+}
+
+.news-page :deep(.app-page-header--app .app-page-header__right) {
+  transform: translate(-8rpx, -10rpx);
+}
+/* #endif */
+
+.news-topbar__search-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  border: 2rpx solid rgba(50, 81, 197, 0.14);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10rpx 24rpx rgba(15, 23, 42, 0.06);
+  @include ios.press-feedback();
+}
+
+.news-topbar__search-icon {
+  width: 36rpx;
+  height: 36rpx;
+  color: var(--page-accent);
+}
+
+// --- 内容体 ---
+
+.news-body {
+  padding: 24rpx 28rpx 0;
+}
+
+.news-body__state {
+  margin-top: 20rpx;
+}
+
+// --- Category Chips ---
+
+.news-chips {
+  margin-bottom: 32rpx;
+}
+
+.news-chips__track {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10rpx;
+  padding: 10rpx;
+  border-radius: 30rpx;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(239, 241, 242, 0.94) 100%);
+  box-shadow: inset 0 0 0 2rpx rgba(50, 81, 197, 0.05);
+}
+
+.news-chips__item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18rpx 8rpx;
+  border-radius: 22rpx;
+  background: transparent;
+  transition: all 200ms ease;
+  @include ios.press-feedback();
+}
+
+.news-chips__item--active {
+  background: linear-gradient(180deg, #3251c5 0%, #2344b9 100%);
+  box-shadow: 0 14rpx 28rpx rgba(50, 81, 197, 0.2);
+}
+
+.news-chips__item-text {
+  display: block;
+  text-align: center;
+  font-size: 19rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  line-height: 1.2;
+  color: var(--page-on-surface-variant);
+}
+
+.news-chips__item--active .news-chips__item-text {
+  color: #ffffff;
+}
+
+// --- Section Header ---
+
+.news-section {
+  margin-bottom: 36rpx;
+}
+
+.news-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.news-section__label {
+  font-family: var(--app-display-font, 'Space Grotesk', 'PingFang SC', sans-serif);
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--page-outline);
+}
+
+// --- News Feed Cards ---
+
+.news-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.news-card {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx;
+  border-radius: 32rpx;
+  background: #ffffff;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+  @include ios.press-feedback();
+}
+
+.news-card:active {
+  transform: scale(1.012);
+}
+
+.news-card__thumb-wrap {
+  flex-shrink: 0;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 28rpx;
+  overflow: hidden;
+}
+
+.news-card__thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.news-card__thumb--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(50, 81, 197, 0.06), rgba(121, 223, 255, 0.08));
+
+  svg {
+    width: 56rpx;
+    height: 56rpx;
+    color: rgba(50, 81, 197, 0.2);
+  }
+}
+
+.news-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6rpx 0;
+}
+
+.news-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--app-display-font, 'Space Grotesk', 'PingFang SC', sans-serif);
+  font-size: 28rpx;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--page-on-surface);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.news-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.news-card__source {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: var(--page-accent-dim);
+}
+
+.news-card__time {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: var(--page-outline);
+}

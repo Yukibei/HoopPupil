@@ -1,0 +1,231 @@
+.results-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.results-scroll {
+  position: absolute;
+  inset: 0;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  padding: 2px 2px 0 0;
+}
+
+/* 空状态：在方框中央居中显示 */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+}
+
+.empty-state :deep(.el-empty__description) {
+  color: var(--bs-text-tertiary);
+}
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start;
+  gap: 16px 20px;
+  padding: 4px 4px 0 0;
+}
+
+/* 卡片：左图右文，底部操作按钮 */
+.result-card {
+  position: relative;
+  align-self: start;
+  border: 1px solid var(--bs-border);
+  border-radius: var(--bs-radius-card);
+  overflow: hidden;
+  transition: all var(--bs-transition-base);
+  background: var(--bs-bg-dark);
+  display: flex;
+  flex-direction: column;
+}
+
+.result-card:hover {
+  border-color: color-mix(in srgb, var(--bs-primary) 40%, transparent);
+  box-shadow: var(--bs-shadow-md);
+  transform: translateY(-2px);
+  z-index: 5;
+}
+
+.result-main {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+/* 图片区域：固定宽度，信息区优先获得空间 */
+.result-img-wrap {
+  position: relative;
+  width: 140px;
+  flex-shrink: 0;
+  height: 170px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.result-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 1px solid var(--bs-border, #30363d);
+  border-radius: var(--bs-radius-button);
+  box-sizing: border-box;
+}
+
+.result-img :deep(.el-image__inner),
+.result-img :deep(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-error {
+  width: 100%;
+  height: 100%;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--bs-text-tertiary);
+  gap: var(--bs-spacing-xs);
+  font-size: var(--bs-font-sm);
+}
+
+/* 角标：卡片右上角，蓝色 */
+.rank-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 10;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3b82f6, #60a5fa);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(59, 130, 246, 0.4);
+}
+
+.result-info {
+  flex: 1;
+  padding: 12px 12px 12px 10px;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.result-confidence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  flex-shrink: 0;
+}
+
+.confidence-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--bs-text-tertiary);
+  letter-spacing: 0.04em;
+}
+
+.info-inline {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  font-size: var(--bs-font-sm);
+  width: 100%;
+  align-items: center;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.info-label {
+  color: var(--bs-text-tertiary);
+  font-weight: 500;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.info-value {
+  color: var(--bs-text-primary);
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.info-value .score-tag {
+  margin: 0;
+}
+
+.result-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--bs-border);
+  flex-shrink: 0;
+}
+
+.result-actions .el-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 14px;
+  font-size: 13px;
+  border-radius: var(--bs-radius-button);
+  margin: 0;
+}
+
+.result-action-btn {
+  min-height: 36px !important;
+  font-size: 12.5px !important;
+  min-width: 0 !important;
+  padding: 0 14px !important;
+}
+
+/* 历史记录 */
+.history-section {
+  margin-top: 24px;
+}

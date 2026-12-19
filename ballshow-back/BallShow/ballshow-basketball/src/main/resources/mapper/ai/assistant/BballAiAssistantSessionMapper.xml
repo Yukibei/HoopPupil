@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.ai.assistant.mapper.BballAiAssistantSessionMapper">
+
+    <resultMap id="AssistantSessionResult" type="hoop.ballshow.ai.assistant.domain.BballAiAssistantSession">
+        <result property="sessionId" column="session_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="assistantCode" column="assistant_code"/>
+        <result property="title" column="title"/>
+        <result property="lastMessagePreview" column="last_message_preview"/>
+        <result property="lastMessageTime" column="last_message_time"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectLatestSessionByUserId" resultMap="AssistantSessionResult">
+        select session_id, user_id, assistant_code, title, last_message_preview, last_message_time, status, create_time, update_time
+        from bball_ai_assistant_session
+        where user_id = #{userId}
+        order by last_message_time desc, update_time desc, session_id desc
+        limit 1
+    </select>
+
+    <select id="selectSessionById" resultMap="AssistantSessionResult">
+        select session_id, user_id, assistant_code, title, last_message_preview, last_message_time, status, create_time, update_time
+        from bball_ai_assistant_session
+        where session_id = #{sessionId}
+        limit 1
+    </select>
+
+    <select id="selectSessionHistoryByUserId" resultMap="AssistantSessionResult">
+        select session_id, user_id, assistant_code, title, last_message_preview, last_message_time, status, create_time, update_time
+        from bball_ai_assistant_session
+        where user_id = #{userId}
+        order by last_message_time desc, update_time desc, session_id desc
+        limit 20
+    </select>
+
+    <insert id="insertSession" parameterType="hoop.ballshow.ai.assistant.domain.BballAiAssistantSession"
+            useGeneratedKeys="true" keyProperty="sessionId">
+        insert into bball_ai_assistant_session
+        (user_id, assistant_code, title, last_message_preview, last_message_time, status, create_time, update_time)
+        values
+        (#{userId}, #{assistantCode}, #{title}, #{lastMessagePreview}, #{lastMessageTime}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateSession" parameterType="hoop.ballshow.ai.assistant.domain.BballAiAssistantSession">
+        update bball_ai_assistant_session
+        set assistant_code = #{assistantCode},
+            title = #{title},
+            last_message_preview = #{lastMessagePreview},
+            last_message_time = #{lastMessageTime},
+            status = #{status},
+            update_time = #{updateTime}
+        where session_id = #{sessionId}
+    </update>
+
+    <delete id="deleteSessionByIdAndUserId">
+        delete from bball_ai_assistant_session
+        where session_id = #{sessionId}
+          and user_id = #{userId}
+    </delete>
+
+</mapper>

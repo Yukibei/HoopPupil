@@ -1,0 +1,13 @@
+.arcade-court { min-height: 0; position: relative; overflow: hidden; background: #c1d9e7 url("/球场背景/back.jpg") center 24% / cover no-repeat; }
+.arcade-scene { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.arcade-scene > [aria-hidden="true"] { pointer-events: none; }
+.arcade-board, .arcade-rim, .arcade-net { transform-box: fill-box; }
+.arcade-board { transform-origin: center bottom; }
+.arcade-rim { transform-origin: right center; }
+.arcade-net { transform-origin: center top; }
+.arcade-hud { position: absolute; z-index: 1; inset: 12px 0 auto; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.arcade-message { max-width: 90%; margin: 0; color: #172339; font-size: 13px; font-weight: 650; text-align: center; text-shadow: 0 1px 5px white; }
+.arcade-ball { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab; outline: none; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.arcade-ball--held { cursor: grabbing; }
+.arcade-ball:focus-visible { outline: 2px solid #1f65d6; outline-offset: -6px; }
+.arcade-ball canvas { display: block; pointer-events: none; }

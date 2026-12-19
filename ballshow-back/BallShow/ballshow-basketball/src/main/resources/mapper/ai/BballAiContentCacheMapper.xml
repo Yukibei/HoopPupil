@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.ai.cache.mapper.BballAiContentCacheMapper">
+
+    <resultMap id="BballAiContentCacheResult" type="BballAiContentCache">
+        <result property="cacheId" column="cache_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="contentType" column="content_type"/>
+        <result property="bizKey" column="biz_key"/>
+        <result property="matchGroup" column="match_group"/>
+        <result property="promptText" column="prompt_text"/>
+        <result property="promptKeywords" column="prompt_keywords"/>
+        <result property="sourceRecordId" column="source_record_id"/>
+        <result property="contentData" column="content_data"/>
+        <result property="hitCount" column="hit_count"/>
+        <result property="lastHitTime" column="last_hit_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectAiContentCacheVo">
+        select cache_id, user_id, content_type, biz_key, match_group, prompt_text, prompt_keywords,
+               source_record_id, content_data, hit_count, last_hit_time, expire_time,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_ai_content_cache
+    </sql>
+
+    <select id="selectByCacheId" parameterType="Long" resultMap="BballAiContentCacheResult">
+        <include refid="selectAiContentCacheVo"/>
+        where cache_id = #{cacheId}
+    </select>
+
+    <select id="selectBballAiContentCacheList" parameterType="BballAiContentCache" resultMap="BballAiContentCacheResult">
+        <include refid="selectAiContentCacheVo"/>
+        <where>
+            <if test="userId != null">and user_id = #{userId}</if>
+            <if test="contentType != null and contentType != ''">and content_type = #{contentType}</if>
+            <if test="bizKey != null and bizKey != ''">and biz_key = #{bizKey}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectActiveByBizKey" resultMap="BballAiContentCacheResult">
+        <include refid="selectAiContentCacheVo"/>
+        where user_id = #{userId}
+          and content_type = #{contentType}
+          and biz_key = #{bizKey}
+          and expire_time &gt; #{now}
+          and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectSimilarityCandidates" resultMap="BballAiContentCacheResult">
+        <include refid="selectAiContentCacheVo"/>
+        where user_id = #{userId}
+          and content_type = #{contentType}
+          and expire_time &gt; #{now}
+          and del_flag = '0'
+          <if test="matchGroup != null and matchGroup != ''">
+              and match_group = #{matchGroup}
+          </if>
+        order by create_time desc
+        limit #{limit}
+    </select>
+
+    <insert id="insertBballAiContentCache" parameterType="BballAiContentCache" useGeneratedKeys="true" keyProperty="cacheId">
+        insert into bball_ai_content_cache
+        (user_id, content_type, biz_key, match_group, prompt_text, prompt_keywords,
+         source_record_id, content_data, hit_count, expire_time, del_flag, create_by, create_time)
+        values
+        (#{userId}, #{contentType}, #{bizKey}, #{matchGroup}, #{promptText}, #{promptKeywords},
+         #{sourceRecordId}, #{contentData}, #{hitCount}, #{expireTime}, #{delFlag}, #{createBy}, #{createTime})
+    </insert>
+
+    <update id="updateBballAiContentCache" parameterType="BballAiContentCache">
+        update bball_ai_content_cache
+        <trim prefix="set" suffixOverrides=",">
+            <if test="matchGroup != null">match_group = #{matchGroup},</if>
+            <if test="promptText != null">prompt_text = #{promptText},</if>
+            <if test="promptKeywords != null">prompt_keywords = #{promptKeywords},</if>
+            <if test="sourceRecordId != null">source_record_id = #{sourceRecordId},</if>
+            <if test="contentData != null">content_data = #{contentData},</if>
+            <if test="expireTime != null">expire_time = #{expireTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where cache_id = #{cacheId}
+    </update>
+
+    <update id="incrementHitCount">
+        update bball_ai_content_cache
+        set hit_count = hit_count + 1,
+            last_hit_time = #{hitTime}
+        where cache_id = #{cacheId}
+          and del_flag = '0'
+    </update>
+
+    <update id="deleteBballAiContentCacheByCacheIds" parameterType="Long">
+        update bball_ai_content_cache
+        set del_flag = '2'
+        where cache_id in
+        <foreach item="cacheId" collection="array" open="(" separator="," close=")">
+            #{cacheId}
+        </foreach>
+    </update>
+
+    <update id="markExpiredDeleted">
+        update bball_ai_content_cache
+        set del_flag = '2',
+            update_by = #{updateBy},
+            update_time = #{now}
+        where expire_time &lt;= #{now}
+          and del_flag = '0'
+    </update>
+</mapper>

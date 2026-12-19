@@ -1,0 +1,46 @@
+.workspace-shell--analysis .app-main .analysis-theme-page {
+  --analysis-surface: #fff;
+  --analysis-soft: #f0f8fc;
+  --analysis-line: #e6eef4;
+  --analysis-ink: #171b20;
+  --analysis-muted: #6b6c72;
+  --analysis-blue: #0179da;
+  --analysis-shadow: 0 .25rem 1.5rem rgba(21,71,110,.045);
+  --bs-bg: #f0f8fc; --bs-bg-darkest: #f0f8fc; --bs-bg-darker: #eef6fc;
+  --bs-bg-dark: #fff; --bs-bg-dark-hover: #f0f8fc; --bs-bg-card: #fff;
+  --bs-text-primary: #171b20; --bs-text-secondary: #6b6c72; --bs-text-tertiary: #85929e;
+  --bs-primary: #0179da; --bs-primary-light: #3ea2e8; --bs-primary-dark: #055897; --bs-primary-rgb: 1,121,218;
+  --bs-accent: #3ea2e8; --bs-accent-gold: #d2e659; --bs-info: #3ea2e8; --bs-border: #e6eef4;
+  --bs-radius-card: 1.5rem; --bs-radius-button: .875rem; --bs-shadow-md: var(--analysis-shadow); --bs-shadow-glow-primary: var(--analysis-shadow);
+  --el-color-primary: #0179da; --el-color-primary-light-3: #3ea2e8; --el-color-primary-light-5: #8ac6f0;
+  --el-color-primary-light-7: #c4e3f8; --el-color-primary-light-8: #d8ecfa; --el-color-primary-light-9: #eef6fc;
+  --el-color-primary-dark-2: #055897; --el-bg-color: #fff; --el-bg-color-overlay: #fff; --el-fill-color-blank: #fff;
+  --el-fill-color-light: #f0f8fc; --el-fill-color: #eef6fc; --el-text-color-primary: #171b20;
+  --el-text-color-regular: #6b6c72; --el-text-color-secondary: #85929e; --el-text-color-placeholder: #85929e;
+  --el-border-color: #e6eef4; --el-border-color-light: #e6eef4; --el-border-color-lighter: #edf3f7;
+  --el-mask-color: rgb(255 255 255 / .88);
+  --pose-surface: #fff; --pose-surface-soft: #fff; --pose-border: #e6eef4; --pose-text-main: #171b20; --pose-text-sub: #6b6c72;
+  --pose-accent: #0179da; --pose-accent-soft: #eef6fc; --pose-header-bg: #f0f8fc; --pose-row-alt: #fbfdff; --pose-row-hover: #eef6fc;
+  --pose-hover-border: #c4e3f8; --pose-hover-shadow: var(--analysis-shadow); --pose-history-card-margin-top: 0;
+  --report-accent: #0179da; --report-accent-strong: #3ea2e8; --report-surface-tint: #fff;
+  --report-title-color: #0f172a; --report-title-shine: #fff;
+  --pose-page-btn-bg: #f0f8fc; --pose-page-btn-hover: #e3f0f9; --pose-page-btn-border: #e6eef4; --pose-page-btn-text: #6b6c72;
+  color-scheme: light; color: var(--analysis-ink); background: transparent !important;
+  width: 100%; max-width: 90rem; min-width: 0; min-height: 0; margin: 0 auto; padding: 0; border-radius: 0;
+}
+.workspace-shell--analysis .app-main .analysis-theme-page::before { display: none; }
+.workspace-shell--analysis .app-main .analysis-theme-page .page-title { --stats-title-color: #0f172a; --stats-title-shine: #fff; }
+.workspace-shell--analysis .app-main .analysis-theme-page .page-subtitle { color: #6b6c72; }
+.workspace-shell--analysis .analysis-theme-page > .feature-page-header,
+.workspace-shell--analysis .analysis-theme-page > .page-header,
+.workspace-shell--analysis .analysis-theme-page .report-header { margin: 0 0 1.5rem; padding: .25rem 0 .5rem; }
+.workspace-shell--analysis .analysis-theme-page .page-subtitle,
+.workspace-shell--analysis .analysis-theme-page .page-desc,
+.workspace-shell--analysis .analysis-theme-page .stgcn-header__desc { color: #6b6c72; font-size: .8125rem; font-weight: 400; line-height: 1.7; }
+.workspace-shell--analysis .analysis-theme-page > .analysis-intro { margin-bottom: 1.5rem; }
+.workspace-shell--analysis .analysis-theme-page .feature-content { gap: 1.125rem; min-width: 0; }
+.workspace-shell--analysis .analysis-theme-page .el-empty__description p { color: #6b6c72; font-size: .75rem; line-height: 1.8; text-align: center; }
+.workspace-shell--analysis .analysis-theme-page .el-empty__image { opacity: .75; }
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell--analysis .analysis-theme-page *, .workspace-shell--analysis .analysis-theme-page *::before, .workspace-shell--analysis .analysis-theme-page *::after { animation: none !important; transition: none !important; }
+}

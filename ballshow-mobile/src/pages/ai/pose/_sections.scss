@@ -1,0 +1,92 @@
+@use '../../_components/mobile-ios.scss' as ios;
+
+.pose-quick-actions,
+.pose-quick-action,
+.pose-quick-action__icon-shell {
+  display: flex;
+}
+
+.pose-quick-action,
+.pose-quick-action__icon-shell {
+  align-items: center;
+}
+
+.pose-quick-action__label,
+.pose-quick-action__desc {
+  display: block;
+}
+
+.pose-quick-action {
+  position: relative;
+  overflow: hidden;
+}
+
+.pose-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+
+.pose-quick-actions--compact .pose-quick-action {
+  min-height: 148rpx;
+}
+
+.pose-quick-actions--compact .pose-quick-action:nth-child(3) {
+  grid-column: 1 / -1;
+}
+
+.pose-quick-action {
+  @include ios.press-feedback();
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  min-height: 168rpx;
+  padding: 22rpx 16rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.82);
+  border: 2rpx solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 16rpx 34rpx rgba(0, 47, 167, 0.07);
+  text-align: center;
+}
+
+.pose-quick-action__icon-shell {
+  justify-content: center;
+  width: 72rpx;
+  height: 72rpx;
+  margin: 0 auto;
+  border-radius: 24rpx;
+  background: rgba(37, 99, 235, 0.12);
+  box-shadow: none;
+  color: #2453ff;
+}
+
+.pose-quick-action__icon {
+  font-size: 32rpx;
+}
+
+.pose-quick-action:nth-child(1) .pose-quick-action__icon-shell {
+  background: rgba(37, 99, 235, 0.12);
+  color: #2453ff;
+}
+
+.pose-quick-action:nth-child(2) .pose-quick-action__icon-shell {
+  background: rgba(56, 189, 248, 0.14);
+  color: #1d4ed8;
+}
+
+.pose-quick-action__label {
+  font-size: 20rpx;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.pose-quick-action__desc {
+  font-size: 18rpx;
+  line-height: 1.55;
+  color: #64748b;
+  text-align: center;
+}

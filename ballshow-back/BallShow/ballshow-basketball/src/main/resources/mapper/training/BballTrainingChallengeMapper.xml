@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.training.mapper.BballTrainingChallengeMapper">
+
+    <resultMap type="BballTrainingChallenge" id="BballTrainingChallengeResult">
+        <result property="challengeId"         column="challenge_id"          />
+        <result property="challengerId"        column="challenger_id"         />
+        <result property="challengedId"        column="challenged_id"         />
+        <result property="mode"                column="mode"                  />
+        <result property="difficulty"          column="difficulty"            />
+        <result property="challengerScore"     column="challenger_score"      />
+        <result property="challengerAccuracy"  column="challenger_accuracy"   />
+        <result property="challengerMaxCombo"  column="challenger_max_combo"  />
+        <result property="challengerRecordId"  column="challenger_record_id"  />
+        <result property="challengedScore"     column="challenged_score"      />
+        <result property="challengedAccuracy"  column="challenged_accuracy"   />
+        <result property="challengedMaxCombo"  column="challenged_max_combo"  />
+        <result property="challengedRecordId"  column="challenged_record_id"  />
+        <result property="winnerId"            column="winner_id"             />
+        <result property="status"              column="status"                />
+        <result property="expiresAt"           column="expires_at"            />
+        <result property="completedAt"         column="completed_at"          />
+        <result property="delFlag"             column="del_flag"              />
+        <result property="createBy"            column="create_by"             />
+        <result property="createTime"          column="create_time"           />
+        <result property="updateBy"            column="update_by"             />
+        <result property="updateTime"          column="update_time"           />
+        <result property="remark"              column="remark"                />
+    </resultMap>
+
+    <resultMap type="hoop.ballshow.training.vo.ChallengeVO" id="ChallengeVOResult">
+        <result property="challengeId"         column="challenge_id"          />
+        <result property="mode"                column="mode"                  />
+        <result property="difficulty"          column="difficulty"            />
+        <result property="status"              column="status"                />
+        <result property="winnerId"            column="winner_id"             />
+        <result property="expiresAt"           column="expires_at"            />
+        <result property="completedAt"         column="completed_at"          />
+        <result property="createTime"          column="create_time"           />
+        <result property="challengerId"        column="challenger_id"         />
+        <result property="challengerName"      column="challenger_name"       />
+        <result property="challengerAvatar"    column="challenger_avatar"     />
+        <result property="challengerScore"     column="challenger_score"      />
+        <result property="challengerAccuracy"  column="challenger_accuracy"   />
+        <result property="challengerMaxCombo"  column="challenger_max_combo"  />
+        <result property="challengedId"        column="challenged_id"         />
+        <result property="challengedName"      column="challenged_name"       />
+        <result property="challengedAvatar"    column="challenged_avatar"     />
+        <result property="challengedScore"     column="challenged_score"      />
+        <result property="challengedAccuracy"  column="challenged_accuracy"   />
+        <result property="challengedMaxCombo"  column="challenged_max_combo"  />
+    </resultMap>
+
+    <sql id="selectBballTrainingChallengeVo">
+        select challenge_id, challenger_id, challenged_id, mode, difficulty,
+               challenger_score, challenger_accuracy, challenger_max_combo, challenger_record_id,
+               challenged_score, challenged_accuracy, challenged_max_combo, challenged_record_id,
+               winner_id, status, expires_at, completed_at,
+               del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_training_challenge
+    </sql>
+
+    <!-- 关联用户表的基础查询SQL -->
+    <sql id="selectChallengeVoJoin">
+        select
+            c.challenge_id, c.mode, c.difficulty, c.status, c.winner_id,
+            c.expires_at, c.completed_at, c.create_time,
+            c.challenger_id,
+            u1.nick_name as challenger_name,
+            u1.avatar    as challenger_avatar,
+            c.challenger_score, c.challenger_accuracy, c.challenger_max_combo,
+            c.challenged_id,
+            u2.nick_name as challenged_name,
+            u2.avatar    as challenged_avatar,
+            c.challenged_score, c.challenged_accuracy, c.challenged_max_combo
+        from bball_training_challenge c
+        left join sys_user u1 on c.challenger_id = u1.user_id
+        left join sys_user u2 on c.challenged_id = u2.user_id
+    </sql>
+
+    <!-- 查询挑战详情（原始Domain） -->
+    <select id="selectById" parameterType="Long" resultMap="BballTrainingChallengeResult">
+        <include refid="selectBballTrainingChallengeVo"/>
+        where challenge_id = #{challengeId} and del_flag = '0'
+    </select>
+
+    <!-- 查询挑战详情（含用户信息VO） -->
+    <select id="selectVoById" parameterType="Long" resultMap="ChallengeVOResult">
+        <include refid="selectChallengeVoJoin"/>
+        where c.challenge_id = #{challengeId} and c.del_flag = '0'
+    </select>
+
+    <!-- 用户发出的挑战 -->
+    <select id="selectSentList" resultMap="ChallengeVOResult">
+        <include refid="selectChallengeVoJoin"/>
+        where c.challenger_id = #{userId} and c.del_flag = '0'
+        order by c.create_time desc
+    </select>
+
+    <!-- 用户收到的挑战 -->
+    <select id="selectReceivedList" resultMap="ChallengeVOResult">
+        <include refid="selectChallengeVoJoin"/>
+        where c.challenged_id = #{userId} and c.del_flag = '0'
+        order by c.create_time desc
+    </select>
+
+    <!-- 用户所有相关挑战（发出 + 收到 + 公开） -->
+    <select id="selectAllList" resultMap="ChallengeVOResult">
+        <include refid="selectChallengeVoJoin"/>
+        where c.del_flag = '0'
+          and (c.challenger_id = #{userId} or c.challenged_id = #{userId} or c.challenged_id is null)
+        order by c.create_time desc
+    </select>
+
+    <!-- 新增挑战 -->
+    <insert id="insert" parameterType="BballTrainingChallenge" useGeneratedKeys="true" keyProperty="challengeId">
+        insert into bball_training_challenge
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="challengerId != null">challenger_id,</if>
+            <if test="challengedId != null">challenged_id,</if>
+            <if test="mode != null and mode != ''">mode,</if>
+            <if test="difficulty != null">difficulty,</if>
+            <if test="challengerScore != null">challenger_score,</if>
+            <if test="challengerAccuracy != null">challenger_accuracy,</if>
+            <if test="challengerMaxCombo != null">challenger_max_combo,</if>
+            <if test="challengerRecordId != null">challenger_record_id,</if>
+            <if test="challengedScore != null">challenged_score,</if>
+            <if test="challengedAccuracy != null">challenged_accuracy,</if>
+            <if test="challengedMaxCombo != null">challenged_max_combo,</if>
+            <if test="challengedRecordId != null">challenged_record_id,</if>
+            <if test="winnerId != null">winner_id,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="expiresAt != null">expires_at,</if>
+            <if test="completedAt != null">completed_at,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="challengerId != null">#{challengerId},</if>
+            <if test="challengedId != null">#{challengedId},</if>
+            <if test="mode != null and mode != ''">#{mode},</if>
+            <if test="difficulty != null">#{difficulty},</if>
+            <if test="challengerScore != null">#{challengerScore},</if>
+            <if test="challengerAccuracy != null">#{challengerAccuracy},</if>
+            <if test="challengerMaxCombo != null">#{challengerMaxCombo},</if>
+            <if test="challengerRecordId != null">#{challengerRecordId},</if>
+            <if test="challengedScore != null">#{challengedScore},</if>
+            <if test="challengedAccuracy != null">#{challengedAccuracy},</if>
+            <if test="challengedMaxCombo != null">#{challengedMaxCombo},</if>
+            <if test="challengedRecordId != null">#{challengedRecordId},</if>
+            <if test="winnerId != null">#{winnerId},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="expiresAt != null">#{expiresAt},</if>
+            <if test="completedAt != null">#{completedAt},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新挑战 -->
+    <update id="update" parameterType="BballTrainingChallenge">
+        update bball_training_challenge
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="challengedId != null">challenged_id = #{challengedId},</if>
+            <if test="challengedScore != null">challenged_score = #{challengedScore},</if>
+            <if test="challengedAccuracy != null">challenged_accuracy = #{challengedAccuracy},</if>
+            <if test="challengedMaxCombo != null">challenged_max_combo = #{challengedMaxCombo},</if>
+            <if test="challengedRecordId != null">challenged_record_id = #{challengedRecordId},</if>
+            <if test="winnerId != null">winner_id = #{winnerId},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="completedAt != null">completed_at = #{completedAt},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where challenge_id = #{challengeId}
+    </update>
+
+    <!-- 批量更新过期挑战 -->
+    <update id="updateExpiredChallenges">
+        update bball_training_challenge
+        set status = 'expired', update_time = NOW()
+        where status in ('pending', 'accepted')
+          and expires_at is not null
+          and expires_at &lt; NOW()
+          and del_flag = '0'
+    </update>
+
+</mapper>

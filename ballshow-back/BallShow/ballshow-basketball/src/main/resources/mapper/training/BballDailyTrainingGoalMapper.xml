@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.training.mapper.BballDailyTrainingGoalMapper">
+
+    <resultMap type="BballDailyTrainingGoal" id="BballDailyTrainingGoalResult">
+        <result property="id"                 column="id"                  />
+        <result property="userId"             column="user_id"             />
+        <result property="goalDate"           column="goal_date"           />
+        <result property="goalType"           column="goal_type"           />
+        <result property="goalTarget"         column="goal_target"         />
+        <result property="completed"          column="completed"           />
+        <result property="completedAt"        column="completed_at"        />
+        <result property="completedRecordId"  column="completed_record_id" />
+        <result property="createTime"         column="create_time"         />
+    </resultMap>
+
+    <!-- 查询用户今日目标 -->
+    <select id="selectToday" resultMap="BballDailyTrainingGoalResult">
+        select id, user_id, goal_date, goal_type, goal_target, completed, completed_at, completed_record_id, create_time
+        from bball_daily_training_goal
+        where user_id = #{userId} and goal_date = CURDATE()
+        limit 1
+    </select>
+
+    <!-- 查询用户指定月份的目标列表 -->
+    <select id="selectByMonth" resultMap="BballDailyTrainingGoalResult">
+        select id, user_id, goal_date, goal_type, goal_target, completed, completed_at, completed_record_id, create_time
+        from bball_daily_training_goal
+        where user_id = #{userId}
+          and DATE_FORMAT(goal_date, '%Y-%m') = #{month}
+        order by goal_date asc
+    </select>
+
+    <!-- 新增每日目标 -->
+    <insert id="insert" parameterType="BballDailyTrainingGoal" useGeneratedKeys="true" keyProperty="id">
+        insert into bball_daily_training_goal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="goalDate != null">goal_date,</if>
+            <if test="goalType != null">goal_type,</if>
+            <if test="goalTarget != null">goal_target,</if>
+            <if test="completed != null">completed,</if>
+            <if test="completedAt != null">completed_at,</if>
+            <if test="completedRecordId != null">completed_record_id,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="goalDate != null">#{goalDate},</if>
+            <if test="goalType != null">#{goalType},</if>
+            <if test="goalTarget != null">#{goalTarget},</if>
+            <if test="completed != null">#{completed},</if>
+            <if test="completedAt != null">#{completedAt},</if>
+            <if test="completedRecordId != null">#{completedRecordId},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新每日目标 -->
+    <update id="update" parameterType="BballDailyTrainingGoal">
+        update bball_daily_training_goal
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="goalType != null">goal_type = #{goalType},</if>
+            <if test="goalTarget != null">goal_target = #{goalTarget},</if>
+            <if test="completed != null">completed = #{completed},</if>
+            <if test="completedAt != null">completed_at = #{completedAt},</if>
+            <if test="completedRecordId != null">completed_record_id = #{completedRecordId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+</mapper>

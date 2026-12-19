@@ -1,0 +1,454 @@
+ .player-rating-player-card,
+.player-rating-main-card,
+.player-rating-comments,
+.player-rating-section {
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border-radius: 28rpx;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18rpx 34rpx rgba(15, 23, 42, 0.08);
+}
+
+.player-rating-player-card__main,
+.player-rating-player-card__name-row,
+.player-rating-player-card__metrics,
+.section-head,
+.rating-snapshot-card__score-block,
+.related-card__top,
+.comment-card__head,
+.comment-card__author,
+.comment-card__identity-row,
+.comment-card__toolbar,
+.comment-card__tool,
+.comment-card__stars-inline,
+.discussion-post-banner,
+.player-rating-review-sheet__actions,
+.player-rating-reply-banner {
+  display: flex;
+}
+
+.player-rating-player-card__main,
+.related-card__top,
+.section-head,
+.comment-card__head {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.player-rating-player-card__avatar,
+.comment-card__avatar {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 28rpx;
+  flex-shrink: 0;
+}
+
+.player-rating-player-card__avatar--fallback,
+.comment-card__avatar--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(90, 115, 216, 0.1);
+  color: #4c68df;
+  font-size: 34rpx;
+  font-weight: 900;
+}
+
+.player-rating-player-card__copy,
+.comment-card__copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-rating-player-card__name,
+.player-rating-player-card__review-chip,
+.player-rating-player-card__meta,
+.player-rating-player-card__statline,
+.player-rating-player-card__score-main,
+.player-rating-player-card__score-sub,
+.player-rating-player-card__metric-label,
+.player-rating-player-card__metric-value,
+.section-head__eyebrow,
+.section-head__title,
+.section-head__tip,
+.rating-snapshot-card__score,
+.rating-snapshot-card__count,
+.rating-snapshot-card__stars,
+.rating-snapshot-card__note,
+.rating-snapshot-card__axis text,
+.player-rating-quick-entry__title,
+.player-rating-quick-entry__desc,
+.player-rating-quick-entry__action,
+.comment-card__name,
+.comment-card__time,
+.comment-card__content,
+.comment-card__tool-icon,
+.comment-card__tool-text,
+.related-card__title,
+.related-card__arrow,
+.related-card__meta,
+.empty-inline-state text,
+.discussion-post-banner__label,
+.discussion-post-banner__title,
+.discussion-post-banner__meta,
+.comment-card__reply-to,
+.player-rating-reply-banner__text,
+.player-rating-reply-banner__action,
+.player-rating-section__count {
+  display: block;
+}
+
+.player-rating-player-card__name-row {
+  align-items: center;
+  gap: 14rpx;
+  min-width: 0;
+}
+
+.player-rating-player-card__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #101828;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-rating-player-card__review-chip {
+  flex-shrink: 0;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.32);
+  border: 1rpx solid rgba(255, 255, 255, 0.52);
+  box-shadow: 0 12rpx 24rpx rgba(76, 104, 223, 0.08);
+  backdrop-filter: blur(18rpx);
+  -webkit-backdrop-filter: blur(18rpx);
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #475467;
+}
+
+.player-rating-player-card__meta,
+.player-rating-player-card__statline,
+.player-rating-player-card__score-sub,
+.comment-card__time,
+.comment-card__content,
+.related-card__meta,
+.empty-inline-state text,
+.comment-card__tool-text,
+.discussion-post-banner__meta,
+.comment-card__reply-to,
+.player-rating-section__count {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #667085;
+}
+
+.player-rating-player-card__score {
+  min-width: 132rpx;
+  padding: 18rpx 16rpx;
+  border-radius: 24rpx;
+  text-align: center;
+}
+
+.player-rating-player-card__score--plain {
+  background: #f7f9fc;
+  border: 2rpx solid rgba(115, 136, 170, 0.14);
+  box-shadow: none;
+}
+
+.player-rating-player-card__score-main,
+.rating-snapshot-card__score {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #4c68df;
+}
+
+.player-rating-player-card__metrics {
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
+
+.player-rating-player-card__metric {
+  width: calc((100% - 24rpx) / 3);
+  padding: 18rpx;
+  box-sizing: border-box;
+  border-radius: 20rpx;
+  background: #f6f8fc;
+}
+
+.player-rating-player-card__metric-label {
+  font-size: 20rpx;
+  color: #667085;
+}
+
+.player-rating-player-card__metric-value {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #101828;
+}
+
+.section-head__eyebrow {
+  font-size: 20rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+  color: #4c68df;
+}
+
+.section-head__title {
+  margin-top: 10rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #101828;
+}
+
+.section-head__tip,
+.rating-snapshot-card__count {
+  font-size: 22rpx;
+  color: #667085;
+}
+
+.section-head--compact {
+  align-items: center;
+}
+
+.rating-snapshot-card__score-block {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.rating-snapshot-card__summary,
+.player-rating-quick-entry,
+.related-card,
+.empty-inline-state,
+.discussion-post-banner {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border-radius: 24rpx;
+  background: #f7f9fc;
+}
+
+.rating-snapshot-card__stars {
+  font-size: 28rpx;
+  color: #f59e0b;
+  letter-spacing: 2rpx;
+}
+
+.rating-snapshot-card__note,
+.player-rating-quick-entry__desc {
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.76;
+  color: #667085;
+}
+
+.rating-snapshot-card__chart {
+  position: relative;
+  height: 320rpx;
+  margin-top: 18rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+  overflow: hidden;
+}
+
+.rating-snapshot-card__grid {
+  position: absolute;
+  inset: 24rpx 24rpx 72rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.rating-snapshot-card__grid-line {
+  border-bottom: 2rpx dashed rgba(148, 163, 184, 0.22);
+}
+
+.rating-snapshot-card__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.rating-snapshot-card__area {
+  fill: rgba(76, 104, 223, 0.14);
+}
+
+.rating-snapshot-card__line {
+  fill: none;
+  stroke: #4c68df;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.rating-snapshot-card__marker {
+  fill: #4c68df;
+}
+
+.rating-snapshot-card__axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding: 0 6rpx;
+}
+
+.rating-snapshot-card__axis text {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #475467;
+}
+
+.player-rating-quick-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.player-rating-quick-entry__title,
+.comment-card__name,
+.related-card__title,
+.discussion-post-banner__title {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #101828;
+}
+
+.player-rating-quick-entry__action,
+.player-rating-reply-banner__action {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #4c68df;
+}
+
+.player-rating-comments {
+  margin-top: 18rpx;
+}
+
+.comment-list {
+  margin-top: 18rpx;
+}
+
+.comment-card {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border-radius: 30rpx;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2rpx solid rgba(115, 136, 170, 0.14);
+  box-shadow: 0 18rpx 34rpx rgba(15, 23, 42, 0.05);
+}
+
+.comment-card__author {
+  align-items: center;
+  gap: 14rpx;
+}
+
+.comment-card__identity-row {
+  align-items: center;
+  gap: 12rpx;
+}
+
+.comment-card__name {
+  font-size: 26rpx;
+}
+
+.comment-card__stars-inline {
+  align-items: center;
+  gap: 4rpx;
+}
+
+.comment-card__star {
+  display: block;
+  font-size: 20rpx;
+  color: #d0d5dd;
+}
+
+.comment-card__star.is-active {
+  color: #f59e0b;
+}
+
+.comment-card__reply-to {
+  color: #4c68df;
+}
+
+.comment-card__content {
+  margin-top: 18rpx;
+  color: #243247;
+}
+
+.comment-card__media-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.comment-card__media-item {
+  width: 100%;
+  height: 180rpx;
+  border-radius: 20rpx;
+  background: #e5e7eb;
+}
+
+.comment-card__toolbar {
+  align-items: center;
+  gap: 28rpx;
+  margin-top: 18rpx;
+}
+
+.comment-card__tool {
+  align-items: center;
+  gap: 8rpx;
+}
+
+.comment-card__tool-icon {
+  font-size: 22rpx;
+  color: #4c68df;
+}
+
+.comment-card__tool-text {
+  margin-top: 0;
+  font-size: 22rpx;
+  color: #667085;
+}
+
+.related-card__arrow {
+  margin-top: 4rpx;
+  flex-shrink: 0;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #4c68df;
+}
+
+.discussion-post-banner {
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.discussion-post-banner__label {
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #4c68df;
+}
+
+.player-rating-reply-banner {
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 20rpx;
+  background: rgba(76, 104, 223, 0.08);
+}
+
+.player-rating-reply-banner__text {
+  font-size: 24rpx;
+  color: #243247;
+}

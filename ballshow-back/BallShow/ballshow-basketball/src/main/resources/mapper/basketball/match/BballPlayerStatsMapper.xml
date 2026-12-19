@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.basketball.match.mapper.BballPlayerStatsMapper">
+
+    <resultMap type="BballPlayerStats" id="BballPlayerStatsResult">
+        <result property="statId"          column="stat_id"          />
+        <result property="playerId"        column="player_id"        />
+        <result property="matchId"         column="match_id"         />
+        <result property="season"          column="season"           />
+        <result property="points"          column="points"           />
+        <result property="rebounds"        column="rebounds"         />
+        <result property="assists"         column="assists"          />
+        <result property="steals"          column="steals"           />
+        <result property="blocks"          column="blocks"           />
+        <result property="turnovers"       column="turnovers"        />
+        <result property="minutesPlayed"   column="minutes_played"   />
+        <result property="fgMade"          column="fg_made"          />
+        <result property="fgAttempted"     column="fg_attempted"     />
+        <result property="threeMade"       column="three_made"       />
+        <result property="threeAttempted"  column="three_attempted"  />
+        <result property="ftMade"          column="ft_made"          />
+        <result property="ftAttempted"     column="ft_attempted"     />
+        <result property="fouls"           column="fouls"            />
+        <result property="plusMinus"       column="plus_minus"       />
+        <result property="delFlag"         column="del_flag"         />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="updateBy"        column="update_by"        />
+        <result property="updateTime"      column="update_time"      />
+        <result property="remark"          column="remark"           />
+    </resultMap>
+
+    <sql id="selectBballPlayerStatsVo">
+        select stat_id, player_id, match_id, season, points, rebounds, assists, steals, blocks, turnovers,
+               minutes_played, fg_made, fg_attempted, three_made, three_attempted, ft_made, ft_attempted,
+               fouls, plus_minus, del_flag, create_by, create_time, update_by, update_time, remark
+        from bball_player_stats
+    </sql>
+
+    <select id="selectBballPlayerStatsList" parameterType="BballPlayerStats" resultMap="BballPlayerStatsResult">
+        <include refid="selectBballPlayerStatsVo"/>
+        <where>
+            <if test="playerId != null"> and player_id = #{playerId}</if>
+            <if test="matchId != null"> and match_id = #{matchId}</if>
+            <if test="params.unassignedMatch == true"> and (match_id is null or match_id = 0)</if>
+            <if test="season != null and season != ''"> and season = #{season}</if>
+            <if test="delFlag != null and delFlag != ''"> and del_flag = #{delFlag}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectBballPlayerStatsByStatId" parameterType="Long" resultMap="BballPlayerStatsResult">
+        <include refid="selectBballPlayerStatsVo"/>
+        where stat_id = #{statId}
+    </select>
+
+    <select id="selectByMatchAndPlayerId" resultMap="BballPlayerStatsResult">
+        <include refid="selectBballPlayerStatsVo"/>
+        where match_id = #{matchId}
+          and player_id = #{playerId}
+          and del_flag = '0'
+        order by stat_id desc
+        limit 1
+    </select>
+
+    <!-- 赛季场均聚合查询 -->
+    <select id="selectSeasonAvgByPlayerId" parameterType="Long" resultType="PlayerSeasonAvgVO">
+        SELECT
+            season,
+            COUNT(*)                                                    AS games,
+            ROUND(AVG(points), 1)                                      AS avgPoints,
+            ROUND(AVG(rebounds), 1)                                     AS avgRebounds,
+            ROUND(AVG(assists), 1)                                      AS avgAssists,
+            ROUND(AVG(steals), 1)                                       AS avgSteals,
+            ROUND(AVG(blocks), 1)                                       AS avgBlocks,
+            ROUND(AVG(turnovers), 1)                                    AS avgTurnovers,
+            ROUND(AVG(minutes_played), 1)                               AS avgMinutes,
+            ROUND(AVG(fouls), 1)                                        AS avgFouls,
+            ROUND(AVG(plus_minus), 1)                                   AS avgPlusMinus,
+            ROUND(SUM(fg_made) * 100.0 / NULLIF(SUM(fg_attempted), 0), 1)         AS fgPct,
+            ROUND(SUM(three_made) * 100.0 / NULLIF(SUM(three_attempted), 0), 1)   AS threePct,
+            ROUND(SUM(ft_made) * 100.0 / NULLIF(SUM(ft_attempted), 0), 1)         AS ftPct
+        FROM bball_player_stats
+        WHERE player_id = #{playerId} AND del_flag = '0'
+        GROUP BY season
+        ORDER BY season DESC
+    </select>
+
+    <insert id="insertBballPlayerStats" parameterType="BballPlayerStats" useGeneratedKeys="true" keyProperty="statId">
+        insert into bball_player_stats
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="playerId != null">player_id,</if>
+            <if test="matchId != null">match_id,</if>
+            <if test="season != null">season,</if>
+            <if test="points != null">points,</if>
+            <if test="rebounds != null">rebounds,</if>
+            <if test="assists != null">assists,</if>
+            <if test="steals != null">steals,</if>
+            <if test="blocks != null">blocks,</if>
+            <if test="turnovers != null">turnovers,</if>
+            <if test="minutesPlayed != null">minutes_played,</if>
+            <if test="fgMade != null">fg_made,</if>
+            <if test="fgAttempted != null">fg_attempted,</if>
+            <if test="threeMade != null">three_made,</if>
+            <if test="threeAttempted != null">three_attempted,</if>
+            <if test="ftMade != null">ft_made,</if>
+            <if test="ftAttempted != null">ft_attempted,</if>
+            <if test="fouls != null">fouls,</if>
+            <if test="plusMinus != null">plus_minus,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="playerId != null">#{playerId},</if>
+            <if test="matchId != null">#{matchId},</if>
+            <if test="season != null">#{season},</if>
+            <if test="points != null">#{points},</if>
+            <if test="rebounds != null">#{rebounds},</if>
+            <if test="assists != null">#{assists},</if>
+            <if test="steals != null">#{steals},</if>
+            <if test="blocks != null">#{blocks},</if>
+            <if test="turnovers != null">#{turnovers},</if>
+            <if test="minutesPlayed != null">#{minutesPlayed},</if>
+            <if test="fgMade != null">#{fgMade},</if>
+            <if test="fgAttempted != null">#{fgAttempted},</if>
+            <if test="threeMade != null">#{threeMade},</if>
+            <if test="threeAttempted != null">#{threeAttempted},</if>
+            <if test="ftMade != null">#{ftMade},</if>
+            <if test="ftAttempted != null">#{ftAttempted},</if>
+            <if test="fouls != null">#{fouls},</if>
+            <if test="plusMinus != null">#{plusMinus},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBballPlayerStats" parameterType="BballPlayerStats">
+        update bball_player_stats
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="playerId != null">player_id = #{playerId},</if>
+            <if test="matchId != null">match_id = #{matchId},</if>
+            <if test="season != null">season = #{season},</if>
+            <if test="points != null">points = #{points},</if>
+            <if test="rebounds != null">rebounds = #{rebounds},</if>
+            <if test="assists != null">assists = #{assists},</if>
+            <if test="steals != null">steals = #{steals},</if>
+            <if test="blocks != null">blocks = #{blocks},</if>
+            <if test="turnovers != null">turnovers = #{turnovers},</if>
+            <if test="minutesPlayed != null">minutes_played = #{minutesPlayed},</if>
+            <if test="fgMade != null">fg_made = #{fgMade},</if>
+            <if test="fgAttempted != null">fg_attempted = #{fgAttempted},</if>
+            <if test="threeMade != null">three_made = #{threeMade},</if>
+            <if test="threeAttempted != null">three_attempted = #{threeAttempted},</if>
+            <if test="ftMade != null">ft_made = #{ftMade},</if>
+            <if test="ftAttempted != null">ft_attempted = #{ftAttempted},</if>
+            <if test="fouls != null">fouls = #{fouls},</if>
+            <if test="plusMinus != null">plus_minus = #{plusMinus},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where stat_id = #{statId}
+    </update>
+
+    <delete id="deleteBballPlayerStatsByStatId" parameterType="Long">
+        delete from bball_player_stats where stat_id = #{statId}
+    </delete>
+
+    <delete id="deleteBballPlayerStatsByStatIds" parameterType="String">
+        delete from bball_player_stats where stat_id in
+        <foreach item="statId" collection="array" open="(" separator="," close=")">
+            #{statId}
+        </foreach>
+    </delete>
+
+    <select id="selectLatestSeason" resultType="String">
+        select season
+        from bball_player_stats
+        where del_flag = '0'
+          and season is not null
+          and season != ''
+        group by season
+        order by
+            case
+                when season regexp '^[0-9]{4}-[0-9]{4}$' then cast(substr(season, 6, 4) as unsigned)
+                when season regexp '^[0-9]{4}-[0-9]{2}$' then cast(concat(substr(season, 1, 2), substr(season, 6, 2)) as unsigned)
+                when season regexp '^[0-9]{4}$' then cast(season as unsigned)
+                else 0
+            end desc,
+            case
+                when season regexp '^[0-9]{4}' then cast(substr(season, 1, 4) as unsigned)
+                else 0
+            end desc,
+            season desc
+        limit 1
+    </select>
+
+    <select id="countDistinctPlayersBySeason" parameterType="String" resultType="Long">
+        select count(distinct player_id)
+        from bball_player_stats
+        where del_flag = '0'
+          and season = #{season}
+    </select>
+
+    <select id="countAllStats" resultType="Long">
+        select count(1)
+        from bball_player_stats
+        where del_flag = '0'
+    </select>
+
+    <select id="countStatsBySeason" parameterType="String" resultType="Long">
+        select count(1)
+        from bball_player_stats
+        where del_flag = '0'
+          and season = #{season}
+    </select>
+
+    <select id="selectSeasonAverageLeaderboard" resultType="java.util.HashMap">
+        select
+            s.player_id                                                   as playerId,
+            coalesce(p.player_name, concat('球员 #', s.player_id))         as playerName,
+            p.team_id                                                     as teamId,
+            coalesce(t.team_name, '未知球队')                               as teamName,
+            coalesce(
+                nullif(p.avatar_url, ''),
+                case
+                    when p.external_player_id is not null
+                    then concat('https://cdn.nba.com/headshots/nba/latest/1040x760/', p.external_player_id, '.png')
+                    else ''
+                end
+            )                                                             as avatarUrl,
+            coalesce(p.position, '')                                      as position,
+            s.season                                                      as season,
+            round(avg(
+                <choose>
+                    <when test="metricKey == 'rebounds'">coalesce(s.rebounds, 0)</when>
+                    <when test="metricKey == 'assists'">coalesce(s.assists, 0)</when>
+                    <when test="metricKey == 'steals'">coalesce(s.steals, 0)</when>
+                    <when test="metricKey == 'blocks'">coalesce(s.blocks, 0)</when>
+                    <otherwise>coalesce(s.points, 0)</otherwise>
+                </choose>
+            ), 1)                                                         as metricValue,
+            count(1)                                                      as sampleCount
+        from bball_player_stats s
+        left join bball_player p on p.player_id = s.player_id and p.del_flag = '0'
+        left join bball_team t on t.team_id = p.team_id and t.del_flag = '0'
+        where s.del_flag = '0'
+          and s.season = #{season}
+        group by s.player_id, p.player_name, p.team_id, t.team_name, p.avatar_url, p.external_player_id, p.position, s.season
+        order by metricValue desc, s.player_id asc
+        limit #{limit}
+    </select>
+
+    <select id="selectSingleGameLeaderboard" resultType="java.util.HashMap">
+        select
+            s.player_id                                                   as playerId,
+            coalesce(p.player_name, concat('球员 #', s.player_id))         as playerName,
+            p.team_id                                                     as teamId,
+            coalesce(t.team_name, '未知球队')                               as teamName,
+            coalesce(
+                nullif(p.avatar_url, ''),
+                case
+                    when p.external_player_id is not null
+                    then concat('https://cdn.nba.com/headshots/nba/latest/1040x760/', p.external_player_id, '.png')
+                    else ''
+                end
+            )                                                             as avatarUrl,
+            coalesce(p.position, '')                                      as position,
+            s.season                                                      as season,
+            s.match_id                                                    as matchId,
+            <choose>
+                <when test="metricKey == 'rebounds'">coalesce(s.rebounds, 0)</when>
+                <when test="metricKey == 'assists'">coalesce(s.assists, 0)</when>
+                <when test="metricKey == 'steals'">coalesce(s.steals, 0)</when>
+                <when test="metricKey == 'blocks'">coalesce(s.blocks, 0)</when>
+                <otherwise>coalesce(s.points, 0)</otherwise>
+            </choose>                                                     as metricValue
+        from bball_player_stats s
+        left join bball_player p on p.player_id = s.player_id and p.del_flag = '0'
+        left join bball_team t on t.team_id = p.team_id and t.del_flag = '0'
+        where s.del_flag = '0'
+          and s.season = #{season}
+        order by metricValue desc, s.match_id desc, s.player_id asc
+        limit #{limit}
+    </select>
+
+    <!-- PK对比：按 player_id 聚合平均数据，JOIN player 和 team -->
+    <select id="selectAvgStatsByPlayerId" resultType="hoop.ballshow.basketball.match.vo.PlayerCompareVO">
+        SELECT
+            s.player_id                                                    AS playerId,
+            p.player_name                                                  AS playerName,
+            t.team_name                                                    AS teamName,
+            COUNT(*)                                                       AS gamesPlayed,
+            ROUND(AVG(s.points), 1)                                        AS avgPoints,
+            ROUND(AVG(s.rebounds), 1)                                       AS avgRebounds,
+            ROUND(AVG(s.assists), 1)                                        AS avgAssists,
+            ROUND(AVG(s.steals), 1)                                         AS avgSteals,
+            ROUND(AVG(s.blocks), 1)                                         AS avgBlocks,
+            ROUND(SUM(s.fg_made) / NULLIF(SUM(s.fg_attempted), 0), 3)       AS fgPct,
+            ROUND(SUM(s.three_made) / NULLIF(SUM(s.three_attempted), 0), 3) AS threePct,
+            ROUND(SUM(s.ft_made) / NULLIF(SUM(s.ft_attempted), 0), 3)       AS ftPct
+        FROM bball_player_stats s
+        LEFT JOIN bball_player p ON s.player_id = p.player_id
+        LEFT JOIN bball_team t ON p.team_id = t.team_id
+        WHERE s.player_id = #{playerId} AND s.del_flag = '0'
+        GROUP BY s.player_id, p.player_name, t.team_name
+    </select>
+
+    <!-- PK趋势：按 player_id 查最近N场指定统计项数据 -->
+    <select id="selectRecentStatsByPlayerId" resultType="hoop.ballshow.basketball.match.vo.PlayerTrendVO">
+        SELECT
+            s.match_id AS matchId,
+            DATE_FORMAT(m.match_date, '%Y-%m-%d') AS matchDate,
+            <choose>
+                <when test="stat == 'rebounds'">s.rebounds</when>
+                <when test="stat == 'assists'">s.assists</when>
+                <when test="stat == 'steals'">s.steals</when>
+                <when test="stat == 'blocks'">s.blocks</when>
+                <otherwise>s.points</otherwise>
+            </choose> AS value
+        FROM bball_player_stats s
+        INNER JOIN bball_match m ON s.match_id = m.match_id AND m.match_date IS NOT NULL
+        WHERE s.player_id = #{playerId} AND s.del_flag = '0'
+        ORDER BY m.match_date DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

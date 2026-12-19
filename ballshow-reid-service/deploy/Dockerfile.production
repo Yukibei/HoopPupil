@@ -1,0 +1,39 @@
+FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim
+ENV UV_LINK_MODE=copy \
+    UV_NO_CACHE=1 \
+    PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    HOME=/app/data/home \
+    XDG_CACHE_HOME=/app/data/home/.cache \
+    MPLCONFIGDIR=/app/data/home/.cache/matplotlib \
+    OMP_NUM_THREADS=4 \
+    MKL_NUM_THREADS=4
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg libgl1 libglib2.0-0 libgomp1 && \
+    rm -rf /var/lib/apt/lists/*
+COPY deploy/requirements.production.txt /tmp/requirements.txt
+RUN uv venv /app/.venv && \
+    uv pip install --python /app/.venv/bin/python \
+      --index-url https://download.pytorch.org/whl/cpu \
+      torch==2.7.1 torchvision==0.22.1 && \
+    uv pip install --python /app/.venv/bin/python -r /tmp/requirements.txt && \
+    uv pip install --python /app/.venv/bin/python --no-deps \
+      mediapipe==0.10.14 ultralytics==8.4.115 && \
+    /app/.venv/bin/python -c "import mediapipe as mp; pose = mp.solutions.pose.Pose(static_image_mode=True, model_complexity=2); pose.close()"
+COPY app app
+COPY configs configs
+COPY static static
+COPY deploy/service.production.yml deploy/service.production.yml
+COPY deploy/logging.production.yml deploy/logging.production.yml
+COPY data/gallery_features.npy data/gallery_features.npy
+COPY data/gallery_meta.json data/gallery_meta.json
+COPY yolov8n.pt yolov8n.pt
+COPY vendor/transreid /models/transreid
+RUN useradd --system --uid 10001 --home-dir /app --shell /usr/sbin/nologin app && \
+    mkdir -p /app/logs /app/data/uploads "$MPLCONFIGDIR" && \
+    chown -R app:app /app/logs /app/data
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=120s --retries=5 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)" || exit 1
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--limit-concurrency", "8", "--log-config", "/app/deploy/logging.production.yml"]

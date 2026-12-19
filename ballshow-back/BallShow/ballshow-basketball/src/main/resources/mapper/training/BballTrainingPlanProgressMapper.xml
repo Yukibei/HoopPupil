@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.training.mapper.BballTrainingPlanProgressMapper">
+
+    <resultMap type="BballTrainingPlanProgress" id="BballTrainingPlanProgressResult">
+        <result property="progressId"         column="progress_id"          />
+        <result property="userId"             column="user_id"              />
+        <result property="templateId"         column="template_id"          />
+        <result property="currentDay"         column="current_day"          />
+        <result property="currentStage"       column="current_stage"        />
+        <result property="startedAt"          column="started_at"           />
+        <result property="lastActiveAt"       column="last_active_at"       />
+        <result property="completedDaysJson"  column="completed_days_json"  />
+        <result property="status"             column="status"               />
+        <result property="delFlag"            column="del_flag"             />
+        <result property="createBy"           column="create_by"            />
+        <result property="createTime"         column="create_time"          />
+        <result property="updateBy"           column="update_by"            />
+        <result property="updateTime"         column="update_time"          />
+        <result property="remark"             column="remark"               />
+    </resultMap>
+
+    <sql id="selectBballTrainingPlanProgressVo">
+        select progress_id, user_id, template_id, current_day, current_stage,
+               started_at, last_active_at, completed_days_json, status, del_flag,
+               create_by, create_time, update_by, update_time, remark
+        from bball_training_plan_progress
+    </sql>
+
+    <!-- 查询用户某计划的active进度 -->
+    <select id="selectByUserAndTemplate" resultMap="BballTrainingPlanProgressResult">
+        <include refid="selectBballTrainingPlanProgressVo"/>
+        where user_id = #{userId} and template_id = #{templateId}
+          and status = 'active' and del_flag = '0'
+        limit 1
+    </select>
+
+    <!-- 查询用户进行中的所有计划 -->
+    <select id="selectActiveByUser" resultMap="BballTrainingPlanProgressResult">
+        <include refid="selectBballTrainingPlanProgressVo"/>
+        where user_id = #{userId} and status = 'active' and del_flag = '0'
+        order by last_active_at desc
+    </select>
+
+    <!-- 查询用户所有计划（含历史） -->
+    <select id="selectAllByUser" resultMap="BballTrainingPlanProgressResult">
+        <include refid="selectBballTrainingPlanProgressVo"/>
+        where user_id = #{userId} and del_flag = '0'
+        order by create_time desc
+    </select>
+
+    <!-- 新增计划进度 -->
+    <insert id="insert" parameterType="BballTrainingPlanProgress" useGeneratedKeys="true" keyProperty="progressId">
+        insert into bball_training_plan_progress
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="templateId != null">template_id,</if>
+            <if test="currentDay != null">current_day,</if>
+            <if test="currentStage != null">current_stage,</if>
+            <if test="startedAt != null">started_at,</if>
+            <if test="lastActiveAt != null">last_active_at,</if>
+            <if test="completedDaysJson != null">completed_days_json,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="templateId != null">#{templateId},</if>
+            <if test="currentDay != null">#{currentDay},</if>
+            <if test="currentStage != null">#{currentStage},</if>
+            <if test="startedAt != null">#{startedAt},</if>
+            <if test="lastActiveAt != null">#{lastActiveAt},</if>
+            <if test="completedDaysJson != null">#{completedDaysJson},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <!-- 更新计划进度 -->
+    <update id="update" parameterType="BballTrainingPlanProgress">
+        update bball_training_plan_progress
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="currentDay != null">current_day = #{currentDay},</if>
+            <if test="currentStage != null">current_stage = #{currentStage},</if>
+            <if test="lastActiveAt != null">last_active_at = #{lastActiveAt},</if>
+            <if test="completedDaysJson != null">completed_days_json = #{completedDaysJson},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where progress_id = #{progressId}
+    </update>
+
+</mapper>

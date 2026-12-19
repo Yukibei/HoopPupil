@@ -1,0 +1,70 @@
+.assistant-empty {
+  display: grid;
+  justify-items: center;
+  gap: 28rpx;
+  padding: 52rpx 8rpx 24rpx;
+}
+
+.assistant-empty__identity {
+  display: grid;
+  justify-items: center;
+  gap: 14rpx;
+}
+
+.assistant-empty__avatar {
+  display: block;
+  width: 236rpx;
+  height: 236rpx;
+  flex: none;
+}
+
+.assistant-empty__name {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #111827;
+}
+
+.assistant-empty__role {
+  display: block;
+  max-width: 560rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #6b7280;
+}
+
+.assistant-empty__bubble {
+  width: 100%;
+  padding: 26rpx 28rpx;
+  border-radius: 32rpx;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14rpx 28rpx rgba(15, 23, 42, 0.06);
+}
+
+.assistant-empty__bubble-text {
+  display: block;
+  font-size: 26rpx;
+  line-height: 1.75;
+  color: #374151;
+}
+
+.assistant-empty__prompts {
+  display: grid;
+  gap: 16rpx;
+  width: 100%;
+}
+
+.assistant-empty__prompt {
+  padding: 22rpx 24rpx;
+  border-radius: 26rpx;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2rpx solid rgba(226, 232, 240, 0.9);
+}
+
+.assistant-empty__prompt-text {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #1f2937;
+}

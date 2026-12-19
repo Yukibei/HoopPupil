@@ -1,0 +1,322 @@
+// =====================================================
+// 智瞳篮途首页 - 简约紧凑布局
+// 遵循项目设计规范：--bs-* 变量体系
+// =====================================================
+
+.dashboard-page {
+  min-height: 100%;
+  background: transparent;
+  font-family: inherit;
+}
+
+.clickable { cursor: pointer; }
+
+// ---------- Section 通用 ----------
+.section {
+  margin-bottom: var(--bs-spacing-xl);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--bs-spacing-md);
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bs-text-primary);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  .el-icon { color: var(--bs-primary); font-size: 18px; }
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--bs-text-tertiary);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color var(--bs-transition-fast);
+
+  &:hover { color: var(--bs-primary); }
+
+  &--primary {
+    color: var(--bs-primary);
+    font-weight: 600;
+  }
+}
+
+.section-badge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: var(--bs-radius-tag);
+  background: color-mix(in srgb, var(--bs-primary) 12%, transparent);
+  color: var(--bs-primary);
+  font-weight: 600;
+}
+
+// ---------- 底部双卡 ----------
+.insight-section {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.insight-col {
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 20px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  background: var(--ws-surface);
+  box-shadow: 0 .25rem 1.5rem rgb(21 71 110 / .045);
+}
+
+.insight-col .section-header { gap: 10px; margin-bottom: 14px; }
+.insight-col .section-title { color: var(--ws-ink); font-size: 15px; font-weight: 600; letter-spacing: -.02em; }
+.insight-col .section-title .el-icon { color: var(--ws-accent); font-size: 17px; }
+.insight-col .section-badge { padding: 5px 10px; background: var(--ws-paper); color: var(--ws-muted); font-size: 10px; font-weight: 500; }
+.insight-col .empty-hint { color: var(--ws-muted); }
+
+.insight-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 248px;
+  background: transparent;
+}
+
+.insight-card-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-start;
+  padding: 0 0 8px;
+}
+
+.insight-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: 68px;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ws-line);
+  transition:
+    background var(--bs-transition-fast),
+    transform var(--bs-transition-fast);
+
+  &:hover {
+    background: var(--ws-paper);
+  }
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.insight-rank-wrap {
+  --insight-rank-border-width: 1px;
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 30px;
+  border-radius: 999px;
+  isolation: isolate;
+}
+
+.insight-rank-shadow {
+  --shadow-cuttoff-fix: 1.5em;
+  position: absolute;
+  z-index: 0;
+  width: calc(100% + var(--shadow-cuttoff-fix));
+  height: calc(100% + var(--shadow-cuttoff-fix));
+  top: calc(0% - var(--shadow-cuttoff-fix) / 2);
+  left: calc(0% - var(--shadow-cuttoff-fix) / 2);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.insight-rank-shadow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.18), rgba(15, 23, 42, 0.06));
+  width: calc(100% - var(--shadow-cuttoff-fix) - 0.2em);
+  height: calc(100% - var(--shadow-cuttoff-fix) - 0.15em);
+  top: calc(var(--shadow-cuttoff-fix) - 0.38em);
+  left: calc(var(--shadow-cuttoff-fix) - 0.58em);
+  opacity: 0.9;
+}
+
+.insight-rank {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: rgba(27, 32, 41, 0.9);
+  font-family: 'DIN Alternate', 'Arial Black', sans-serif;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.42);
+  background:
+    linear-gradient(-75deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(226, 232, 240, 0.56));
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    inset 0 2px 2px rgba(0, 0, 0, 0.04),
+    inset 0 -2px 2px rgba(255, 255, 255, 0.56),
+    0 5px 12px -7px rgba(15, 23, 42, 0.28),
+    0 0 0.08em 0.14em inset rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.insight-rank::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 2px 2px, rgba(15, 23, 42, 0.14) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.insight-rank::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--insight-rank-border-width);
+  box-sizing: border-box;
+  background:
+    conic-gradient(
+      from -75deg at 50% 50%,
+      rgba(15, 23, 42, 0.34),
+      rgba(15, 23, 42, 0) 6% 40%,
+      rgba(15, 23, 42, 0.28) 52%,
+      rgba(15, 23, 42, 0) 62% 94%,
+      rgba(15, 23, 42, 0.34)
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.56), rgba(255, 255, 255, 0.42));
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.88;
+}
+
+.insight-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+}
+
+.insight-logo--player {
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 3px 10px rgb(21 71 110 / .06);
+}
+
+.insight-side {
+  min-width: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.insight-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.insight-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ws-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insight-meta {
+  font-size: 11px;
+  color: var(--ws-muted);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.insight-stat {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ws-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.insight-substat {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ws-muted);
+  white-space: nowrap;
+}
+
+// ---------- 空状态 ----------
+.empty-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 24px;
+  text-align: center;
+  color: var(--bs-text-tertiary);
+  font-size: 13px;
+}
+
+@media (max-width: 1200px) {
+  .insight-section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .insight-section { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .insight-row { transition: none; }
+}

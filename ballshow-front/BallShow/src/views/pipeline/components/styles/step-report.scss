@@ -1,0 +1,71 @@
+.step-report, .report-details { display: grid; gap: var(--pipeline-gap); }
+
+.report-heading, .report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.report-heading { justify-content: space-between; }
+.report-heading h2 { margin: 0; font-size: clamp(1.4rem, 2vw, 1.85rem); letter-spacing: -.03em; }
+.report-heading p { margin: 3px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.report-ready { padding: 6px 12px; border-radius: 12px; background: var(--selection); font-size: .875rem; }
+
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+  align-items: start;
+  gap: var(--pipeline-gap);
+}
+
+.report-monitor, .report-details { min-width: 0; }
+.report-monitor video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-block-size: min(60dvh, 560px);
+  object-fit: contain;
+  border-radius: var(--monitor-radius);
+  background: #122738;
+}
+
+.report-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--hair);
+  border-radius: var(--inner-radius);
+  background: var(--chip);
+  color: var(--droplet);
+}
+
+.report-metrics dt, .report-metrics dd span { font-size: .85rem; }
+.report-metrics dd { margin: 0; font-size: 1.5rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.report-heatmap {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--inner-radius);
+  background: var(--desk-rail);
+}
+
+.report-heatmap h3 { margin: 0; font-size: 1.05rem; }
+.report-heatmap > p, .report-error { margin: 4px 0; color: var(--muted); font-size: .85rem; }
+.report-error { color: #a02d23; }
+.report-scroll {
+  max-block-size: clamp(154px, 26dvh, 260px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 4px;
+}
+
+.report-actions .el-button { min-height: 52px; margin: 0; padding-inline: 16px; }
+
+@container highlight-page (max-width: 770px) {
+  .report-grid { grid-template-columns: minmax(0, 1fr); }
+}

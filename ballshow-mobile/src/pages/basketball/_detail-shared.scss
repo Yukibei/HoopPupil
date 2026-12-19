@@ -1,0 +1,198 @@
+@use '../_components/mobile-ios.scss' as ios;
+
+.page {
+  --surface-card: rgba(255, 255, 255, 0.82);
+  --surface-card-strong: rgba(255, 255, 255, 0.94);
+  --surface-card-border: rgba(15, 23, 42, 0.08);
+  --surface-card-shadow: 0 12rpx 32rpx rgba(15, 23, 42, 0.06);
+  --shell-text-strong: #111827;
+  --shell-text-body: #475569;
+  --shell-text-muted: #6b7280;
+  --shell-accent: #3478f6;
+  --shell-pill-background: rgba(52, 120, 246, 0.08);
+  --shell-pill-border: rgba(52, 120, 246, 0.12);
+  --radius-card: 28rpx;
+  --radius-pill: 999rpx;
+
+  min-height: 100vh;
+  padding: 28rpx 28rpx 168rpx;
+  background:
+    radial-gradient(circle at top center, rgba(52, 120, 246, 0.08), transparent 28%),
+    linear-gradient(180deg, #f7f8fb 0%, #f2f4f7 56%, #f7f8fb 100%);
+  font-family: 'SF Pro Text', 'SF Pro Display', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+}
+
+.hero-card,
+.section-card,
+.status-card {
+  @include ios.surface-card();
+
+  margin-bottom: 20rpx;
+  padding: 28rpx;
+  background: var(--surface-card-strong);
+}
+
+.hero-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-card::after {
+  content: '';
+  position: absolute;
+  right: 24rpx;
+  top: 24rpx;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 999rpx;
+  background: var(--shell-accent);
+  opacity: 0.16;
+}
+
+.hero-card__title,
+.section-card__title,
+.stats-item__title,
+.zones-item__title {
+  display: block;
+  @include ios.heading(32rpx);
+}
+
+.hero-card__meta,
+.hero-card__desc,
+.section-card__desc,
+.stats-item__line,
+.zones-item__desc,
+.inline-status {
+  display: block;
+  margin-top: 12rpx;
+  @include ios.body();
+}
+
+.status-card text {
+  display: block;
+  @include ios.body();
+}
+
+.section-card__desc + .section-card__desc,
+.hero-card__meta + .hero-card__meta {
+  margin-top: 10rpx;
+}
+
+.stats-list,
+.zones-list {
+  display: grid;
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.stats-item,
+.zones-item {
+  padding: 22rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.06);
+  background: rgba(248, 250, 252, 0.84);
+}
+
+.stats-item__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 18rpx;
+  align-items: center;
+}
+
+.stats-item__tag {
+  flex-shrink: 0;
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid rgba(52, 120, 246, 0.12);
+  background: rgba(52, 120, 246, 0.08);
+  font-size: 20rpx;
+  font-weight: 600;
+  color: var(--shell-accent);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.summary-item {
+  min-width: 0;
+  padding: 22rpx 20rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(15, 23, 42, 0.06);
+  background: rgba(248, 250, 252, 0.84);
+}
+
+.summary-item__label,
+.summary-item__value {
+  display: block;
+}
+
+.summary-item__label {
+  font-size: 22rpx;
+  color: var(--shell-text-muted);
+}
+
+.summary-item__value {
+  margin-top: 10rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--shell-text-strong);
+}
+
+.status-card {
+  padding: 30rpx 28rpx;
+}
+
+.status-card__button {
+  margin-top: 18rpx;
+  min-height: 84rpx;
+  border-radius: 999rpx;
+  border: 2rpx solid transparent;
+  background: var(--shell-accent);
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 600;
+  box-shadow: 0 10rpx 24rpx rgba(52, 120, 246, 0.18);
+  @include ios.press-feedback();
+}
+
+.status-card--error {
+  border-color: rgba(220, 38, 38, 0.16);
+  background: rgba(255, 244, 244, 0.9);
+  color: #b42318;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    --surface-card: rgba(28, 28, 30, 0.82);
+    --surface-card-strong: rgba(28, 28, 30, 0.94);
+    --surface-card-border: rgba(255, 255, 255, 0.08);
+    --surface-card-shadow: none;
+    --shell-text-strong: #f5f5f7;
+    --shell-text-body: rgba(245, 245, 247, 0.82);
+    --shell-text-muted: rgba(245, 245, 247, 0.62);
+    --shell-pill-background: rgba(52, 120, 246, 0.14);
+    --shell-pill-border: rgba(52, 120, 246, 0.18);
+
+    background:
+      radial-gradient(circle at top center, rgba(52, 120, 246, 0.12), transparent 28%),
+      linear-gradient(180deg, #000000 0%, #111318 56%, #0d0f13 100%);
+  }
+
+  .stats-item,
+  .zones-item,
+  .summary-item {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(36, 36, 38, 0.84);
+  }
+
+  .status-card--error {
+    border-color: rgba(248, 113, 113, 0.16);
+    background: rgba(58, 22, 22, 0.88);
+  }
+}

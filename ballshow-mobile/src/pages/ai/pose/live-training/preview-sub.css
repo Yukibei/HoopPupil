@@ -1,0 +1,232 @@
+.preview-sub {
+  position: relative;
+  width: 750rpx;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28rpx;
+  background-color: transparent;
+}
+
+.preview-sub--expanded {
+  border-radius: 0;
+  background-color: #030712;
+}
+
+.preview-sub__pusher {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 750rpx;
+}
+
+.preview-sub__loading {
+  position: absolute;
+  left: 36rpx;
+  right: 36rpx;
+  top: 48rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 28rpx;
+  background-color: rgba(2, 6, 23, 0.72);
+}
+
+.preview-sub__loading-title,
+.preview-sub__loading-text,
+.preview-sub__eyebrow,
+.preview-sub__title,
+.preview-sub__status-text,
+.preview-sub__hud-title,
+.preview-sub__hud-text,
+.preview-sub__target-index {
+  color: #ffffff;
+}
+
+.preview-sub__loading-title {
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 34rpx;
+}
+
+.preview-sub__loading-text {
+  margin-top: 8rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  line-height: 28rpx;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.preview-sub__target {
+  position: absolute;
+  width: 58rpx;
+  height: 58rpx;
+  margin-left: -29rpx;
+  margin-top: -29rpx;
+}
+
+.preview-sub__target-halo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 58rpx;
+  height: 58rpx;
+  border-radius: 999rpx;
+  border-width: 3rpx;
+  border-color: rgba(255, 255, 255, 0.58);
+  background-color: rgba(37, 99, 235, 0.16);
+}
+
+.preview-sub__target-core {
+  position: absolute;
+  left: 8rpx;
+  top: 8rpx;
+  width: 42rpx;
+  height: 42rpx;
+  border-radius: 999rpx;
+  background-color: rgba(37, 99, 235, 0.84);
+  border-width: 2rpx;
+  border-color: rgba(255, 255, 255, 0.58);
+}
+
+.preview-sub__target-index {
+  width: 42rpx;
+  height: 42rpx;
+  font-size: 20rpx;
+  font-weight: 900;
+  line-height: 42rpx;
+  text-align: center;
+}
+
+.preview-sub__target--active {
+  width: 70rpx;
+  height: 70rpx;
+  margin-left: -35rpx;
+  margin-top: -35rpx;
+}
+
+.preview-sub__target--active .preview-sub__target-halo {
+  width: 70rpx;
+  height: 70rpx;
+  border-color: rgba(248, 113, 22, 0.78);
+  background-color: rgba(248, 113, 22, 0.18);
+}
+
+.preview-sub__target--active .preview-sub__target-core {
+  left: 9rpx;
+  top: 9rpx;
+  width: 52rpx;
+  height: 52rpx;
+  background-color: rgba(248, 113, 22, 0.88);
+}
+
+.preview-sub__target--active .preview-sub__target-index {
+  width: 52rpx;
+  height: 52rpx;
+  font-size: 23rpx;
+  line-height: 52rpx;
+}
+
+.preview-sub__tap-layer {
+  position: absolute;
+  background-color: transparent;
+}
+
+.preview-sub__topbar {
+  position: absolute;
+  left: 34rpx;
+  right: 34rpx;
+  top: 28rpx;
+  height: 76rpx;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.preview-sub__eyebrow {
+  font-size: 17rpx;
+  font-weight: 800;
+  line-height: 22rpx;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.preview-sub__title {
+  margin-top: 4rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+  line-height: 40rpx;
+}
+
+.preview-sub__status {
+  height: 44rpx;
+  padding-left: 18rpx;
+  padding-right: 18rpx;
+  border-radius: 999rpx;
+  background-color: rgba(2, 6, 23, 0.68);
+  flex-direction: row;
+  align-items: center;
+}
+
+.preview-sub__status-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 10rpx;
+  border-radius: 999rpx;
+  background-color: #22c55e;
+}
+
+.preview-sub__status-text {
+  font-size: 18rpx;
+  font-weight: 900;
+  line-height: 44rpx;
+}
+
+.preview-sub__hud {
+  position: absolute;
+  left: 34rpx;
+  bottom: 112rpx;
+  width: 430rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 26rpx;
+  background-color: rgba(2, 6, 23, 0.64);
+}
+
+.preview-sub__hud-title {
+  font-size: 26rpx;
+  font-weight: 900;
+  line-height: 34rpx;
+}
+
+.preview-sub__hud-text {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  line-height: 28rpx;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.preview-sub__actions {
+  position: absolute;
+  right: 34rpx;
+  bottom: 30rpx;
+  height: 62rpx;
+  flex-direction: row;
+  align-items: center;
+}
+
+.preview-sub__button {
+  width: 150rpx;
+  height: 62rpx;
+  margin-left: 14rpx;
+  padding-left: 0;
+  padding-right: 0;
+  border-width: 0;
+  border-radius: 999rpx;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #111827;
+  font-size: 22rpx;
+  font-weight: 900;
+  line-height: 62rpx;
+}
+
+.preview-sub__button--danger {
+  background-color: #f0526d;
+  color: #ffffff;
+}

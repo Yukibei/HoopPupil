@@ -1,0 +1,26 @@
+import Handler from 'android.os.Handler'
+import HandlerThread from 'android.os.HandlerThread'
+
+let cameraThread: HandlerThread | null = null
+let cameraHandler: Handler | null = null
+
+export const ensureCameraThread = (): Handler | null => {
+  if (cameraThread == null) {
+    cameraThread = new HandlerThread('BallshowTrainingCamera2')
+    cameraThread!.start()
+    cameraHandler = new Handler(cameraThread!.getLooper())
+  }
+  return cameraHandler
+}
+
+export const getCameraHandler = (): Handler | null => cameraHandler
+
+export const releaseCameraThread = () => {
+  if (cameraThread == null) return
+  try {
+    cameraThread!.quitSafely()
+  } catch (_error) {
+  }
+  cameraThread = null
+  cameraHandler = null
+}

@@ -1,0 +1,10 @@
+{
+  "status": "completed",
+  "mode": "shooting_form",
+  "score": 78,
+  "maxCombo": 12,
+  "targetsHit": 24,
+  "accuracy": 0.72,
+  "durationSec": 45,
+  "feedback": "投篮训练完成！命中率72%，最高连击12次。建议提升出手速度和稳定性。"
+}

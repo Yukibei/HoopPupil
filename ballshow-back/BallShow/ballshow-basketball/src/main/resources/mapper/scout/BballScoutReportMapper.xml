@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.scout.mapper.BballScoutReportMapper">
+
+    <resultMap type="BballScoutReport" id="BballScoutReportResult">
+        <result property="reportId"       column="report_id"        />
+        <result property="taskId"         column="task_id"           />
+        <result property="userId"         column="user_id"           />
+        <result property="imageUrl"       column="image_url"         />
+        <result property="bodyScore"      column="body_score"        />
+        <result property="techScore"      column="tech_score"        />
+        <result property="styleScore"     column="style_score"       />
+        <result property="courtScore"     column="court_score"       />
+        <result property="finalScore"     column="final_score"       />
+        <result property="estHeightCm"    column="est_height_cm"     />
+        <result property="estWingspanCm"  column="est_wingspan_cm"   />
+        <result property="bodyType"       column="body_type"         />
+        <result property="topStarsJson"   column="top_stars_json"    />
+        <result property="styleTags"      column="style_tags"        />
+        <result property="abilityTags"    column="ability_tags"      />
+        <result property="llmEvaluation"  column="llm_evaluation"    />
+        <result property="llmModel"       column="llm_model"         />
+        <result property="reportUrl"      column="report_url"        />
+        <result property="costMs"         column="cost_ms"           />
+        <result property="errorMsg"       column="error_msg"         />
+        <result property="status"         column="status"            />
+        <result property="delFlag"        column="del_flag"          />
+        <result property="createBy"       column="create_by"         />
+        <result property="createTime"     column="create_time"       />
+        <result property="updateBy"       column="update_by"         />
+        <result property="updateTime"     column="update_time"       />
+        <result property="remark"         column="remark"            />
+    </resultMap>
+
+    <sql id="selectBballScoutReportVo">
+        select report_id, task_id, user_id, image_url, body_score, tech_score, style_score,
+               court_score, final_score, est_height_cm, est_wingspan_cm, body_type,
+               top_stars_json, style_tags, ability_tags, llm_evaluation, llm_model,
+               report_url, cost_ms, error_msg, status, del_flag,
+               create_by, create_time, update_by, update_time, remark
+        from bball_scout_report
+    </sql>
+
+    <select id="selectList" parameterType="BballScoutReport" resultMap="BballScoutReportResult">
+        <include refid="selectBballScoutReportVo"/>
+        <where>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="taskId != null"> and task_id = #{taskId}</if>
+            <if test="status != null and status != ''"> and status = #{status}</if>
+            and del_flag = '0'
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectById" parameterType="Long" resultMap="BballScoutReportResult">
+        <include refid="selectBballScoutReportVo"/>
+        where report_id = #{reportId} and del_flag = '0'
+    </select>
+
+    <insert id="insertReport" parameterType="BballScoutReport" useGeneratedKeys="true" keyProperty="reportId">
+        insert into bball_scout_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">task_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="imageUrl != null">image_url,</if>
+            <if test="bodyScore != null">body_score,</if>
+            <if test="techScore != null">tech_score,</if>
+            <if test="styleScore != null">style_score,</if>
+            <if test="courtScore != null">court_score,</if>
+            <if test="finalScore != null">final_score,</if>
+            <if test="estHeightCm != null">est_height_cm,</if>
+            <if test="estWingspanCm != null">est_wingspan_cm,</if>
+            <if test="bodyType != null">body_type,</if>
+            <if test="topStarsJson != null">top_stars_json,</if>
+            <if test="styleTags != null">style_tags,</if>
+            <if test="abilityTags != null">ability_tags,</if>
+            <if test="llmEvaluation != null">llm_evaluation,</if>
+            <if test="llmModel != null">llm_model,</if>
+            <if test="reportUrl != null">report_url,</if>
+            <if test="costMs != null">cost_ms,</if>
+            <if test="errorMsg != null">error_msg,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="taskId != null">#{taskId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="imageUrl != null">#{imageUrl},</if>
+            <if test="bodyScore != null">#{bodyScore},</if>
+            <if test="techScore != null">#{techScore},</if>
+            <if test="styleScore != null">#{styleScore},</if>
+            <if test="courtScore != null">#{courtScore},</if>
+            <if test="finalScore != null">#{finalScore},</if>
+            <if test="estHeightCm != null">#{estHeightCm},</if>
+            <if test="estWingspanCm != null">#{estWingspanCm},</if>
+            <if test="bodyType != null">#{bodyType},</if>
+            <if test="topStarsJson != null">#{topStarsJson},</if>
+            <if test="styleTags != null">#{styleTags},</if>
+            <if test="abilityTags != null">#{abilityTags},</if>
+            <if test="llmEvaluation != null">#{llmEvaluation},</if>
+            <if test="llmModel != null">#{llmModel},</if>
+            <if test="reportUrl != null">#{reportUrl},</if>
+            <if test="costMs != null">#{costMs},</if>
+            <if test="errorMsg != null">#{errorMsg},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateReport" parameterType="BballScoutReport">
+        update bball_scout_report
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bodyScore != null">body_score = #{bodyScore},</if>
+            <if test="techScore != null">tech_score = #{techScore},</if>
+            <if test="styleScore != null">style_score = #{styleScore},</if>
+            <if test="courtScore != null">court_score = #{courtScore},</if>
+            <if test="finalScore != null">final_score = #{finalScore},</if>
+            <if test="estHeightCm != null">est_height_cm = #{estHeightCm},</if>
+            <if test="estWingspanCm != null">est_wingspan_cm = #{estWingspanCm},</if>
+            <if test="bodyType != null">body_type = #{bodyType},</if>
+            <if test="topStarsJson != null">top_stars_json = #{topStarsJson},</if>
+            <if test="styleTags != null">style_tags = #{styleTags},</if>
+            <if test="abilityTags != null">ability_tags = #{abilityTags},</if>
+            <if test="llmEvaluation != null">llm_evaluation = #{llmEvaluation},</if>
+            <if test="llmModel != null">llm_model = #{llmModel},</if>
+            <if test="reportUrl != null">report_url = #{reportUrl},</if>
+            <if test="costMs != null">cost_ms = #{costMs},</if>
+            <if test="errorMsg != null">error_msg = #{errorMsg},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where report_id = #{reportId}
+    </update>
+
+    <!-- 逻辑删除 -->
+    <update id="deleteByIds" parameterType="String">
+        update bball_scout_report set del_flag = '2' where report_id in
+        <foreach item="reportId" collection="array" open="(" separator="," close=")">
+            #{reportId}
+        </foreach>
+    </update>
+
+</mapper>

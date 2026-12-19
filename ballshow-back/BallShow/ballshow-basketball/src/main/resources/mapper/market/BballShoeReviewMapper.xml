@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hoop.ballshow.market.mapper.BballShoeReviewMapper">
+
+    <resultMap type="BballShoeReview" id="BballShoeReviewResult">
+        <result property="reviewId"   column="review_id"   />
+        <result property="tradeId"    column="trade_id"    />
+        <result property="shoeId"     column="shoe_id"     />
+        <result property="userId"     column="user_id"     />
+        <result property="rating"     column="rating"      />
+        <result property="content"    column="content"     />
+        <result property="images"     column="images"      />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createTime" column="create_time" />
+        <result property="userName"   column="nick_name"   />
+        <result property="avatar"     column="avatar"      />
+    </resultMap>
+
+    <select id="selectReviewListByShoeId" parameterType="Long" resultMap="BballShoeReviewResult">
+        select r.review_id, r.trade_id, r.shoe_id, r.user_id, r.rating,
+               r.content, r.images, r.del_flag, r.create_time,
+               u.nick_name, u.avatar
+        from bball_shoe_review r
+        left join sys_user u on r.user_id = u.user_id
+        where r.shoe_id = #{shoeId} and r.del_flag = '0'
+        order by r.create_time desc
+    </select>
+
+    <select id="selectReviewByTradeId" parameterType="Long" resultMap="BballShoeReviewResult">
+        select review_id, trade_id, shoe_id, user_id, rating, content, images, del_flag, create_time
+        from bball_shoe_review
+        where trade_id = #{tradeId} and del_flag = '0'
+    </select>
+
+    <insert id="insertReview" parameterType="BballShoeReview" useGeneratedKeys="true" keyProperty="reviewId">
+        insert into bball_shoe_review (trade_id, shoe_id, user_id, rating, content, images, create_time)
+        values (#{tradeId}, #{shoeId}, #{userId}, #{rating}, #{content}, #{images}, #{createTime})
+    </insert>
+
+    <update id="deleteReviewByTradeId" parameterType="Long">
+        update bball_shoe_review set del_flag = '2' where trade_id = #{tradeId}
+    </update>
+
+</mapper>

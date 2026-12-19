@@ -1,0 +1,141 @@
+.reid-press-btn {
+  --press-color: var(--bs-primary);
+  --press-text: var(--bs-text-primary);
+  --press-step-1: color-mix(in srgb, var(--press-color) 10%, var(--bs-border));
+  --press-step-2: color-mix(in srgb, var(--press-color) 12%, var(--bs-border));
+  --press-step-3: color-mix(in srgb, var(--press-color) 14%, var(--bs-border));
+  --press-step-4: color-mix(in srgb, var(--press-color) 18%, var(--bs-border));
+  --press-surface-top: color-mix(in srgb, white 34%, transparent);
+  --press-surface-main: color-mix(in srgb, var(--press-color) 9%, var(--bs-bg-dark-hover));
+  position: relative;
+  overflow: hidden;
+  max-width: 100%;
+  border: 0 !important;
+  border-radius: 16px !important;
+  color: var(--press-text) !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 color-mix(in srgb, white 54%, transparent);
+  background:
+    linear-gradient(180deg, var(--press-surface-top), transparent 62%),
+    linear-gradient(180deg, var(--press-surface-main), color-mix(in srgb, var(--bs-bg-dark-hover) 94%, transparent)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 18%, transparent),
+    0 2px 0 0 var(--press-step-1),
+    0 4px 0 0 var(--press-step-2),
+    0 6px 0 0 var(--press-step-3),
+    0 8px 0 0 var(--press-step-4),
+    0 10px 18px 0 color-mix(in srgb, black 14%, transparent),
+    0 14px 28px 0 color-mix(in srgb, var(--press-color) 12%, transparent);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.reid-press-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, color-mix(in srgb, white 18%, transparent), transparent 40%, color-mix(in srgb, var(--press-color) 6%, transparent));
+  pointer-events: none;
+}
+
+.reid-press-btn :deep(.el-button__content) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.reid-press-btn :deep(.el-icon) {
+  color: var(--press-color);
+}
+
+.reid-press-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, white 42%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--press-color) 11%, var(--bs-bg-dark-hover)), color-mix(in srgb, var(--bs-bg-dark-hover) 97%, transparent)) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 76%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 24%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--press-color) 12%, var(--bs-border)),
+    0 4px 0 0 color-mix(in srgb, var(--press-color) 14%, var(--bs-border)),
+    0 6px 0 0 color-mix(in srgb, var(--press-color) 18%, var(--bs-border)),
+    0 8px 0 0 color-mix(in srgb, var(--press-color) 20%, var(--bs-border)),
+    0 12px 22px 0 color-mix(in srgb, black 16%, transparent),
+    0 18px 32px 0 color-mix(in srgb, var(--press-color) 14%, transparent);
+}
+
+.reid-press-btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 56%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 14%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--press-color) 10%, var(--bs-border)),
+    0 3px 0 0 color-mix(in srgb, var(--press-color) 12%, var(--bs-border)),
+    0 4px 10px 0 color-mix(in srgb, black 12%, transparent),
+    0 8px 16px 0 color-mix(in srgb, var(--press-color) 10%, transparent);
+}
+
+.reid-press-btn.is-disabled,
+.reid-press-btn.is-loading {
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, white 24%, transparent),
+    0 1px 0 0 color-mix(in srgb, white 10%, transparent),
+    0 2px 0 0 color-mix(in srgb, var(--bs-border) 80%, transparent),
+    0 4px 12px 0 color-mix(in srgb, black 6%, transparent);
+}
+
+.reid-press-btn--primary {
+  --press-color: var(--bs-primary);
+  --press-text: var(--bs-text-primary);
+}
+
+.reid-press-btn--neutral {
+  --press-color: color-mix(in srgb, white 18%, var(--bs-text-secondary));
+  --press-text: var(--bs-text-secondary);
+  --press-surface-top: color-mix(in srgb, white 28%, transparent);
+  --press-surface-main: color-mix(in srgb, white 5%, var(--bs-bg-dark-hover));
+}
+
+.reid-press-btn--success {
+  --press-color: var(--bs-success);
+  --press-text: var(--bs-text-primary);
+  --press-surface-main: color-mix(in srgb, var(--bs-success) 10%, var(--bs-bg-dark-hover));
+}
+
+.reid-press-btn--danger {
+  --press-color: var(--bs-error);
+  --press-text: color-mix(in srgb, var(--bs-error) 88%, var(--bs-text-primary));
+  --press-surface-main: color-mix(in srgb, var(--bs-error) 8%, var(--bs-bg-dark-hover));
+}
+
+.reid-press-btn--wide {
+  flex: 0 0 168px;
+  width: 168px;
+  height: 46px;
+  font-size: var(--bs-font-md);
+}
+
+.reid-press-btn--mid {
+  flex: 0 0 116px;
+  width: 116px;
+  height: 46px;
+  font-size: var(--bs-font-md);
+}
+
+.reid-press-btn--compact {
+  min-height: 38px;
+  height: 38px;
+  padding: 0 14px !important;
+  border-radius: 14px !important;
+  font-size: 13px !important;
+}
+
+.reid-press-btn--fluid {
+  flex: 1 1 0;
+  width: auto;
+}
