@@ -46,6 +46,7 @@ flowchart TD
     Java -.-> Cloud["可选 · 外部 AI 服务"]
 ~~~
 
+- **页面调度**　[注册表](ballshow-front/BallShow/src/components/ai-agent/manifest/manifestRegistry.js)负责匹配页面能力，[通用适配器](ballshow-front/BallShow/src/components/ai-agent/page-adapters/universalAdapter.js)负责执行动作。可通过独立的 [Manifest Architecture Demo](https://github.com/Yukibei/manifest-architecture-demo) 阅读图片搜索和表单生成两个小例子。
 - **报告与确认流程**　[工作流定义](ballshow-agent-service/report_graph.py)把用户确认、取消和过期建模为不同结果。以记忆写入为例，确认通过才进入保存步骤，拒绝则结束。Java 端负责核对业务结果。
 - **视频服务**　[路由入口](ballshow-reid-service/app/main.py)分别注册姿态、球场和剪辑接口。服务健康检查通过后，仍需单独检查所选模型的权重和图库。
 - **启动与部署**　[本地启动顺序](scripts/stack/start.sh)包含五个进程。全栈启动需要两个 Python 服务，单独阅读前端页面代码无需下载权重。外部 AI 调用可能产生费用。

@@ -131,3 +131,4 @@ ballshow-mobile/img/
 ballshow-mobile/README.md
 **/configs/service.yml
 **/configs/service.clipreid.example.yml
+scripts/mobile/capture-startup-log.sh
