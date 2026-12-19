@@ -33,8 +33,11 @@
 
 ## 技术架构
 
+页面交互和后台任务分别管理状态。浏览器负责定位当前页面可执行的动作，Java 后端校验业务结果，Agent 服务记录工作流进度。视频分析走独立的视觉接口。
+
 ~~~mermaid
 flowchart TD
+    Registry[页面能力注册表] --> Adapter[通用动作适配器] --> Web
     Web["管理 Web · Vue 3 + Element Plus"] --> Java["Spring Boot · 业务 API"]
     Mobile["H5 · uni-app + TypeScript"] --> Java
     Java --> DB[(MySQL)]
@@ -49,11 +52,11 @@ flowchart TD
 - **页面调度**　[注册表](ballshow-front/BallShow/src/components/ai-agent/manifest/manifestRegistry.js)负责匹配页面能力，[通用适配器](ballshow-front/BallShow/src/components/ai-agent/page-adapters/universalAdapter.js)负责执行动作。可通过独立的 [Manifest Architecture Demo](https://github.com/Yukibei/manifest-architecture-demo) 阅读图片搜索和表单生成两个小例子。
 - **报告与确认流程**　[工作流定义](ballshow-agent-service/report_graph.py)把用户确认、取消和过期建模为不同结果。以记忆写入为例，确认通过才进入保存步骤，拒绝则结束。Java 端负责核对业务结果。
 - **视频服务**　[路由入口](ballshow-reid-service/app/main.py)分别注册姿态、球场和剪辑接口。服务健康检查通过后，仍需单独检查所选模型的权重和图库。
-- **启动与部署**　[本地启动顺序](scripts/stack/start.sh)包含五个进程。全栈启动需要两个 Python 服务，单独阅读前端页面代码无需下载权重。外部 AI 调用可能产生费用。
+- **启动与部署**　[本地启动顺序](scripts/stack/start.sh)包含五个进程。全栈启动需要两个 Python 服务，Android 相机插件附带[篮球检测模型](ballshow-mobile/src/uni_modules/ballshow-training-camera/utssdk/app-android/assets/BALL_MODEL_README.md)，服务端 ReID 权重和图库需另行准备。外部 AI 调用可能产生费用。
 
 ## 快速开始
 
-> 当前提供结构初始化和启动入口。仓库不含真实账号、角色绑定、菜单数据、模型权重或球员图库。空库尚未验证完整登录流程。
+> 当前提供结构初始化和启动入口。仓库不含真实账号、角色绑定、菜单数据、ReID 权重或球员图库。空库尚未验证完整登录流程。
 
 使用 Windows、Git Bash、PowerShell、JDK 8、Maven、Node.js 与 npm、uv、Python 3.11、MySQL 8 和 Redis。确保命令行可访问 mysql，数据库和 Redis 已在本机运行。首次安装视觉依赖可能下载数 GB 文件。
 
