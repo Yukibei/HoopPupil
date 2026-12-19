@@ -12,11 +12,17 @@
 
 [打开首页演示](assets/videos/home.mp4) · [下载 MP4（约 23.7 MB）](https://raw.githubusercontent.com/Yukibei/HoopPupil/main/assets/videos/home.mp4)
 
-| 动作拆解 | 互动训练 |
+| 互动训练 | 高光剪辑 |
 | :---: | :---: |
-| ![动作视频与评分](assets/screenshots/analyze.png) | ![训练模式选择](assets/screenshots/training.png) |
-| **高光剪辑** | **篮球助手** |
-| ![导入比赛视频](assets/screenshots/highlight.png) | ![助手会话入口](assets/screenshots/assistant.png) |
+| ![训练模式选择](assets/screenshots/training.png) | ![导入比赛视频](assets/screenshots/highlight.png) |
+
+### 动作拆解
+
+![动作视频与评分](assets/screenshots/analyze.png)
+
+### 篮球助手
+
+![助手会话入口](assets/screenshots/assistant.png)
 
 截图中的数字来自演示界面，不能用于评估模型精度或服务性能。
 
